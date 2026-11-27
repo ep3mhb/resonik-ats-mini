@@ -19,17 +19,17 @@ OPTIONS = \
 	--warnings all
 
 HEADERS = \
-	Parser.h ParserTypes.h ParserUtils.h ParserAdhoc.h ParserKenwood.h \
+	Parser.h ParserTypes.h ParserUtils.h ParserAdhoc.h ParserKenwood.h ParserFmDx.h \
 	Common.h Themes.h Menu.h Memories.h Storage.h Display.h Rotary.h \
-	Utils.h Button.h EIBI.h Remote.h RemoteAdhoc.h RemoteKenwood.h Screenshot.h UsbMode.h BleMode.h TcpMode.h BlePeripheral.h \
+	Utils.h Button.h EIBI.h Remote.h RemoteAdhoc.h RemoteKenwood.h RemoteFmDx.h Screenshot.h UsbMode.h BleMode.h TcpMode.h BlePeripheral.h \
 	BleUartPeripheral.h BleCentral.h BleHidCentral.h \
 	SI4735-fixed.h patch_init.h PatchParser.h Patches.h Splash.h Ota.h Web.h \
 	$(wildcard Page*.h)
 
 SRC = \
-	Parser.cpp ParserAdhoc.cpp ParserKenwood.cpp \
+	Parser.cpp ParserAdhoc.cpp ParserKenwood.cpp ParserFmDx.cpp \
 	$(INO) Utils.cpp Rotary.cpp Button.cpp Draw.cpp Menu.cpp Memories.cpp \
-	Station.cpp Battery.cpp Storage.cpp Themes.cpp Remote.cpp RemoteAdhoc.cpp RemoteKenwood.cpp Screenshot.cpp UsbMode.cpp \
+	Station.cpp Battery.cpp Storage.cpp Themes.cpp Remote.cpp RemoteAdhoc.cpp RemoteKenwood.cpp RemoteFmDx.cpp Screenshot.cpp UsbMode.cpp \
 	Network.cpp Web.cpp Patches.cpp Ota.cpp Splash.cpp EIBI.cpp Scan.cpp About.cpp BleMode.cpp TcpMode.cpp \
 	BlePeripheral.cpp BleUartPeripheral.cpp \
 	BleCentral.cpp BleHidCentral.cpp \
@@ -119,10 +119,15 @@ build/TestFt8: tests/TestFt8.cpp Ft8Rx.h $(FT8_C) $(wildcard src/ft8/*.h)
 	for f in $(FT8_C); do $(CC) -O2 -c $$f -o build/ft8/$$(basename $$f .c).o || exit 1; done
 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) -O2 -std=c++11 -Wall -Wextra -UNDEBUG tests/TestFt8.cpp build/ft8/*.o $(LDFLAGS) -lm -o $@
 
-test: build/TestParser build/TestParserAdhoc build/TestParserKenwood build/TestOtaVersion build/TestHttpDate build/TestTimeZone build/TestBandPlan build/TestBatteryTime build/TestBeacons build/TestKenwoodExtra build/TestDigiLog build/TestPropagation build/TestEibiParse build/TestCwDecoder build/TestFt8
+build/TestParserFmDx: tests/TestParserFmDx.cpp ParserFmDx.cpp ParserFmDx.h Parser.cpp Parser.h ParserTypes.h ParserUtils.h
+	mkdir -p build
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) -std=c++11 -Wall -Wextra -UNDEBUG tests/TestParserFmDx.cpp ParserFmDx.cpp Parser.cpp $(LDFLAGS) -o $@
+
+test: build/TestParser build/TestParserAdhoc build/TestParserKenwood build/TestParserFmDx build/TestOtaVersion build/TestHttpDate build/TestTimeZone build/TestBandPlan build/TestBatteryTime build/TestBeacons build/TestKenwoodExtra build/TestDigiLog build/TestPropagation build/TestEibiParse build/TestCwDecoder build/TestFt8
 	./build/TestParser
 	./build/TestParserAdhoc
 	./build/TestParserKenwood
+	./build/TestParserFmDx
 	./build/TestOtaVersion
 	./build/TestHttpDate
 	./build/TestTimeZone

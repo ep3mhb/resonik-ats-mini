@@ -269,3 +269,51 @@ int scanPeaks(uint32_t *freqs, int max)
   for(int i = 0; i < n; i++) freqs[i] = scanStartFreq + scanStep * idx[i];
   return(n);
 }
+
+//
+// Upstream v2.47 (FM-DX protocol): a blocking sweep with a callback per point
+//
+// Tune and sample one point, yielding while waiting for completion.
+static bool scanMeasure(uint32_t freq, uint8_t& rssi, uint8_t& snr)
+{
+  if(consumeAbortPending()) return(false);
+  const uint32_t started = millis();
+  uint32_t lastPoll = started;
+  const uint16_t target = freqFromHz(freq, currentMode);
+  rx.setFrequency(target);
+
+  for(;;)
+  {
+    if(consumeAbortPending() || millis() - started >= TUNE_TIMEOUT_MS) return(false);
+    if(millis() - lastPoll >= TUNE_POLL_INTERVAL_MS)
+    {
+      lastPoll = millis();
+      if(rx.pollTuneStatus()) break;
+    }
+    delay(1);
+  }
+
+  // Do not attach measurements to a stale or unexpected frequency.
+  if(rx.getCurrentFrequency() != target) return(false);
+  rx.getCurrentReceivedSignalQuality();
+  rssi = rx.getCurrentRSSI();
+  snr = rx.getCurrentSNR();
+  return(true);
+}
+
+bool scanSweep(uint32_t from, uint32_t to, uint32_t step, ScanSample sample, void *context)
+{
+  const Band *band = getCurrentBand();
+  if(!step || !sample || from > to ||
+     !isFreqInBand(band, from) || !isFreqInBand(band, to)) return(false);
+
+  for(uint32_t freq = from;; freq += step)
+  {
+    uint8_t rssi, snr;
+    if(!scanMeasure(freq, rssi, snr)) return(false);
+    if(!sample(freqToHz(freqFromHz(freq, currentMode), currentMode), rssi, snr, context)) return(false);
+    // Subtraction avoids overflow and allows an end not aligned to the step.
+    if(to - freq < step) return(true);
+    delay(1);
+  }
+}

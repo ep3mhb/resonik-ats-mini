@@ -246,7 +246,7 @@ void prefsSave(uint32_t items)
     prefs.putUChar("Perf",        perfIdx);        // Processor speed (RESONIK R3)
     prefs.putUChar("MenuStyle2",  menuStyleIdx);   // Menu style (RESONIK); new key so the tile default reaches radios updated from r1
     prefs.putUChar("Logger",      loggerIdx < LOG_CLEAR ? loggerIdx : 0); // Signal logger (RESONIK)
-    prefs.putUChar("BLEMode2",    bleModeIdx);     // Bluetooth mode; new key, see prefsLoad() (RESONIK R5)
+    prefs.putUChar("BLEMode3",    bleModeIdx);     // Bluetooth mode; new key, see prefsLoad() (RESONIK R6)
     prefs.putUChar("USBMode",     usbModeIdx);     // USB mode
     prefs.putUChar("TCPMode",     tcpModeIdx);     // TCP mode
 
@@ -380,8 +380,14 @@ bool prefsLoad(uint32_t items)
     // Bluetooth mode. RESONIK R5: upstream put CAT TS-480 before HID in the
     // list, which moved HID from 2 to 3. The new numbers have their own key;
     // a radio (or a backup) from before reads the old key, and keeps HID.
-    if(prefs.isKey("BLEMode2"))
-      bleModeIdx = prefs.getUChar("BLEMode2", bleModeIdx);
+    // R6: upstream v2.47 put FM-DX before HID (3 to 4): "BLEMode3".
+    if(prefs.isKey("BLEMode3"))
+      bleModeIdx = prefs.getUChar("BLEMode3", bleModeIdx);
+    else if(prefs.isKey("BLEMode2"))
+    {
+      uint8_t old = prefs.getUChar("BLEMode2", bleModeIdx);
+      bleModeIdx = old == 3 ? BLE_HID : old <= BLE_KENWOOD ? old : BLE_OFF;
+    }
     else
     {
       uint8_t old = prefs.getUChar("BLEMode", bleModeIdx);

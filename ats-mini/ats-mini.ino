@@ -667,14 +667,46 @@ void seekShowProgress(uint32_t hz)
   currentFrequency = keep;
 }
 
+// Hardware station seek, independent of the menu's schedule-seek setting.
+bool seekStation(bool up)
+{
+  if(currentMode != FM && currentMode != AM) return false;
+  muteOn(MUTE_TEMP, true, !audioClamp);
+  clearStationInfo();
+  rssi = snr = 0;
+
+  // Pending input cancels the seek and is consumed without executing its command.
+  seekStop = false;
+  if(!consumeAbortPending())
+  {
+    const uint32_t savedFrequency = currentFrequency;
+    rx.seekStationProgress(showFrequencySeek, consumeAbortPending, up ? 1 : 0);
+    uint32_t target = freqToHz(rx.getCurrentFrequency(), currentMode);
+    // RESONIK: a seek that ends outside the band would wrap to the far edge:
+    // stay put instead (upstream issue #165, fix from the mattafaak fork)
+    if(!isFreqInBand(getCurrentBand(), target)) target = savedFrequency;
+    // Cancellation can precede the final hardware frequency; confirm it before reporting.
+    currentFrequency = savedFrequency;
+    updateFrequency(target, true);
+  }
+
+  clearStationInfo();
+  identifyFrequency(currentFrequency);
+  muteOn(MUTE_TEMP, false, !audioClamp);
+  return true;
+}
+
 //
 // Handle encoder rotation in seek mode
 //
 bool doSeek(int16_t enc, int16_t enca)
 {
+  const bool scheduleSeek = seekMode() == SEEK_SCHEDULE;
+  if(!scheduleSeek && !isSSB()) return seekStation(enc > 0);
+
   // Silence seek audio using the configured hardware mute method.
   muteOn(MUTE_TEMP, true, !audioClamp);
-  if(seekMode() == SEEK_DEFAULT)
+  if(!scheduleSeek)
   {
     if(isSSB())
     {
@@ -708,7 +740,7 @@ bool doSeek(int16_t enc, int16_t enca)
       }
     }
   }
-  else if(seekMode() == SEEK_SCHEDULE && enc)
+  else if(enc)
   {
     uint8_t hour, minute;
     // Clock is valid because the above seekMode() call checks that

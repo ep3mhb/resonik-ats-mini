@@ -10,4 +10,6 @@ bool tcpLoop(uint8_t tcpMode);
 bool tcpConsumeAbortPending(uint8_t tcpMode);
 bool tcpClientActive();        // RESONIK R5: a program is on the TCP port
 
+void tcpPublishRds(const uint8_t* group);
+
 #endif
