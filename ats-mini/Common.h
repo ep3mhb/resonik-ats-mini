@@ -342,6 +342,10 @@ int32_t netLastClockFixMs();
 bool webControlActive();      // RESONIK R4: a Web Control page is connected
 void webControlNote(const char *line1, const char *line2 = nullptr);  // R5: a line for the page's note
 char *getWiFiIPAddress();
+static constexpr size_t RECEIVER_NAME_MAX = 16;
+extern String receiverName;
+String receiverHostname(String name);
+bool receiverNameValid(const String &name);
 void netInit(uint8_t netMode);
 void netStop();
 bool ntpIsAvailable();
