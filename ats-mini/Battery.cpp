@@ -10,7 +10,6 @@ const char *const battDispDesc[4] = { "Volts + time", "Volts", "Percent", "Icon 
 #define VBAT_MON  4                 // GPIO04 -- Battery Monitor PIN
 
 #define BATT_ADC_READS          10  // ADC reads for average calculation (Maximum value = 16 to avoid rollover in average calculation)
-#define BATT_ADC_FACTOR      1.702  // ADC correction factor used for the battery monitor
 #define BATT_SOC_LEVEL1      3.680  // Battery SOC voltage for 25%
 #define BATT_SOC_LEVEL2      3.780  // Battery SOC voltage for 50%
 #define BATT_SOC_LEVEL3      3.880  // Battery SOC voltage for 75%
@@ -33,18 +32,31 @@ static BatteryEstimator batteryEstimator = { false, false, 0, BATT_DEFAULT_RATE,
 // Estimated minutes left, or -1 while charging (RESONIK R4 Web Control)
 int batteryMinutesLeft() { return(batteryVolts > 4.3 ? -1 : (int)batteryEstimatorMinutes(&batteryEstimator)); }
 
+// ADC correction factor, millivolts per count (upstream v2.47: calibrated
+// from a multimeter reading on the Config page)
+float batteryFactor = DEFAULT_BATTERY_FACTOR;
+
+static float batteryReadADC()
+{
+  int sum = 0;
+  for(int i=0 ; i<BATT_ADC_READS ; i++) sum += analogRead(VBAT_MON);
+  return (float)sum / BATT_ADC_READS;
+}
+
+float batteryCalibrationFactor(float measuredVolts)
+{
+  float adc = batteryReadADC();
+  if(adc <= 0 || adc >= 4095) return 0;
+  return measuredVolts * 1000 / adc;
+}
+
 //
 // Measure and return battery voltage
 //
-float batteryMonitor()
+float batteryMonitor(float factor)
 {
-  int i, j;
-
-  // Read ADC multiple times
-  for(i=j=0 ; i<BATT_ADC_READS ; i++) j += analogRead(VBAT_MON);
-
   // Calculate average voltage with correction factor
-  batteryVolts = ((float)j / BATT_ADC_READS) * BATT_ADC_FACTOR / 1000;
+  batteryVolts = batteryReadADC() * factor / 1000;
 
   // On USB power (see drawBattery) start over; otherwise learn the discharge rate
   if(batteryVolts > 4.3)

@@ -267,8 +267,11 @@ bool clickFreq(bool shortPress);
 uint8_t doAbout(int16_t enc);
 bool consumeAbortPending();
 
-// Battery.c
-float batteryMonitor();
+// Battery.cpp
+constexpr float DEFAULT_BATTERY_FACTOR = 1.702f; // Millivolts per ADC count
+extern float batteryFactor;
+float batteryMonitor(float factor = batteryFactor);
+float batteryCalibrationFactor(float measuredVolts);
 float batteryLastVolts();
 int batteryMinutesLeft();
 bool webConsumeAbortPending();

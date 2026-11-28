@@ -32,6 +32,7 @@
 #include <new>
 #include <mutex>
 #include <atomic>
+#include <cerrno>
 #include <WiFi.h>
 #include <AsyncTCP.h>
 #include <ESPAsyncWebServer.h>
@@ -105,6 +106,7 @@ static struct
   int usbMode, tcpMode, bleMode, rds, wifiPowerDbm, blePowerDbm;
   int utcOffset, themeIndex;
   bool clamp, reverseScroll, halfStep, acceleration, zoom, autoCapacitor;
+  float pendingBatteryFactor = 0; // Zero until a calibration or reset is requested.
   bool setClock;
   uint32_t epoch;
 } configSettings;
@@ -208,6 +210,11 @@ bool webTick()
       doFmRegion(configSettings.region - FmRegionIdx);
     if(fmStereoIdx != configSettings.stereo)
       doFmStereo(configSettings.stereo - fmStereoIdx);
+    if(configSettings.pendingBatteryFactor)
+    {
+      batteryFactor = configSettings.pendingBatteryFactor;
+      configSettings.pendingBatteryFactor = 0;
+    }
     currentBrt = configSettings.brightness;
     doBrt(0);
     currentSleep = configSettings.sleepTimer;
@@ -650,6 +657,24 @@ void webSetConfig(AsyncWebServerRequest *request)
      !webConfigNumber(request, "theme", themeIndex, 0, getTotalThemes() - 1))
     return request->send(400, "text/plain", "Invalid configuration value. Reload the Config page and try again.");
 
+  float factor = 0; // Preserve the current or pending factor on an ordinary save.
+  if(request->hasParam("batteryvoltage", true))
+  {
+    const String &value = request->getParam("batteryvoltage", true)->value();
+    if(value.length())
+    {
+      char *end;
+      errno = 0;
+      double volts = strtod(value.c_str(), &end);
+      if(errno == ERANGE || end != value.c_str() + value.length() ||
+         !(volts == 0 || (volts >= 3.0 && volts <= 4.2)))
+        return request->send(400, "text/plain", "Enter 3.00 to 4.20 V to calibrate or 0 to restore the default.");
+      factor = volts == 0 ? DEFAULT_BATTERY_FACTOR : batteryCalibrationFactor(volts);
+      if(!factor)
+        return request->send(400, "text/plain", "Battery ADC reading is out of range.");
+    }
+  }
+
   uint32_t epoch;
   bool setClock = false;
 
@@ -717,6 +742,7 @@ void webSetConfig(AsyncWebServerRequest *request)
     configSettings.layout = layout;
     configSettings.region = region;
     configSettings.stereo = stereo;
+    if(factor) configSettings.pendingBatteryFactor = factor;
     configSettings.brightness = brightness;
     configSettings.sleepTimer = sleepTimer;
     configSettings.sleepMode = sleepMode;
@@ -831,6 +857,16 @@ static String webPage(const char *active, const char *body, const char *title, s
   pageAppend(page, body, values, fragments);
   page += pageEnd;
   return page;
+}
+
+static float webBatteryVoltage()
+{
+  float factor;
+  {
+    std::lock_guard<std::mutex> lock(configSettings.mutex);
+    factor = configSettings.pendingBatteryFactor ? configSettings.pendingBatteryFactor : batteryFactor;
+  }
+  return batteryMonitor(factor);
 }
 
 static const String webRadioPage()
@@ -953,7 +989,7 @@ static const String webRadioPage()
     {"mac", String(getMACAddress())}, {"version", webFirmwareText()},
     {"time", receiverTime}, {"band", getCurrentBand()->bandName},
     {"frequency", freq}, {"mode", bandModeDesc[currentMode]},
-    {"rssi", String(rssi)}, {"snr", String(snr)}, {"battery", String(batteryMonitor())},
+    {"rssi", String(rssi)}, {"snr", String(snr)}, {"battery", String(webBatteryVoltage())},
     {"heap_used", String(heap.total_allocated_bytes / 1024.0, 1)}, {"heap_free", String(heap.total_free_bytes / 1024.0, 1)},
     {"psram_used", String(psram.total_allocated_bytes / 1024.0, 1)}, {"psram_free", String(psram.total_free_bytes / 1024.0, 1)}
   });
@@ -1184,6 +1220,7 @@ const String webConfigPage()
   String splashResolution = String(spr.width()) + "x" + String(spr.height());
 
   return webPage("/config", pageConfig, pageConfigTitle, {
+    {"battery_voltage", String(webBatteryVoltage(), 2)},
     {"brightness", String(brightness)}, {"sleep_timer", String(sleepTimer)},
     {"off_timer", String(offTimer)}, {"audio_clamp", clamp? "CHECKED" : ""},
     {"auto_ant_cap", autoCapacitor? "CHECKED" : ""},
