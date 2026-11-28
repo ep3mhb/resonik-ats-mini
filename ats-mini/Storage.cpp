@@ -242,7 +242,7 @@ void prefsSave(uint32_t items)
     prefs.putUChar("FreqLock",    freqLock);       // Frequency lock (RESONIK R3)
     prefs.putUChar("BcnNames",    beaconNames);    // Beacon names on beacon frequencies (RESONIK R4)
     prefs.putChar("WiFiPower", wifiPowerDbm.load());   // Wi-Fi transmit power, dBm (RESONIK R3 "WifiPower" before)
-    prefs.putChar("BLEPower", blePowerDbm.load());     // Bluetooth LE transmit power, dBm
+    prefs.putChar("BLEPower", blePowerDbm);     // Bluetooth LE transmit power, dBm
     prefs.putUChar("Perf",        perfIdx);        // Processor speed (RESONIK R3)
     prefs.putUChar("MenuStyle2",  menuStyleIdx);   // Menu style (RESONIK); new key so the tile default reaches radios updated from r1
     prefs.putUChar("Logger",      loggerIdx < LOG_CLEAR ? loggerIdx : 0); // Signal logger (RESONIK)
