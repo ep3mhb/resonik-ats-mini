@@ -106,6 +106,7 @@ static struct
   int usbMode, tcpMode, bleMode, rds, wifiPowerDbm, blePowerDbm;
   int utcOffset, themeIndex;
   bool clamp, reverseScroll, halfStep, acceleration, zoom, autoCapacitor;
+  int pendingAmpClass = -1; // A form may omit the amplifier setting.
   float pendingBatteryFactor = 0; // Zero until a calibration or reset is requested.
   bool setClock;
   uint32_t epoch;
@@ -253,6 +254,9 @@ bool webTick()
       // Switch hardware mute methods if the receiver is currently muted.
       if(AUDIO_MUTE >= 0 && muteOn(MUTE_FORCE)) muteOn(MUTE_FORCE, true);
     }
+    if(configSettings.pendingAmpClass >= 0)
+      setAmpClassD(configSettings.pendingAmpClass == 1);
+    configSettings.pendingAmpClass = -1;
     if(autoAntennaCapacitor != configSettings.autoCapacitor)
     {
       autoAntennaCapacitor = configSettings.autoCapacitor;
@@ -640,6 +644,10 @@ void webSetConfig(AsyncWebServerRequest *request)
   int layout, region, stereo, brightness, sleepTimer, sleepMode, offTimer;
   int usbMode, tcpMode, bleMode, rds, wifiPowerDbm, blePowerDbm;
   int utcOffset, themeIndex;
+  int ampClass = -1;
+  if(request->hasParam("ampclass", true) && !webConfigNumber(request, "ampclass", ampClass, ampClassFixedD ? 1 : 0, 1))
+    return request->send(400, "text/plain", "Invalid amplifier class.");
+
   if(!webConfigNumber(request, "uilayout", layout, 0, getTotalUILayouts() - 1) ||
      !webConfigNumber(request, "fmregion", region, 0, getTotalFMRegions() - 1) ||
      !webConfigNumber(request, "fmstereo", stereo, 0, getTotalFMStereoModes() - 1) ||
@@ -749,6 +757,7 @@ void webSetConfig(AsyncWebServerRequest *request)
     configSettings.bleMode = bleMode;
     configSettings.wifiPowerDbm = wifiPowerDbm;
     configSettings.blePowerDbm = blePowerDbm;
+    if(ampClass >= 0) configSettings.pendingAmpClass = ampClass;
     configSettings.clamp = request->hasParam("audioclamp", true);
     configSettings.autoCapacitor = request->hasParam("autoantcap", true);
     configSettings.pending = true;
@@ -1187,7 +1196,7 @@ const String webConfigPage()
   int layout, region, stereo, brightness, sleepTimer, sleepMode, offTimer;
   int usbMode, tcpMode, bleMode, rds, wifiPowerDbm, blePowerDbm;
   int utcOffset, themeIndex;
-  bool clamp, reverseScroll, halfStep, acceleration, zoom, autoCapacitor;
+  bool clamp, classD, reverseScroll, halfStep, acceleration, zoom, autoCapacitor;
   {
     // A redirect may arrive before the main task has applied the saved values.
     std::lock_guard<std::mutex> lock(configSettings.mutex);
@@ -1211,6 +1220,7 @@ const String webConfigPage()
     if(bleMode == BLE_UNPAIR_ALL) bleMode = BLE_OFF;
     wifiPowerDbm = configSettings.pending ? configSettings.wifiPowerDbm : ::wifiPowerDbm.load();
     blePowerDbm = configSettings.pending ? configSettings.blePowerDbm : ::blePowerDbm;
+    classD = configSettings.pendingAmpClass >= 0 ? configSettings.pendingAmpClass == 1 : ampClassD.load();
     clamp = configSettings.pending ? configSettings.clamp : audioClamp;
     autoCapacitor = configSettings.pending ? configSettings.autoCapacitor : autoAntennaCapacitor;
   }
@@ -1232,6 +1242,8 @@ const String webConfigPage()
     {"battery_voltage", String(webBatteryVoltage(), 2)},
     {"brightness", String(brightness)}, {"sleep_timer", String(sleepTimer)},
     {"off_timer", String(offTimer)}, {"audio_clamp", clamp? "CHECKED" : ""},
+    {"amp_disabled", ampClassFixedD? "DISABLED" : ""},
+    {"amp_d", classD? "SELECTED" : ""},
     {"auto_ant_cap", autoCapacitor? "CHECKED" : ""},
     {"scroll", reverseScroll? "CHECKED" : ""},
     {"encoder_acceleration", acceleration? "CHECKED" : ""},

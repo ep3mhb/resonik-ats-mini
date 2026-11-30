@@ -243,6 +243,7 @@ void prefsSave(uint32_t items)
     prefs.putUChar("SquelchCW",   currentSquelch[CW]); // Squelch, CW (RESONIK)
     prefs.putUChar("FmRegion",    FmRegionIdx);    // FM region
     prefs.putUChar("FmStereo",    fmStereoIdx);    // FM stereo mode
+    if(!ampClassFixedD) prefs.putBool("AmpClassD", ampClassD);
     prefs.putBool("AudioClamp",   audioClamp);     // Hardware audio clamp present
     prefs.putBool("AutoAntCap", autoAntennaCapacitor);
     prefs.putUChar("DSPPatchset", dspPatchesIdx);  // DSP patches
@@ -359,6 +360,7 @@ bool prefsLoad(uint32_t items)
     currentSquelch[CW]  = prefs.getUChar("SquelchCW", currentSquelch[USB]);
     FmRegionIdx    = prefs.getUChar("FmRegion", FmRegionIdx);   // FM region
     fmStereoIdx    = prefs.getUChar("FmStereo", fmStereoIdx);   // FM stereo mode
+    if(!ampClassFixedD) ampClassD = prefs.getBool("AmpClassD", false);
     audioClamp     = prefs.getBool("AudioClamp", AUDIO_MUTE >= 0);        // Hardware audio clamp present
     autoAntennaCapacitor = prefs.getBool("AutoAntCap", false);
     dspPatchesIdx  = prefs.getUChar("DSPPatchset", DSP_PATCHES_DEFAULT); // Uploaded patch set

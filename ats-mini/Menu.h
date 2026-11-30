@@ -75,6 +75,7 @@
 #define CMD_ENC_ACCEL  0x4F00 // Upstream 0x3800: encoder acceleration
 #define CMD_BLEPOWER   0x5000 // RESONIK R5: Bluetooth LE power (upstream: Config page only)
 #define CMD_LOCATOR    0x5100 // RESONIK R6: My Locator page
+#define CMD_AMP_CLASS  0x5200 // Upstream 0x3900: speaker amplifier class AB or D
 
 // RESONIK R5: setup wizard (Menu.cpp)
 extern uint8_t wizardDone;
