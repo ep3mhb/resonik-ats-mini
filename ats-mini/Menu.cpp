@@ -713,7 +713,7 @@ int getTotalUILayouts() { return(ITEM_COUNT(uiLayoutDesc)); }
 
 uint8_t usbModeIdx = USB_OFF;
 const char *const usbModeDesc[] =
-{ "Off", "Ad hoc", "CAT TS-480", "FM-DX" };
+{ "Off", "Ad hoc", "CAT TS-2000", "FM-DX" };
 
 int getTotalUSBModes() { return(ITEM_COUNT(usbModeDesc)); }
 
@@ -723,7 +723,7 @@ int getTotalUSBModes() { return(ITEM_COUNT(usbModeDesc)); }
 
 uint8_t tcpModeIdx = TCP_OFF;
 const char *const tcpModeDesc[] =
-{ "Off", "Ad hoc", "CAT TS-480", "FM-DX" };
+{ "Off", "Ad hoc", "CAT TS-2000", "FM-DX" };
 
 int getTotalTCPModes() { return(ITEM_COUNT(tcpModeDesc)); }
 
@@ -734,7 +734,7 @@ int getTotalTCPModes() { return(ITEM_COUNT(tcpModeDesc)); }
 uint8_t bleModeIdx = BLE_OFF;
 static uint8_t bleModeMenuIdx = BLE_OFF;
 const char *const bleModeDesc[] =
-{ "Off", "Ad hoc", "CAT TS-480", "FM-DX", "HID", "Unpair All" };
+{ "Off", "Ad hoc", "CAT TS-2000", "FM-DX", "HID", "Unpair All" };
 
 int getTotalBluetoothModes() { return(ITEM_COUNT(bleModeDesc)); }
 
