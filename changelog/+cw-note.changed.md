@@ -1,0 +1,1 @@
+**CW page**: the decoder finds the note by itself within the filter's passband (the tone shown follows the station; "?" until one is found). **Click** now steps through the filters (0.5k, 1.0k ...) and **push and turn** tunes in 10 Hz steps; the footer shows the filter. The text is no longer cleared with a click (Web Control's Clear does it).

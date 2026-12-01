@@ -182,6 +182,18 @@ static void webOnEvent(AsyncWebSocket *, AsyncWebSocketClient *client, AwsEventT
       client->text(j);
       return;
     }
+    // R6: "!dctr <Hz>": tone placed by hand on the waterfall (CW or Digital)
+    if(len >= 7 && !memcmp(data, "!dctr ", 6))
+    {
+      char text[12];
+      size_t n = len - 6 < sizeof(text) - 1 ? len - 6 : sizeof(text) - 1;
+      memcpy(text, data + 6, n);
+      text[n] = 0;
+      int hz = atoi(text);
+      if(currentCmd == CMD_CWDEC) cwSetTone(hz);
+      else if(currentCmd == CMD_DIGI) digiSetCentre(hz);
+      return;
+    }
     // R6: "!prop": propagation data and Kp forecast
     if(len >= 5 && !memcmp(data, "!prop", 5))
     {
@@ -1108,13 +1120,23 @@ bool webControlTick()
     }
     else if(currentCmd == CMD_CWDEC)
     {
+      // R6: the passband spectrum twice a second, for the waterfall
+      static uint32_t lastSp = 0;
+      if(now - lastSp >= 500 && ws.availableForWriteAll())
+      {
+        lastSp = now;
+        String sp;
+        if(cwWebSpec(sp)) ws.textAll(sp);
+      }
       char t[100];
       int wpm;
       cwWebText(t, sizeof(t), &wpm);
       if(cwLast != t)
       {
         cwLast = t;
-        j = "{\"dg\":{\"m\":\"CW\",\"c\":";
+        j = "{\"dg\":{\"m\":\"CW\",\"tn\":";
+        j += cwTone();
+        j += ",\"c\":";
         j += wpm;
         j += ",\"t\":\"";
         for(const char *c = t; *c; c++) if(*c >= 32 && *c != '"' && *c != '\\') j += *c;

@@ -25,4 +25,6 @@ const char *digiModeName(int m);
 // In Menu.cpp: USB with the 3.0k filter, on hz (0: where the radio is)
 void digiSetUsb(uint32_t hz);
 
+void digiSetCentre(float hz);   // R6: placed by hand on the browser waterfall
+
 #endif // DIGI_PAGE_H

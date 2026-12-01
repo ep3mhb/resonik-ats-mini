@@ -2180,9 +2180,10 @@ bool clickHandler(uint16_t cmd, bool shortPress)
   {
     case CMD_MENU:     clickMenu(menuIdx, shortPress);break;
     case CMD_CWDEC:
-      // CW decoder page: click clears the text, a short press leaves
+      // CW decoder page: R6: click steps through the filters (the note
+      // finder then searches the new passband), a short press leaves
       if(shortPress) currentCmd = CMD_NONE;
-      else cwPageClear();
+      else doBandwidth(1);
       break;
     case CMD_WIFISETUP:
       wifiSetupClick(shortPress);

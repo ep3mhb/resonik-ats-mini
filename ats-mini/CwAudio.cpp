@@ -121,6 +121,60 @@ static void webTimerRun(bool on, int fs)
   webTimerFs = fs;
 }
 
+//
+// R6: the CW decoder finds the note by itself. Every half second the last
+// 128 ms of sound is measured at 20 Hz steps across the filter's passband;
+// a tone that stands well above the rest, at the same place twice in a row,
+// becomes the decoder's pitch. Without one the pitch stays where it was.
+//
+#define TONE_N 512
+static int16_t toneHist[TONE_N];
+static int toneHistPos = 0, toneSince = 0;
+static float tonePow[64];
+static int toneCand = 0;
+static volatile int toneLo = 300, toneHi = 1200;   // Search range, Hz (set from the filter)
+static volatile int toneFound = 0;                 // Last pitch found, 0 none yet
+static volatile bool toneAuto = true;
+static volatile uint32_t toneManualUntil = 0;    // R6: placed by hand in the browser
+
+static int toneSearch()
+{
+  int lo = toneLo, hi = toneHi;
+  int nb = (hi - lo) / 20 + 1;
+  if(nb > 64) nb = 64;
+  for(int b = 0 ; b < nb ; b++)
+  {
+    float f = lo + b * 20, c = 2.0f * cosf(2.0f * (float)M_PI * f / CW_FS), q1 = 0, q2 = 0;
+    for(int i = 0 ; i < TONE_N ; i++)
+    {
+      float q0 = c * q1 - q2 + toneHist[(toneHistPos + i) % TONE_N];
+      q2 = q1; q1 = q0;
+    }
+    float p = q1 * q1 + q2 * q2 - c * q1 * q2;
+    tonePow[b] = tonePow[b] * 0.6f + p * 0.4f;
+  }
+  // Peak against the median of the band
+  float sorted[64];
+  memcpy(sorted, tonePow, nb * sizeof(float));
+  for(int i = 1 ; i < nb ; i++) for(int j = i ; j > 0 && sorted[j] < sorted[j - 1] ; j--) { float t = sorted[j]; sorted[j] = sorted[j - 1]; sorted[j - 1] = t; }
+  float med = sorted[nb / 2];
+  int best = 0;
+  for(int b = 1 ; b < nb ; b++) if(tonePow[b] > tonePow[best]) best = b;
+  if(tonePow[best] < med * 8.0f) { toneCand = 0; return(0); }
+  // Between bins: the stronger neighbour pulls the estimate
+  float f = lo + best * 20;
+  if(best > 0 && best < nb - 1)
+  {
+    float a = tonePow[best - 1], m = tonePow[best], b2 = tonePow[best + 1];
+    float den = a - 2 * m + b2;
+    if(den != 0) f += 10.0f * (a - b2) / den;
+  }
+  int fi = (int)(f + 0.5f);
+  bool same = toneCand && abs(fi - toneCand) <= 30;
+  toneCand = fi;
+  return(same ? fi : 0);
+}
+
 static void sampler(void *)
 {
   int16_t buf[CW_BLOCK];
@@ -260,7 +314,17 @@ static void sampler(void *)
         markFreq = f;
         snprintf(mark, sizeof(mark), "=%lu.%lu=", (unsigned long)(f / 1000), (unsigned long)(f % 1000 / 100));
       }
+      // R6: the note finder (CW page only, at the CW rate)
+      int newTone = 0;
+      if(!toneAuto && (int32_t)(toneManualUntil - millis()) <= 0) toneAuto = true;
+      if(fs == CW_FS && toneAuto)
+      {
+        for(int i = 0 ; i < n ; i++) { toneHist[toneHistPos] = buf[i]; toneHistPos = (toneHistPos + 1) % TONE_N; }
+        if((toneSince += n) >= CW_FS / 2) { toneSince = 0; newTone = toneSearch(); }
+      }
       xSemaphoreTake(lock, portMAX_DELAY);
+      if(newTone && abs(newTone - (int)decoder.getTone()) > 15) decoder.setTone(newTone);
+      if(newTone) toneFound = newTone;
       if(mark[0]) decoder.putMarker(mark);
       decoder.push(buf, n);
       xSemaphoreGive(lock);
@@ -451,11 +515,18 @@ bool cwAudioTick()
     pinMode(11, INPUT);
   }
 
-  // Follow the CW pitch of the current filter
-  if(want && (int)decoder.getTone() != cwPitch())
+  // Follow the CW pitch of the current filter. R6: when the filter changes the
+  // pitch starts at its centre and the note finder searches its passband
+  static int lastPitch = 0;
+  if(want && cwPitch() != lastPitch)
   {
+    lastPitch = cwPitch();
+    int half = lastPitch <= 500 ? 250 : lastPitch <= 700 ? 450 : 500;
+    toneLo = lastPitch - half < 250 ? 250 : lastPitch - half;
+    toneHi = lastPitch + half > 1500 ? 1500 : lastPitch + half;
+    toneFound = 0;
     xSemaphoreTake(lock, portMAX_DELAY);
-    decoder.setTone(cwPitch());
+    decoder.setTone(lastPitch);
     xSemaphoreGive(lock);
   }
 
@@ -613,7 +684,7 @@ void drawCwPage()
   snprintf(buf, sizeof(buf), "%d WPM", shownWpm);
   spr.drawString(sampling ? buf : "-- WPM", 10, 44, uiFont(false));
   spr.setTextColor(CW_MUTED);
-  snprintf(buf, sizeof(buf), "Tone %d Hz", cwPitch());
+  snprintf(buf, sizeof(buf), "Tone %d Hz%s", (int)decoder.getTone(), toneFound ? "" : "?");
   spr.drawString(buf, 86, 44, uiFont(true));
   levelBar(190, 39, 90, 10);
   spr.fillCircle(298, 44, 6, sampling && shownKey ? CW_GREEN : CW_TRACK);
@@ -640,9 +711,44 @@ void drawCwPage()
   // Footer: raw input level for the hardware check, and the controls
   spr.setTextDatum(BL_DATUM);
   spr.setTextColor(CW_MUTED);
-  snprintf(buf, sizeof(buf), "In %u", (unsigned)audioLevel);
+  snprintf(buf, sizeof(buf), "%s  In %u", getCurrentBandwidth()->desc, (unsigned)audioLevel);
   spr.drawString(buf, 6, 168, uiFont(true));
   spr.setTextDatum(BR_DATUM);
-  spr.drawString("Turn: tune  Click: clear  Press: exit", 314, 168, uiFont(true));
+  spr.drawString("Push+turn: fine  Click: filter", 314, 168, uiFont(true));
   spr.pushSprite(0, 0);
+}
+
+//
+// R6: Web Control: the CW tone placed by hand on the waterfall (the note
+// finder rests for a minute), and the spectrum of the filter's passband
+//
+int cwTone() { return((int)decoder.getTone()); }
+
+void cwSetTone(int hz)
+{
+  if(hz < 200 || hz > 1600 || !lock) return;
+  toneManualUntil = millis() + 60000;
+  toneAuto = false;
+  toneFound = hz;
+  xSemaphoreTake(lock, portMAX_DELAY);
+  decoder.setTone(hz);
+  xSemaphoreGive(lock);
+}
+
+bool cwWebSpec(String &j)
+{
+  int lo = toneLo, hi = toneHi;
+  int nb = (hi - lo) / 20 + 1;
+  if(nb > 64) nb = 64;
+  float mx = 0, mn = 1e30f;
+  for(int b = 0 ; b < nb ; b++) { float v = log10f(tonePow[b] + 1); if(v > mx) mx = v; if(v < mn) mn = v; }
+  j = "{\"sp\":{\"lo\":"; j += lo; j += ",\"hi\":"; j += lo + (nb - 1) * 20; j += ",\"v\":[";
+  for(int b = 0 ; b < nb ; b++)
+  {
+    float v = log10f(tonePow[b] + 1);
+    if(b) j += ',';
+    j += mx > mn ? (int)((v - mn) * 255 / (mx - mn)) : 0;
+  }
+  j += "]},\"tn\":"; j += (int)decoder.getTone(); j += ",\"ta\":"; j += toneAuto ? 1 : 0; j += '}';
+  return(nb > 1);
 }

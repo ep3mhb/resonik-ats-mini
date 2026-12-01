@@ -916,6 +916,11 @@ bool handleRotation(int16_t enc, int16_t accelerated, bool pressed)
         // RESONIK R5: push and turn reads the decoded text back
         changed = digiTurn(enc, true);
         break;
+      case CMD_CWDEC:
+        // RESONIK R6: push and turn tunes in 10 Hz steps
+        changed = updateFrequency(currentFrequency + (int64_t)enc * 10, true);
+        prefsRequestSave(SAVE_CUR_BAND);
+        break;
     }
   }
   else

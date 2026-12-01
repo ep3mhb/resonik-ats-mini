@@ -1,0 +1,1 @@
+**Web Control → Decodes**: click or drag on the waterfall to place the tone by hand: the CW pitch, or the centre of the RTTY or NAVTEX tones, or the PSK31 carrier. The decoder then stays near that place for a minute. The CW page now also has a waterfall of its filter's passband in the browser.

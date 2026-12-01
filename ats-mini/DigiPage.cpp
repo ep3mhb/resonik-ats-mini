@@ -96,6 +96,11 @@ static char shownText[Digi::TEXT_MAX + 1];
 static uint8_t spec[SPEC_W];          // Spectrum, 0..255
 static volatile float centre = 1500;  // Signal found, Hz
 static volatile bool found = false;
+// R6: a tone placed by hand on the browser waterfall. The search then stays
+// within 80 Hz of it for a minute, so another station does not take over.
+static volatile float manualHz = 0;
+static volatile uint32_t manualUntil = 0;
+static float manualAt = 0;
 static volatile uint32_t changes = 0;
 
 // R5: the sound the decoder heard since the last change of mode or channel,
@@ -314,6 +319,24 @@ static void work(void *)
         int k0 = (int)(SPEC_LO / hzPerBin), k1 = (int)(SPEC_HI / hzPerBin);
         for(int k = k0; k <= k1; k++) floorP += avgPower[k];
         floorP /= (k1 - k0 + 1);
+        // R6: placed by hand: start there, and search only near it
+        if(manualHz > 0)
+        {
+          manualAt = manualHz;
+          manualHz = 0;
+          est = manualAt; far = 0; lastCentre = manualAt; centre = manualAt;
+          xSemaphoreTake(lock, portMAX_DELAY);
+          setCentre(wm, manualAt);
+          xSemaphoreGive(lock);
+        }
+        if(manualAt > 0 && (int32_t)(manualUntil - millis()) > 0 && wm != DM_WEFAX)
+        {
+          float span = (wm == DM_DWD ? 225 : wm == DM_PSK31 ? 0 : 85) + 80;
+          int a = (int)((manualAt - span) / hzPerBin), b = (int)((manualAt + span) / hzPerBin);
+          if(a > k0) k0 = a;
+          if(b < k1) k1 = b;
+        }
+        else manualAt = 0;
         if(m == DM_WEFAX)
         {
           bestScore = 0;   // Fixed at 1900 Hz: no search
@@ -468,6 +491,15 @@ static void stop()
   cpuSaved = 0;
   ft8RestoreRadio();
   audioOff();
+}
+
+// R6: the browser placed the tone (the centre of the two RTTY/NAVTEX tones, or
+// the PSK31 carrier) at hz
+void digiSetCentre(float hz)
+{
+  if(hz < SPEC_LO || hz > SPEC_HI) return;
+  manualUntil = millis() + 60000;
+  manualHz = hz;
 }
 
 void digiPageOpen() { currentCmd = CMD_DIGI; netQuickTimeCheck(); }   // R6: fresh time for the log
