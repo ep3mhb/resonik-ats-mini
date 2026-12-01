@@ -8,6 +8,13 @@ void wifiSetupTurn(int16_t enc);
 void wifiSetupClick(bool shortPress);
 bool wifiSetupTick();              // Main loop; true when the page needs a redraw
 void drawWifiSetup();
-const char *wifiInfoLine();        // "IP 192.168.1.20 · atsmini.local", access point, or off
+const char *wifiInfoLine();
+// R6: "Wi-Fi connected" box with the address and a QR code for Web Control
+void wifiPopupShow();
+bool wifiPopupActive();
+void wifiPopupCancel();
+bool wifiPopupTick();              // True when the box opens, closes or its address arrives
+void wifiPopupDraw();              // Over the main screen while active
+void drawQrUrl(int x, int y, int size, const char *url);        // "IP 192.168.1.20 · atsmini.local", access point, or off
 
 #endif

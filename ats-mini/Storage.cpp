@@ -1,5 +1,6 @@
 #include "Common.h"
 #include "Storage.h"
+#include "Locator.h"
 #include "BandPlan.h"
 #include "CwAudio.h"
 #include "Themes.h"
@@ -236,6 +237,7 @@ void prefsSave(uint32_t items)
     prefs.putUInt("UpdSkip",      updSkipVersion); // Release the user skipped (RESONIK R5)
     prefs.putUChar("BattDisp",    battDispIdx);    // Battery text (RESONIK R5)
     prefs.putUChar("Wizard",      wizardDone);     // Setup wizard done (RESONIK R5)
+    prefs.putString("Qth",        qthLocator);     // My locator (RESONIK R6)
     prefs.putUChar("DecAudio",    decAudioIdx);    // Decoder Audio: 0 3 kHz, 1 6 kHz (RESONIK R5)
     prefs.putUChar("FreqLock",    freqLock);       // Frequency lock (RESONIK R3)
     prefs.putUChar("BcnNames",    beaconNames);    // Beacon names on beacon frequencies (RESONIK R4)
@@ -353,6 +355,10 @@ bool prefsLoad(uint32_t items)
     decAudioIdx    = prefs.getUChar("DecAudio", decAudioIdx) ? 1 : 0;   // Default 3 kHz (R5)
     // Radios that already had settings before R5 never see the wizard
     wizardDone     = prefs.isKey("Wizard") ? prefs.getUChar("Wizard", 1) : 1;
+    {
+      String q = prefs.getString("Qth", "");                 // My locator (RESONIK R6)
+      if(locValid(q.c_str())) { strncpy(qthLocator, q.c_str(), 6); qthLocator[6] = 0; }
+    }
     freqLock       = prefs.getUChar("FreqLock", freqLock) ? 1 : 0;
     beaconNames    = prefs.getUChar("BcnNames", beaconNames) ? 1 : 0;
     // Wi-Fi and Bluetooth power in dBm (the original's settings, v2.47). A

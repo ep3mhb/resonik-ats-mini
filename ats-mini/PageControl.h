@@ -295,7 +295,7 @@ function fmtF(f,m){if(m===0)return (f/1e6).toFixed(2)+'<small>MHz</small>';
 function esc(t){return t.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));}
 // FM: stereo shown in the FM button (mono when the pilot is not received)
 function stereo(){const b=$('stb');if(!b||!P)return;b.className=P.st?'st on':'st';b.textContent=P.st?'Stereo':'Mono';}
-function panel(j){P=j;dpDraw();bvUi();clk(j);stereo();$('pfq').innerHTML=fmtF(j.f,j.m);
+function panel(j){P=j;dpDraw();bvUi();clk(j);qthSync(j);stereo();$('pfq').innerHTML=fmtF(j.f,j.m);
  $('tags').innerHTML=(j.band!==j.mode?'<span>'+esc(j.band)+'</span>':'')+'<span class="m">'+esc(j.mode)+'</span><span>Step '+esc(j.step)+
   '</span><span>BW '+esc(j.bw)+'</span>'+(j.mem?'<span class="m" title="Tuned to a saved memory">Memory '+j.mem+'</span>':'')+
   '<span'+(j.chg?' class="m" title="On USB power"':' title="'+(j.bmin>0?'About '+Math.floor(j.bmin/60)+' h '+(j.bmin%60)+' min left':'')+'"')+'>'+(j.chg?'USB power':j.bat.toFixed(2)+' V &middot; '+j.batp+'%')+'</span>';
@@ -419,6 +419,7 @@ function bOn(b,utc){return((Math.floor((utc%180)/10)-b+18)%18);}
  $('bnds').innerHTML=BF.map((f,b)=>'<button data-b="'+b+'" style="color:'+BCOL[b]+'"><b></b><span></span></button>').join('');
  $('bnds').querySelectorAll('button').forEach(x=>x.onclick=()=>{bSel=+x.dataset.b;send('F'+BF[bSel]*1000+'\n');setTimeout(()=>{const m=V&&V.d&&V.d[5376];if(m&&m.indexOf('CW')>=0)setv(5376,m.indexOf('CW'));},600);drawBeacons();});})();
 // The radio's clock: UTC and, when its time zone is not UTC, local time
+let qthR=null;function qthSync(j){if(j.qth===undefined||j.qth===qthR)return;qthR=j.qth;const e=$('dqth');if(e&&!j.qth&&/^[A-Ra-r]{2}[0-9]{2}([A-Xa-x]{2})?$/.test(e.value)){send('!qth '+e.value);return;}if(e&&document.activeElement!==e&&e.value.toUpperCase()!==j.qth.toUpperCase()){e.value=j.qth;try{localStorage.setItem('dqth',j.qth);}catch(x){}if(typeof dDraw==='function')dDraw();if(typeof nvDraw==='function')nvDraw();}}
 function clk(j){const e=$('clk');if(j.ck===undefined)return;if(j.ck<0){e.textContent='Clock not set';return;}
  const hm=m=>{m=((m%1440)+1440)%1440;return ('0'+Math.floor(m/60)).slice(-2)+':'+('0'+m%60).slice(-2);};
  e.innerHTML='UTC <b>'+hm(j.ck)+'</b>'+(j.tz?' \u00b7 Local <b>'+hm(j.ck+j.tz)+'</b>':'');}
@@ -518,7 +519,7 @@ function dInit(){if(dmapReady)return;dmapReady=true;const src=$('map');if(src){c
   const land=cl.querySelector('.land');if(land)land.setAttribute('fill','#1d4a5c');$('dmap').innerHTML=cl.innerHTML;}
  const g=document.createElementNS('http://www.w3.org/2000/svg','g');g.id='dpts';$('dmap').appendChild(g);
  try{$('dqth').value=localStorage.getItem('dqth')||'';$('dalarm').value=localStorage.getItem('dalarm')||'';}catch(e){}
- $('dqth').onchange=()=>{try{localStorage.setItem('dqth',$('dqth').value.toUpperCase());}catch(e){}dDraw();};
+ $('dqth').onchange=()=>{const v=$('dqth').value.trim();try{localStorage.setItem('dqth',v.toUpperCase());}catch(e){}if(!v||/^[A-Ra-r]{2}[0-9]{2}([A-Xa-x]{2})?$/.test(v))send('!qth '+v);dDraw();};
  $('dalarm').onchange=()=>{try{localStorage.setItem('dalarm',$('dalarm').value);}catch(e){}};
  $('dsave').onclick=()=>{const t=DLOG.map(r=>r.join('\t')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/plain'}));a.download='resonik-decodes-'+new Date().toISOString().slice(0,10)+'.txt';a.click();};
  $('dclr').onclick=()=>{DLOG.length=0;$('dtab').tBodies[0].innerHTML='';dDraw();};

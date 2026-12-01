@@ -19,6 +19,7 @@
 #include "WifiSetup.h"
 #include "UpdateNotice.h"
 #include "FreqPad.h"
+#include "Locator.h"
 #include "DigiPage.h"
 #include "BandView.h"
 
@@ -206,7 +207,8 @@ static const char *menu[] =
 #define MENU_DIGI         37  // RESONIK R5
 #define MENU_DECAUDIO     38  // RESONIK R5
 #define MENU_BLEPOWER     39  // RESONIK R5
-#define MENU_ABOUT        40
+#define MENU_QTH          40  // RESONIK R6
+#define MENU_ABOUT        41
 // RESONIK R4: Wi-Fi mode, Wi-Fi Power and joining a network are one item,
 // "Wi-Fi" (MENU_WIFIMODE), which opens the Wi-Fi page (WifiSetup.cpp)
 
@@ -258,6 +260,7 @@ static const char *settings[] =
   "Digital",
   "Dec. Audio",
   "BT Power",
+  "Locator",
   "About",
 };
 
@@ -309,7 +312,7 @@ static const TileEntry tileHam[] =
   { TI_FORK, TILE_SET | MENU_CALIBRATION }, { TI_CWDEC, TILE_SET | MENU_CWDEC },
   { TI_CWSTRIP, TILE_SET | MENU_CWSTRIP }, { TI_FT8, TILE_SET | MENU_FT8 },
   { TI_LOG, TILE_SET | MENU_DIGI }, { TI_PERF, TILE_SET | MENU_DECAUDIO },
-  { TI_DOWNLOAD, TILE_SET | MENU_LOADEIBI },
+  { TI_DOWNLOAD, TILE_SET | MENU_LOADEIBI }, { TI_GLOBE, TILE_SET | MENU_QTH },
   { TI_GLOBE, TILE_SET | MENU_BPAREA }, { TI_PROP, TILE_SET | MENU_PROPAG },
 };
 static const TileEntry tileDisplay[] =
@@ -1911,6 +1914,7 @@ static void clickSettings(int cmd, bool shortPress)
     case MENU_UPDNOTICE:  currentCmd = CMD_UPDSET;    break;
     case MENU_BATTDISP:   currentCmd = CMD_BATTDISP;  break;
     case MENU_DIGI:       digiPageOpen();             break;
+    case MENU_QTH:        locatorOpen();              break;
     case MENU_DECAUDIO:   currentCmd = CMD_DECAUDIO;  break;
     case MENU_BLEPOWER:   currentCmd = CMD_BLEPOWER;  break;
     case MENU_BANDPLAN:   currentCmd = CMD_BANDPLAN;  break;
@@ -1995,6 +1999,7 @@ bool doSideBar(uint16_t cmd, int16_t enc, int16_t enca)
       break;
     case CMD_UPDNOTICE:  updNoticeTurn(scrollDirection * enc); break;
     case CMD_FREQPAD:    freqPadTurn(scrollDirection * enc); break;
+    case CMD_LOCATOR:    locatorTurn(scrollDirection * enc); break;
     case CMD_BANDVIEW:   bandViewTurn(scrollDirection * enc); break;
     case CMD_WIZARD:     wizardTurn(scrollDirection * enc); break;
     case CMD_BATTDISP:
@@ -2081,6 +2086,7 @@ bool clickHandler(uint16_t cmd, bool shortPress)
       break;
     case CMD_UPDNOTICE:  updNoticeClick(shortPress); break;
     case CMD_FREQPAD:    freqPadClick(shortPress); break;
+    case CMD_LOCATOR:    locatorClick(shortPress); break;
     case CMD_DIGI:       digiClick(shortPress); break;
     case CMD_BANDVIEW:   bandViewClick(shortPress); break;
     case CMD_WIZARD:     wizardClick(shortPress); break;
@@ -3960,8 +3966,10 @@ bool webMemoryAction(char action, int slot)
 uint8_t wizardDone = 0;
 static int wizStep = 0;
 static int wizWifi = 0;
+static int wizLoc = 0;
 static const char *const wizWifiDesc[] = { "Set up Wi-Fi now", "Later" };
-#define WIZ_STEPS 4
+static const char *const wizLocDesc[] = { "Set my locator now", "Later" };
+#define WIZ_STEPS 5
 
 static void wizFinish()
 {
@@ -3987,7 +3995,8 @@ void wizardTurn(int enc)
     case 0: doUTCOffset(enc); break;
     case 1: if(enc) { setEncoderHalfStep(!encoderHalfStep); prefsRequestSave(SAVE_SETTINGS); } break;
     case 2: bandPlanArea = wrap_range(bandPlanArea, enc, 0, BP_AREA_COUNT - 1); prefsRequestSave(SAVE_SETTINGS); break;
-    case 3: wizWifi = wrap_range(wizWifi, enc, 0, 1); break;
+    case 3: wizLoc = wrap_range(wizLoc, enc, 0, 1); break;
+    case 4: wizWifi = wrap_range(wizWifi, enc, 0, 1); break;
   }
 }
 
@@ -3996,13 +4005,15 @@ void wizardClick(bool shortPress)
   if(shortPress) { wizFinish(); return; }
   if(++wizStep < WIZ_STEPS) return;
   wizFinish();
-  if(wizWifi == 0) wifiSetupOpen();
+  // R6: the locator page first, then Wi-Fi if both were asked for
+  if(wizLoc == 0) locatorOpen(wizWifi == 0);
+  else if(wizWifi == 0) wifiSetupOpen();
 }
 
 void drawWizard()
 {
   static const char *const question[WIZ_STEPS] =
-    { "Your time zone", "Knob: clicks per turn", "Band plan for your licence", "Wi-Fi" };
+    { "Your time zone", "Knob: clicks per turn", "Band plan for your licence", "Your locator (for maps)", "Wi-Fi" };
   const char *const *labels;
   int count, idx;
   switch(wizStep)
@@ -4015,6 +4026,7 @@ void drawWizard()
     }
     case 1:  labels = knobDesc; count = 2; idx = encoderHalfStep ? 1 : 0; break;
     case 2:  labels = bandPlanAreaDesc; count = BP_AREA_COUNT; idx = bandPlanArea; break;
+    case 3:  labels = wizLocDesc; count = 2; idx = wizLoc; break;
     default: labels = wizWifiDesc; count = 2; idx = wizWifi; break;
   }
   char line[40];

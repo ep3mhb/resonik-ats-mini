@@ -12,6 +12,7 @@
 #include "Ft8.h"
 #include "UpdateNotice.h"
 #include "FreqPad.h"
+#include "Locator.h"
 #include "DigiPage.h"
 #include "BandView.h"
 
@@ -567,6 +568,14 @@ void drawScreen()
     return;
   }
 
+  // My Locator page (RESONIK R6)
+  if(currentCmd==CMD_LOCATOR)
+  {
+    drawLocator();
+    spr.pushSprite(0, 0);
+    return;
+  }
+
   // Number pad (RESONIK R5)
   if(currentCmd==CMD_FREQPAD)
   {
@@ -623,6 +632,9 @@ void drawScreen()
 
   // Tile menu (RESONIK) covers the screen while the menu is open
   drawTileMenu();
+
+  // R6: "Wi-Fi connected" box with the QR code
+  wifiPopupDraw();
 
 #ifdef RESONIK_DIAG
   // Test builds: slowest part of the main loop in the last 3 s

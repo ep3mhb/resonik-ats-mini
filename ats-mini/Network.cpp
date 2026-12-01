@@ -5,6 +5,7 @@
 #include "Menu.h"
 #include "TcpMode.h"
 #include "Web.h"
+#include "WifiSetup.h"
 
 #include <atomic>
 #include <WiFi.h>
@@ -111,6 +112,7 @@ static char timeSyncDiag[48] = "";
 static TaskHandle_t netJobTask = nullptr;
 static std::atomic<uint8_t> netJobs{0};
 static std::atomic<bool> netJobBusy{false};
+static void netJobStart(uint8_t jobs);
 static std::atomic<int8_t> httpTimeResult{-1};   // -1 none yet, 0 failed, 1 epoch ready
 static std::atomic<uint32_t> httpTimeEpoch{0};
 
@@ -207,7 +209,6 @@ uint32_t netTimeSyncAge()
 }
 int32_t netLastClockFixMs() { return(lastQuickFixMs); }
 
-static void netJobStart(uint8_t jobs);
 
 static void netJobWork(void *)
 {
@@ -696,6 +697,8 @@ static void wifiTryNext()
 
 static void wifiConnected(uint32_t now)
 {
+  // R6: show the address and a QR code (not for a time-only sync)
+  if(activeNetMode != NET_SYNC) wifiPopupShow();
   WiFi.scanDelete();
   WiFi.setAutoReconnect(true);
   timeSynchronized.store(false);

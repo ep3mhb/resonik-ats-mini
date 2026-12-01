@@ -30,6 +30,7 @@
 #include "Backup.h"
 #include "DigiPage.h"
 #include "BandView.h"
+#include "Locator.h"
 #include <stdlib.h>
 #include <time.h>
 
@@ -1101,6 +1102,15 @@ void loop()
   if(encCount && button.isPressed) physicalPushAndRotate = true;
   if(!button.isPressed) physicalPushAndRotate = false;
 
+  // R6: a turn or click closes the "Wi-Fi connected" box first
+  if(wifiPopupActive() && currentCmd == CMD_NONE && (encCount || button.wasClicked || button.wasShortPressed))
+  {
+    wifiPopupCancel();
+    encCount = encCountAccel = 0;
+    button.wasClicked = button.wasShortPressed = false;
+    needRedraw = true;
+  }
+
   if(encCount)
     { DIAG_T0; needRedraw |= handleRotation(encCount, encCountAccel, button.isPressed); DIAG_T1("knob"); }
   else if(!physicalPushAndRotate && button.isLongPressed)
@@ -1122,7 +1132,7 @@ void loop()
   // Disable commands control
   if((currentTime - elapsedCommand) > ELAPSED_COMMAND)
   {
-    if(currentCmd != CMD_NONE && currentCmd != CMD_SEEK && currentCmd != CMD_SCAN && currentCmd != CMD_MEMORY && currentCmd != CMD_CWDEC && currentCmd != CMD_FT8 && currentCmd != CMD_WIFISETUP && currentCmd != CMD_UPDNOTICE && currentCmd != CMD_FREQPAD && currentCmd != CMD_DIGI && currentCmd != CMD_BANDVIEW && currentCmd != CMD_WIZARD && currentCmd != CMD_PROPAG)
+    if(currentCmd != CMD_NONE && currentCmd != CMD_SEEK && currentCmd != CMD_SCAN && currentCmd != CMD_MEMORY && currentCmd != CMD_CWDEC && currentCmd != CMD_FT8 && currentCmd != CMD_WIFISETUP && currentCmd != CMD_UPDNOTICE && currentCmd != CMD_FREQPAD && currentCmd != CMD_DIGI && currentCmd != CMD_BANDVIEW && currentCmd != CMD_WIZARD && currentCmd != CMD_PROPAG && currentCmd != CMD_LOCATOR)
     {
       tileReturnCancel();
       currentCmd = CMD_NONE;
@@ -1177,6 +1187,8 @@ void loop()
   needRedraw |= digiTick();        // RESONIK R5: digital modes page
   needRedraw |= bandViewTick();    // RESONIK R5: Band View sweeps
   needRedraw |= propagationTick(); // RESONIK R6: propagation page updates
+  needRedraw |= locatorTick();     // RESONIK R6: locator set from Web Control
+  needRedraw |= wifiPopupTick();   // RESONIK R6: Wi-Fi connected box
   needRedraw |= wizardTick();      // RESONIK R5: setup wizard at first start
 
   // Update clock display

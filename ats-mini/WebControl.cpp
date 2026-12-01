@@ -26,6 +26,7 @@
 #include "PageControl.h"
 #include "Memories.h"
 #include "Beacons.h"
+#include "Locator.h"
 #include "BatteryTime.h"
 #include <ESPAsyncWebServer.h>
 #include "Ft8.h"
@@ -220,6 +221,16 @@ static void webOnEvent(AsyncWebSocket *, AsyncWebSocketClient *client, AwsEventT
       return;
     }
     if(len >= 4 && !memcmp(data, "!def", 4)) { defWanted = true; memWanted = true; return; }
+    // R6: "!qth LL58qd" sets the radio's locator ("!qth " clears it)
+    if(len >= 5 && !memcmp(data, "!qth ", 5))
+    {
+      char text[8];
+      size_t n = len - 5 < sizeof(text) - 1 ? len - 5 : sizeof(text) - 1;
+      memcpy(text, data + 5, n);
+      text[n] = 0;
+      locatorSetFromWeb(text);
+      return;
+    }
     if(len >= 5 && !memcmp(data, "!mute", 5))
     {
       // "!mute0" normal, "!mute4" 4 steps quieter, "!mute8" ... ("!mute1" = 8, as before)
@@ -689,6 +700,7 @@ static void webSendPanel(bool force)
   // time zone in minutes: the page shows UTC and local time (Mohammad, 21 Nov)
   j += ",\"ck\":"; j += clockAvailable() ? (int)((time(NULL) % 86400) / 60) : -1;
   j += ",\"tz\":"; j += (int)getCurrentUTCOffset() * 15;
+  j += ",\"qth\":\""; j += qthLocator; j += '"';   // R6: the radio keeps the locator
   j += ",\"dp\":"; j += dp;
   j += ",\"dc\":"; j += dp == 1 ? ft8WebChannel() : dp == 3 ? digiWebMode() : 0;
   j += '}';
