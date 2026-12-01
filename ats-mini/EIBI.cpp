@@ -17,7 +17,10 @@
 
 // RESONIK: new record layout (days, language, target), so a new file name;
 // a schedule loaded by older firmware is ignored until "Load EiBi" runs again.
-#define EIBI_PATH "/schedules2.bin"
+// R6: the country (ITU) was added: schedules3.bin. A schedules2.bin from R5
+// is converted once at start (without countries until the next Load EiBi).
+#define EIBI_PATH "/schedules3.bin"
+#define R5_EIBI_PATH "/schedules2.bin"
 #define OLD_EIBI_PATH "/schedules.bin"
 #define TEMP_PATH "/schedules.tmp"
 #define EIBI_CSV_BASE "http://eibispace.de/dx/"
@@ -75,6 +78,29 @@ const BandLabel bandLabels[] =
   {29600, 30000,  "9m BC"         }
 };
 
+// R6: convert an R5 schedule file to the new record layout (once)
+void eibiMigrate()
+{
+  if(LittleFS.exists(EIBI_PATH) || !LittleFS.exists(R5_EIBI_PATH)) return;
+  fs::File in = LittleFS.open(R5_EIBI_PATH, "rb");
+  fs::File out = in ? LittleFS.open(TEMP_PATH, "wb") : fs::File();
+  bool ok = in && out;
+  StationScheduleR5 o;
+  while(ok && in.read((uint8_t *)&o, sizeof(o)) == sizeof(o))
+  {
+    StationSchedule n;
+    memset(&n, 0, sizeof(n));
+    n.freq = o.freq; n.start_h = o.start_h; n.start_m = o.start_m; n.end_h = o.end_h; n.end_m = o.end_m;
+    n.days = o.days;
+    memcpy(n.lang, o.lang, sizeof(n.lang)); memcpy(n.target, o.target, sizeof(n.target)); memcpy(n.name, o.name, sizeof(n.name));
+    ok = out.write((uint8_t *)&n, sizeof(n)) == sizeof(n);
+  }
+  if(in) in.close();
+  if(out) out.close();
+  if(ok && LittleFS.rename(TEMP_PATH, EIBI_PATH)) LittleFS.remove(R5_EIBI_PATH);
+  else LittleFS.remove(TEMP_PATH);
+}
+
 // FIXME: this might be slow
 bool eibiAvailable()
 {
@@ -113,6 +139,43 @@ static bool entryIsNow(const StationSchedule *entry, int now)
 
   // Nope
   return(false);
+}
+
+// R6: the stations on air now between two frequencies (kHz, inclusive), in
+// frequency order, at most max of them. Needs the clock. Returns the count.
+int eibiOnAir(uint16_t fromKhz, uint16_t toKhz, StationSchedule *out, int max)
+{
+  if(!clockAvailable() || !out || max <= 0) return(0);
+  fs::File file = LittleFS.open(EIBI_PATH, "rb");
+  if(!file) return(0);
+  StationSchedule e;
+  ssize_t total = file.size() / sizeof(e);
+  // First record at or above fromKhz
+  ssize_t left = 0, right = total;
+  while(left < right)
+  {
+    ssize_t mid = (left + right) / 2;
+    if(!file.seek(mid * sizeof(e), fs::SeekSet) || file.read((uint8_t *)&e, sizeof(e)) != sizeof(e)) { file.close(); return(0); }
+    if(e.freq < fromKhz) left = mid + 1; else right = mid;
+  }
+  time_t t = time(NULL);
+  struct tm tm;
+  gmtime_r(&t, &tm);
+  int now = tm.tm_hour * 60 + tm.tm_min;
+  int n = 0;
+  if(file.seek(left * sizeof(e), fs::SeekSet))
+  {
+    while(n < max && file.read((uint8_t *)&e, sizeof(e)) == sizeof(e))
+    {
+      if(e.freq > toKhz) break;
+      if(!entryIsNow(&e, now)) continue;
+      // The same station on the same frequency twice (two schedule lines): once
+      if(n && out[n - 1].freq == e.freq && !strcmp(out[n - 1].name, e.name)) continue;
+      out[n++] = e;
+    }
+  }
+  file.close();
+  return(n);
 }
 
 const StationSchedule *eibiNext(uint16_t freq, uint8_t hour, uint8_t minute, size_t *offset)
@@ -407,7 +470,7 @@ static bool eibiParseLine(const char *line, StationSchedule &entry)
 
   // The plain text schedule has no reliable days, language or target columns
   entry.days = EIBI_ALL_DAYS;
-  entry.lang[0] = entry.target[0] = '\0';
+  entry.lang[0] = entry.target[0] = entry.itu[0] = '\0';
 
   // Done
   return(true);
@@ -559,6 +622,7 @@ bool eibiLoadSchedule()
   // Move new schedule to its permanent place
   LittleFS.remove(EIBI_PATH);
   LittleFS.remove(OLD_EIBI_PATH);
+  LittleFS.remove(R5_EIBI_PATH);
   LittleFS.rename(TEMP_PATH, EIBI_PATH);
 
   // Success

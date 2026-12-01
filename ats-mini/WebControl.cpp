@@ -27,6 +27,22 @@
 #include "Memories.h"
 #include "Beacons.h"
 #include "Locator.h"
+#include "EIBI.h"
+#include <esp_heap_caps.h>
+
+// R6: a JSON string, quoted and escaped
+static void wjEsc(String &j, const char *s)
+{
+  j += '"';
+  for( ; *s ; s++)
+  {
+    unsigned char c = *s;
+    if(c == '"' || c == '\\') { j += '\\'; j += (char)c; }
+    else if(c < 0x20) j += ' ';
+    else j += (char)c;
+  }
+  j += '"';
+}
 #include "BatteryTime.h"
 #include <ESPAsyncWebServer.h>
 #include "Ft8.h"
@@ -163,6 +179,29 @@ static void webOnEvent(AsyncWebSocket *, AsyncWebSocketClient *client, AwsEventT
       text[n] = 0;
       String j;
       digiWebText(strtoul(text, nullptr, 10), j);
+      client->text(j);
+      return;
+    }
+    // R6: "!onair": the EiBi stations on air now, LW to 30 MHz
+    if(len >= 6 && !memcmp(data, "!onair", 6))
+    {
+      const int max = 600;
+      StationSchedule *list = (StationSchedule *)heap_caps_malloc(max * sizeof(StationSchedule), MALLOC_CAP_SPIRAM);
+      String j;
+      j.reserve(64 * 1024);
+      j = "{\"oa\":[";
+      int n = list ? eibiOnAir(100, 30000, list, max) : 0;
+      for(int i = 0 ; i < n ; i++)
+      {
+        const StationSchedule &e = list[i];
+        char t[24];
+        snprintf(t, sizeof(t), "%02d%02d-%02d%02d", e.start_h, e.start_m, e.end_h, e.end_m);
+        if(i) j += ',';
+        j += '['; j += e.freq; j += ','; wjEsc(j, e.name); j += ','; wjEsc(j, e.lang); j += ',';
+        wjEsc(j, e.itu); j += ','; wjEsc(j, e.target); j += ','; wjEsc(j, t); j += ']';
+      }
+      j += "],\"oaok\":"; j += eibiAvailable() ? (clockAvailable() ? 1 : 2) : 0; j += '}';
+      if(list) heap_caps_free(list);
       client->text(j);
       return;
     }

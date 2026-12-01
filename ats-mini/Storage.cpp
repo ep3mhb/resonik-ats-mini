@@ -1,6 +1,7 @@
 #include "Common.h"
 #include "Storage.h"
 #include "Locator.h"
+#include "EIBI.h"
 #include "BandPlan.h"
 #include "CwAudio.h"
 #include "Themes.h"
@@ -513,6 +514,7 @@ bool diskInit(bool force)
   prefs.putUChar("Version", VER_STORAGE);
   prefs.end();
 
+  eibiMigrate();   // R6: the EiBi file gains the country of each station
   return(true);
 }
 

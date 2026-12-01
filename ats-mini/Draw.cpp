@@ -13,6 +13,7 @@
 #include "UpdateNotice.h"
 #include "FreqPad.h"
 #include "Locator.h"
+#include "OnAir.h"
 #include "DigiPage.h"
 #include "BandView.h"
 
@@ -573,6 +574,14 @@ void drawScreen()
   if(currentCmd==CMD_DIGI)
   {
     drawDigiPage();
+    spr.pushSprite(0, 0);
+    return;
+  }
+
+  // On Air page (RESONIK R6)
+  if(currentCmd==CMD_ONAIR)
+  {
+    drawOnAir();
     spr.pushSprite(0, 0);
     return;
   }

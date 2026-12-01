@@ -31,6 +31,7 @@
 #include "DigiPage.h"
 #include "BandView.h"
 #include "Locator.h"
+#include "OnAir.h"
 #include <stdlib.h>
 #include <time.h>
 
@@ -1165,7 +1166,7 @@ void loop()
   // Disable commands control
   if((currentTime - elapsedCommand) > ELAPSED_COMMAND)
   {
-    if(currentCmd != CMD_NONE && currentCmd != CMD_SEEK && currentCmd != CMD_SCAN && currentCmd != CMD_MEMORY && currentCmd != CMD_CWDEC && currentCmd != CMD_FT8 && currentCmd != CMD_WIFISETUP && currentCmd != CMD_UPDNOTICE && currentCmd != CMD_FREQPAD && currentCmd != CMD_DIGI && currentCmd != CMD_BANDVIEW && currentCmd != CMD_WIZARD && currentCmd != CMD_PROPAG && currentCmd != CMD_LOCATOR)
+    if(currentCmd != CMD_NONE && currentCmd != CMD_SEEK && currentCmd != CMD_SCAN && currentCmd != CMD_MEMORY && currentCmd != CMD_CWDEC && currentCmd != CMD_FT8 && currentCmd != CMD_WIFISETUP && currentCmd != CMD_UPDNOTICE && currentCmd != CMD_FREQPAD && currentCmd != CMD_DIGI && currentCmd != CMD_BANDVIEW && currentCmd != CMD_WIZARD && currentCmd != CMD_PROPAG && currentCmd != CMD_LOCATOR && currentCmd != CMD_ONAIR)
     {
       tileReturnCancel();
       currentCmd = CMD_NONE;
@@ -1222,6 +1223,7 @@ void loop()
   needRedraw |= propagationTick(); // RESONIK R6: propagation page updates
   needRedraw |= locatorTick();     // RESONIK R6: locator set from Web Control
   needRedraw |= wifiPopupTick();   // RESONIK R6: Wi-Fi connected box
+  needRedraw |= onAirTick();       // RESONIK R6: On Air list, every minute
   needRedraw |= wizardTick();      // RESONIK R5: setup wizard at first start
 
   // Update clock display

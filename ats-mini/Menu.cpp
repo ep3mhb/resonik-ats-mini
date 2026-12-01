@@ -20,6 +20,7 @@
 #include "UpdateNotice.h"
 #include "FreqPad.h"
 #include "Locator.h"
+#include "OnAir.h"
 #include "DigiPage.h"
 #include "BandView.h"
 
@@ -137,7 +138,8 @@ static int findBand(uint32_t freq, uint8_t mode, int preferredBand, int8_t prefe
 #define MENU_FREQPAD     16  // RESONIK R5
 #define MENU_BANDVIEW    17  // RESONIK R5
 #define MENU_AUTOSTORE   18  // RESONIK R5
-#define MENU_SETTINGS    19
+#define MENU_ONAIR       19  // RESONIK R6
+#define MENU_SETTINGS    20
 
 int8_t menuIdx = MENU_VOLUME;
 
@@ -162,6 +164,7 @@ static const char *menu[] =
   "Freq Entry",
   "Band View",
   "Auto-Store",
+  "On Air",
   "Settings",
 };
 
@@ -315,7 +318,7 @@ static const TileEntry tileMemory[] =
 };
 static const TileEntry tileHam[] =
 {
-  { TI_BANDPLAN, TILE_SET | MENU_BANDPLAN }, { TI_BEACON, MENU_BEACONS },
+  { TI_BANDPLAN, TILE_SET | MENU_BANDPLAN }, { TI_BEACON, MENU_BEACONS }, { TI_PROP, MENU_ONAIR },
   { TI_FORK, TILE_SET | MENU_CALIBRATION }, { TI_CWDEC, TILE_SET | MENU_CWDEC },
   { TI_CWSTRIP, TILE_SET | MENU_CWSTRIP }, { TI_FT8, TILE_SET | MENU_FT8 },
   { TI_LOG, TILE_SET | MENU_DIGI }, { TI_PERF, TILE_SET | MENU_DECAUDIO },
@@ -1924,6 +1927,7 @@ static void clickMenuItem(int cmd, bool shortPress)
     case MENU_FREQPAD:  freqPadOpen();              break;
     case MENU_BANDVIEW: bandViewOpen();             break;
     case MENU_AUTOSTORE: currentCmd = CMD_NONE; autoStoreRun(); break;
+    case MENU_ONAIR:    onAirOpen();                break;
     case MENU_SQUELCH:  currentCmd = CMD_SQUELCH;   break;
     case MENU_VOLUME:   currentCmd = CMD_VOLUME;    break;
     case MENU_VFO:      clickVfo(shortPress);       break;
@@ -2095,6 +2099,7 @@ bool doSideBar(uint16_t cmd, int16_t enc, int16_t enca)
     case CMD_UPDNOTICE:  updNoticeTurn(scrollDirection * enc); break;
     case CMD_FREQPAD:    freqPadTurn(scrollDirection * enc); break;
     case CMD_LOCATOR:    locatorTurn(scrollDirection * enc); break;
+    case CMD_ONAIR:      onAirTurn(scrollDirection * enc); break;
     case CMD_BANDVIEW:   bandViewTurn(scrollDirection * enc); break;
     case CMD_WIZARD:     wizardTurn(scrollDirection * enc); break;
     case CMD_BATTDISP:
@@ -2185,6 +2190,7 @@ bool clickHandler(uint16_t cmd, bool shortPress)
     case CMD_UPDNOTICE:  updNoticeClick(shortPress); break;
     case CMD_FREQPAD:    freqPadClick(shortPress); break;
     case CMD_LOCATOR:    locatorClick(shortPress); break;
+    case CMD_ONAIR:      onAirClick(shortPress); break;
     case CMD_DIGI:       digiClick(shortPress); break;
     case CMD_BANDVIEW:   bandViewClick(shortPress); break;
     case CMD_WIZARD:     wizardClick(shortPress); break;
