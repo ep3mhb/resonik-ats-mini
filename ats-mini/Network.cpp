@@ -144,6 +144,15 @@ static void netJobWork(void *)
 // it: that crashes the network stack (test build 11 rebooted on the FT8 page).
 bool netJobsBusy() { return(netJobBusy || netJobs != 0); }
 
+static void netJobStart(uint8_t jobs);
+
+// RESONIK R6: the propagation page asks for data in the background
+void netRequestPropagation()
+{
+  if(getWiFiStatus() >= 2) netJobStart(NET_JOB_PROP);
+  else propagationFetch();   // Only records "no Wi-Fi"; returns at once
+}
+
 static void netJobStart(uint8_t jobs)
 {
   // Core 0, beside the Wi-Fi stack; TLS needs the large stack

@@ -1922,14 +1922,9 @@ static void clickSettings(int cmd, bool shortPress)
     case MENU_FT8:        ft8PageOpen();              break;
     case MENU_CWSTRIP:    currentCmd = CMD_CWSTRIP;   break;
     case MENU_PROPAG:
-      if(getWiFiStatus() >= 2)
-      {
-        statusShow("Propagation", "Loading...", 0);
-        drawScreen();
-        if(!propagationFetch()) statusShow("Propagation", "No answer from hamqsl.com");
-        else statusShow("");
-      }
+      // R6: fetched in the background; the page shows progress and errors
       currentCmd = CMD_PROPAG;
+      propagationOpen();
       break;
     case MENU_UPDATEFW:
       updateFwIdx = 0;
@@ -2089,6 +2084,11 @@ bool clickHandler(uint16_t cmd, bool shortPress)
     case CMD_DIGI:       digiClick(shortPress); break;
     case CMD_BANDVIEW:   bandViewClick(shortPress); break;
     case CMD_WIZARD:     wizardClick(shortPress); break;
+    case CMD_PROPAG:
+      // R6: click fetches again, a short press leaves
+      if(shortPress) currentCmd = CMD_NONE;
+      else propagationClick();
+      break;
     case CMD_FT8:
       // FT8 page: click clears the list, a short press leaves
       if(shortPress) currentCmd = CMD_NONE;
