@@ -211,7 +211,7 @@ button.pop{margin-right:auto;margin-left:6px;padding:2px 8px;font-size:13px;bord
 <div class="bfw"><div class="bfh"><b>Decoder on the radio</b><span id="dpst"></span></div>
  <div class="dpr"><select id="dpsel" aria-label="Decoder"></select><select id="dpch" aria-label="Band"></select><button id="dpgo">Start</button><button id="dpstop">Stop</button></div>
  <div id="dtune" class="dtr" style="display:none"><button class="big" data-hold="r" title="As the radio's knob">&#9664;</button><span id="dtf"></span><button class="big" data-hold="R" title="As the radio's knob">&#9654;</button><input id="dtin" inputmode="decimal" placeholder="kHz, e.g. 10099.3" aria-label="Frequency in kHz"><button id="dtgo">Tune</button></div>
- <p class="hint"><b>Start</b> opens the decoder on the radio, as its menu does. FT8 and FT4 go to the band you choose, NAVTEX to the channel you choose. RTTY, RTTY DWD, PSK31 and WEFAX go to the frequency you choose, or stay where the radio is tuned (<b>As tuned</b>); each keeps its own frequency, and none works on FM. CW decodes where the radio is. While one runs, <b>&#9664; &#9654;</b> turn the radio's knob (tune, or the next NAVTEX channel) and <b>Tune</b> goes to the frequency you type, staying in USB. <b>Stop</b> closes it and the radio goes back to where it was.</p>
+ <p class="hint"><b>Start</b> opens the decoder on the radio, as its menu does. FT8 and FT4 go to the band you choose, NAVTEX to the channel you choose. RTTY, RTTY DWD, PSK31, WEFAX and SSTV go to the frequency you choose, or stay where the radio is tuned (<b>As tuned</b>); each keeps its own frequency, and none works on FM. CW decodes where the radio is. While one runs, <b>&#9664; &#9654;</b> turn the radio's knob (tune, or the next NAVTEX channel) and <b>Tune</b> goes to the frequency you type, staying in USB. <b>Stop</b> closes it and the radio goes back to where it was.</p>
  <div id="nvb" style="display:none"><div class="bfh"><b>NAVTEX timetable</b><span id="nvst"></span></div>
   <p id="nvsw" class="hint" style="display:none;margin:0">No timetable for this channel. It is one of the eight short-wave channels for safety information on the high seas, beyond the reach of NAVTEX: the same kind of signal and the same decoder, from far away when the band is open. Few stations send there, each at its own times. The timetable covers 518, 490 and 4209.5 kHz.</p>
   <div id="nvin"><div class="nvc"><label>Order<select id="nvord"><option value="t">Next on the air</option><option value="d">Nearest first</option></select></label>
@@ -220,6 +220,7 @@ button.pop{margin-right:auto;margin-left:6px;padding:2px 8px;font-size:13px;bord
   <p class="dbtn" style="margin:8px 0 0"><button id="nvmore">Show all</button></p>
   <p class="hint">Every NAVTEX station sends for ten minutes every four hours, at the turn its letter (ID) gives it; the same letter opens each of its messages, as in ZCZC <b>F</b>A12. <b>now</b> marks who is on the air; a click on a line starts NAVTEX on this channel. 518 kHz is in English, 490 kHz in the country's language, 4209.5 kHz carries far on short wave. Night is best on 518 and 490. From public station lists, checked on 22 Nov 2026; stations change. Not for navigation.</p></div></div></div>
 <canvas id="dwf" width="600" height="110" style="width:100%;height:110px;background:#041F29;border-radius:8px"></canvas>
+<div id="dsv" style="display:none;margin-top:8px"><div style="display:flex;justify-content:space-between;color:var(--muted);font-size:13px;margin-bottom:4px"><span id="dsvm">SSTV</span><span id="dsvl"></span></div><canvas id="dsvc" width="320" height="256" style="width:100%;max-width:640px;image-rendering:pixelated;background:#000;border-radius:8px"></canvas><p class="dbtn" style="margin:8px 0 0"><button onclick="(()=>{const a=document.createElement('a');a.href=$('dsvc').toDataURL('image/png');a.download='resonik-sstv-'+new Date().toISOString().replace(/[:.]/g,'-').slice(0,19)+'.png';a.click();})()">Save picture</button></p></div>
 <canvas id="dfax" width="600" height="400" style="width:100%;display:none;background:#fff;border-radius:8px;margin-top:8px"></canvas>
 <p id="dfaxsave" class="dbtn" style="display:none;margin:8px 0 0"><button onclick="(()=>{const a=document.createElement('a');a.href=$('dfax').toDataURL('image/png');a.download='resonik-wefax.png';a.click();})()">Save picture</button></p>
 <div id="dtxt" style="font-family:monospace;white-space:pre-wrap;word-break:break-all;min-height:1.2em;margin:8px 0"></div>
@@ -275,7 +276,7 @@ function connect(){
  ws.onclose=()=>{st.textContent='offline';st.className='';setTimeout(connect,2000);};
  ws.onmessage=e=>{lastMsg=Date.now();
   if(typeof e.data==='string'){const j=JSON.parse(e.data);
-   if(j.dec||j.dg||j.sp){if(j.dec)dDecodes(j.dec);if(j.dg)dText(j.dg);if(j.sp){if(j.tn)DGC={c:j.tn,h:0};dSpec(j.sp);}if(j.fx)dFax(j.fx);}else if(j.dgt)dtMore(j.dgt);else if(j.oa)oaGot(j);else if(j.prop){PR=j.prop;prDraw();}else if(j.p)panel(j);else if(j.bcn)beaconReport(j);else if(j.bv)bview(j.bv);else if(j.seekf)seekShow(j.seekf);else if(j.note)note(j.note);else if(j.scope)scope(j);else if(j.def){if(j.dl)dLists(j.dl);buildSets(j.def);}else if(j.v)vals(j);else if(j.mem)mems(j.mem);else status(j);return;}
+   if(j.dec||j.dg||j.sp){if(j.dec)dDecodes(j.dec);if(j.dg)dText(j.dg);if(j.sp){if(j.tn)DGC={c:j.tn,h:0};dSpec(j.sp);}if(j.fx)dFax(j.fx);if(j.sv)dSstv(j.sv);}else if(j.dgt)dtMore(j.dgt);else if(j.oa)oaGot(j);else if(j.prop){PR=j.prop;prDraw();}else if(j.p)panel(j);else if(j.bcn)beaconReport(j);else if(j.bv)bview(j.bv);else if(j.seekf)seekShow(j.seekf);else if(j.note)note(j.note);else if(j.scope)scope(j);else if(j.def){if(j.dl)dLists(j.dl);buildSets(j.def);}else if(j.v)vals(j);else if(j.mem)mems(j.mem);else status(j);return;}
   const b=new Uint8Array(e.data);
   if(b[0]===1){const y=b[1],n=b[2];let o=3,p=y*320*4;
    for(let i=0;i<n*320;i++,o+=2,p+=4){const v=(b[o]<<8)|b[o+1];
@@ -540,7 +541,8 @@ let DL=null,dpWait=0,dpMsg='',dpMsgT=0,dpLast='';
 const DFQ={'RTTY':[[14080000,'20M'],[21080000,'15M'],[28080000,'10M'],[7040000,'40M'],[3580000,'80M']],
  'RTTY DWD':[[10099300,'day'],[7644500,'night'],[4581500,'night']],
  'PSK31':[[14070000,'20M'],[7040000,'40M'],[3580000,'80M'],[21070000,'15M'],[28120000,'10M']],
- 'WEFAX':[[8038100,'Northwood'],[4608100,'Northwood, night'],[11084600,'Northwood, 06-20 UTC']]};
+ 'WEFAX':[[8038100,'Northwood'],[4608100,'Northwood, night'],[11084600,'Northwood, 06-20 UTC']],
+ 'SSTV':[[14230000,'20 m calling'],[14233000,'20 m'],[21340000,'15 m'],[28680000,'10 m']]};
 function dLists(l){DL=l;$('dpsel').innerHTML='<option value="f">FT8</option><option value="4">FT4</option><option value="c">CW</option>'+l.dg.map((n,i)=>'<option value="d'+i+'">'+esc(n)+'</option>').join('');dpBands();dpLast='';dpDraw();}
 function dpBands(){if(!DL)return;const k=$('dpsel').value,c=$('dpch');
  if(k==='f'||k==='4'){const ft4=k==='4'?1:0,keep=!c.disabled&&c.selectedIndex>=0?c.options[c.selectedIndex].text:'20M';
@@ -657,7 +659,7 @@ function nvDraw(){const b=$('nvb');if(!b||!$('nvord'))return;const on=dpNav();b.
  $('nvmore').style.display=n>8?'':'none';$('nvmore').textContent=nvAll?'Show fewer':'Show all '+n;
  $('nvst').textContent=q?n+' station'+(n===1?'':'s'):'Enter My locator below for distances';}
 function dText(d){dInit();const cw=d.m==='CW';$('dmode').textContent=d.m+(cw?(d.c?' · '+d.c+' WPM':'')+(d.tn?' · tone '+d.tn+' Hz':''):(d.c?' · '+d.c+' Hz':' · no signal'))+(d.s?' · sync':'')+(d.k?' · '+d.k+' kHz audio':'');
- DGC=cw?(d.tn?{c:d.tn,h:0}:null):!d.c||/WEFAX/.test(d.m)?null:{c:d.c,h:/DWD/.test(d.m)?225:/PSK/.test(d.m)?0:85};
+ DGC=cw?(d.tn?{c:d.tn,h:0}:null):!d.c||/WEFAX|SSTV/.test(d.m)?null:{c:d.c,h:/DWD/.test(d.m)?225:/PSK/.test(d.m)?0:85};
  if(d.n!==undefined&&d.n!==DT.n&&Date.now()-DT.ask>1500)dtAsk();
  $('dtxt').textContent=cw||!DT.t?d.t:'';
  const a=($('dalarm').value||'').trim().toUpperCase();if(a&&a.split(/[ ,]+/).some(x=>x&&d.t.toUpperCase().endsWith(x))&&!dText.rang){dText.rang=1;dBeep();setTimeout(()=>dText.rang=0,10000);}}
@@ -669,6 +671,12 @@ function dSpec(s){const c=$('dwf');if(!c)return;SPL={lo:s.lo,hi:s.hi};const x=c.
  const n=s.v.length;for(let i=0;i<n;i++){const v=s.v[i];x.fillStyle='rgb('+Math.min(255,v*1.6|0)+','+Math.min(255,v*1.2|0)+','+(80+v*0.6|0)+')';x.fillRect(Math.floor(i*w/n),0,Math.ceil(w/n),1);}
  // The tones the decoder listens to, as on the radio's page
  if(DGC&&s.hi>s.lo){x.fillStyle='#F04770';(DGC.h?[DGC.c-DGC.h,DGC.c+DGC.h]:[DGC.c]).forEach(f=>x.fillRect(Math.round((f-s.lo)/(s.hi-s.lo)*w)-1,0,2,1));}}
+// R6: SSTV pictures, a line at a time as hex RGB565
+let svImg=null,svLast=-1;
+function dSstv(v){const box=$('dsv'),c=$('dsvc');box.style.display='';const x=c.getContext('2d');if(c.height!==v.h){c.height=v.h;svImg=null;}if(!svImg)svImg=x.createImageData(320,1);
+ $('dsvm').textContent=(v.r?'Receiving ':'')+v.m;
+ v.l.forEach(l=>{const y=l[0],h=l[1];if(y===0&&svLast>0)x.clearRect(0,0,320,c.height);svLast=y;for(let i=0;i<320;i++){const p=parseInt(h.substr(i*4,4),16);svImg.data[i*4]=(p>>11)<<3;svImg.data[i*4+1]=((p>>5)&63)<<2;svImg.data[i*4+2]=(p&31)<<3;svImg.data[i*4+3]=255;}x.putImageData(svImg,0,y);});
+ $('dsvl').textContent=(svLast+1)+' / '+v.h+' lines';}
 function dFax(rows){const c=$('dfax');c.style.display='';$('dfaxsave').style.display='';const x=c.getContext('2d'),w=c.width,h=c.height,lh=2;
  rows.forEach(r=>{const im=x.getImageData(0,lh,w,h-lh);x.putImageData(im,0,0);const n=r.length;for(let i=0;i<n;i++){const v=r[i];x.fillStyle='rgb('+v+','+v+','+v+')';x.fillRect(Math.floor(i*w/n),h-lh,Math.ceil(w/n),lh);}});}
 function drawBeacons(){if(!document.querySelector('section[data-tab="bcn"].on'))return;

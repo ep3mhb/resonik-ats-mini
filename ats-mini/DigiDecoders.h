@@ -596,6 +596,260 @@ private:
   }
 };
 
+
+//
+// RESONIK R6: SSTV. A VIS code (300 ms of 1900 Hz, a 1200 Hz start bit, seven
+// bits at 1100/1300 Hz, parity, stop) chooses the mode; then the picture is
+// read line by line from the frequency of the sound (1500 Hz black, 2300 Hz
+// white). Each line's 1200 Hz sync pulse is looked for near where it is due
+// and the line start follows it, so a small difference in sample rate does
+// not slant the picture. Martin M1 and M2, Scottie S1, S2 and DX, Robot 36.
+// Pictures are 320 pixels wide, kept as RGB565.
+//
+class Sstv
+{
+public:
+  static const int W = 320, HMAX = 256;
+  struct Seg { float startMs, durMs; uint16_t px; uint8_t ch; };   // ch: 0 R, 1 G, 2 B, 3 Y, 4 chroma
+  struct Mode { uint8_t vis; const char *name; float lineMs, syncAtMs, syncMs; uint16_t lines; uint8_t nseg; Seg seg[3]; float preMs; };
+  static const Mode *modes(int *count)
+  {
+    static const Mode m[] =
+    {
+      { 44, "Martin M1", 446.446f, 0, 4.862f, 256, 3, { { 5.434f, 146.432f, 320, 1 }, { 152.438f, 146.432f, 320, 2 }, { 299.442f, 146.432f, 320, 0 } }, 0 },
+      { 40, "Martin M2", 226.798f, 0, 4.862f, 256, 3, { { 5.434f, 73.216f, 320, 1 }, { 79.222f, 73.216f, 320, 2 }, { 153.010f, 73.216f, 320, 0 } }, 0 },
+      { 60, "Scottie S1", 428.220f, 279.480f, 9.0f, 256, 3, { { 1.5f, 138.240f, 320, 1 }, { 141.240f, 138.240f, 320, 2 }, { 289.980f, 138.240f, 320, 0 } }, 9.0f },
+      { 56, "Scottie S2", 277.692f, 179.128f, 9.0f, 256, 3, { { 1.5f, 88.064f, 320, 1 }, { 91.064f, 88.064f, 320, 2 }, { 189.628f, 88.064f, 320, 0 } }, 9.0f },
+      { 76, "Scottie DX", 1050.300f, 693.6f, 9.0f, 256, 3, { { 1.5f, 345.600f, 320, 1 }, { 348.6f, 345.600f, 320, 2 }, { 703.2f, 345.600f, 320, 0 } }, 9.0f },
+      { 8,  "Robot 36", 150.0f, 0, 9.0f, 240, 2, { { 12.0f, 88.0f, 320, 3 }, { 106.0f, 44.0f, 160, 4 } }, 0 },
+    };
+    *count = sizeof(m) / sizeof(m[0]);
+    return(m);
+  }
+
+  // img must hold W * HMAX RGB565 pixels (PSRAM); fr is the frequency ring
+  void begin(float fs, uint16_t *img, int16_t *fr, int frSize)
+  {
+    this->fs = fs; this->img = img; this->fr = fr; frN = frSize;
+    ph = 0; pRe = 1; pIm = 0; bPos = 0;
+    // Low-pass after mixing: Hamming-windowed sinc, 1000 Hz, NT taps. It
+    // keeps the picture's 1100..2300 Hz (-800..+400 Hz after the mix) and
+    // removes the mirror at 1800..3000 Hz that a short average lets through.
+    for(int i = 0; i < NT; i++)
+    {
+      float m = i - (NT - 1) / 2.0f, x = 2 * 1000.0f / fs;
+      float sinc = m == 0 ? x : sinf((float)M_PI * x * m) / ((float)M_PI * m);
+      tap[i] = sinc * (0.54f - 0.46f * cosf(2 * (float)M_PI * i / (NT - 1)));
+      bRe[i] = bIm[i] = 0;
+    }
+    n = 0; mode = nullptr; line = 0; done = false; state = HUNT;
+    winAcc = 0; winN = 0; leaderWins = 0; lowWins = 0; misses = 0;
+    lastLineDone = 0;
+  }
+  void push(const int16_t *x, int cnt)
+  {
+    for(int i = 0; i < cnt; i++) sample(x[i]);
+  }
+  const char *modeName() const { return(mode ? mode->name : ""); }
+  int lines() const { return(line); }                 // Lines of the picture so far
+  int height() const { return(mode ? mode->lines : HMAX); }
+  bool receiving() const { return(state == IMAGE); }
+  uint32_t finished() const { return(lastLineDone); }  // Changes when a line is done
+  const uint16_t *row(int y) const { return(img + y * W); }
+  void stop() { if(state == IMAGE) state = HUNT; }
+
+private:
+  enum { HUNT, VIS, IMAGE };   // and 3: reading the VIS bits
+  static const int NT = 15;
+  float fs = 6000, ph = 0, pRe = 1, pIm = 0, tap[NT], bRe[NT], bIm[NT];
+  int bPos = 0, state = HUNT;
+  uint16_t *img = nullptr;
+  int16_t *fr = nullptr;
+  int frN = 0;
+  uint32_t n = 0;                // Samples seen
+  const Mode *mode = nullptr;
+  int line = 0;
+  bool done = false;
+  double lineStart = 0;          // Sample index where the current line starts
+  double lineLen = 0;
+  float winAcc = 0; int winN = 0, leaderWins = 0, lowWins = 0, misses = 0;
+  uint32_t visEnd = 0;           // Sample index of the end of the start bit
+  uint32_t lastLineDone = 0;
+  int16_t chroma[W];             // Robot 36: the colour difference of the last even line
+
+  float f(uint32_t k) const { return(fr[k % frN]); }
+
+  float avg(double a, double b) const
+  {
+    uint32_t i0 = (uint32_t)a, i1 = (uint32_t)b;
+    if(i1 <= i0) i1 = i0 + 1;
+    float s = 0;
+    for(uint32_t k = i0; k < i1; k++) s += f(k);
+    return(s / (i1 - i0));
+  }
+
+  static uint8_t lum(float hz)
+  {
+    float v = (hz - 1500) * (255.0f / 800);
+    return(v < 0 ? 0 : v > 255 ? 255 : (uint8_t)v);
+  }
+
+  void sample(int16_t x)
+  {
+    // Frequency of the sound: mix 1900 Hz to zero, low-pass,
+    // the phase step from one sample to the next
+    ph += 2 * (float)M_PI * 1900 / fs;
+    if(ph > (float)M_PI) ph -= 2 * (float)M_PI;
+    bRe[bPos] = x * cosf(ph); bIm[bPos] = -x * sinf(ph);
+    bPos = bPos == NT - 1 ? 0 : bPos + 1;
+    float aRe = 0, aIm = 0;
+    for(int i = 0, k = bPos; i < NT; i++, k = k == NT - 1 ? 0 : k + 1) { aRe += tap[i] * bRe[k]; aIm += tap[i] * bIm[k]; }
+    float dRe = aRe * pRe + aIm * pIm, dIm = aIm * pRe - aRe * pIm;
+    pRe = aRe; pIm = aIm;
+    float hz = 1900 + atan2f(dIm, dRe) * fs / (2 * (float)M_PI);
+    if(hz < 900) hz = 900;
+    if(hz > 2600) hz = 2600;
+    fr[n % frN] = (int16_t)hz;
+    n++;
+
+    if(state == IMAGE) { image(); return; }
+
+    // 10 ms windows for the VIS code
+    winAcc += hz; winN++;
+    if(winN < (int)(fs * 0.010f)) return;
+    float fw = winAcc / winN;
+    winAcc = 0; winN = 0;
+    if(state == HUNT)
+    {
+      // Leader: 1900 Hz windows; a window or two that straddle the 10 ms
+      // break, or that noise spoils, do not end it
+      if(fabsf(fw - 1900) < 150) { leaderWins++; lowWins = 0; misses = 0; return; }
+      if(fabsf(fw - 1200) < 150 && leaderWins >= 15)
+      {
+        if(++lowWins < 2) return;
+        // In the start bit: it began where the leader's 1900 Hz ended, the
+        // point that best splits 15 ms of high from 15 ms of low before it
+        uint32_t h = (uint32_t)(fs * 0.015f), best = n - h, lim = n - (uint32_t)(fs * 0.070f);
+        float bestD = -1e9f;
+        for(uint32_t t = n - h; t > lim; t--)
+        {
+          float d = avg(t - h, t) - avg(t, t + h);
+          if(d > bestD) { bestD = d; best = t; }
+        }
+        visEnd = best + (uint32_t)(fs * 0.030f);
+        state = 3;
+        leaderWins = 0; lowWins = 0; misses = 0;
+        return;
+      }
+      if(++misses > 2) { leaderWins = 0; lowWins = 0; misses = 0; }
+      return;
+    }
+    if(state == 3 && n >= visEnd + (uint32_t)(fs * 0.270f))
+    {
+      // Seven data bits, LSB first, and even parity: 1100 Hz is 1
+      // Noise pulls every reading toward the middle, so the threshold is
+      // halfway between the lowest and the highest of the eight bits (or the
+      // start bit's own reading when they are all alike)
+      int code = 0, ones = 0;
+      float v[8], lo = 1e9f, hi = -1e9f;
+      for(int b = 0; b < 8; b++)
+      {
+        v[b] = avg(visEnd + fs * (0.030 * b + 0.006), visEnd + fs * (0.030 * b + 0.024));
+        if(v[b] < lo) lo = v[b];
+        if(v[b] > hi) hi = v[b];
+      }
+      float thr = hi - lo > 60 ? (hi + lo) / 2 : avg(visEnd - fs * 0.024, visEnd - fs * 0.006);
+      for(int b = 0; b < 8; b++)
+      {
+        bool one = v[b] < thr;
+        if(one) { ones++; if(b < 7) code |= 1 << b; }
+      }
+      int count;
+      const Mode *m = modes(&count);
+      mode = nullptr;
+      if(!(ones & 1)) for(int k = 0; k < count; k++) if(m[k].vis == code) mode = &m[k];
+      if(!mode) { state = HUNT; return; }
+      // Picture starts after the stop bit (and, in Scottie, its first sync)
+      lineLen = mode->lineMs * fs / 1000;
+      lineStart = visEnd + fs * (0.270 + mode->preMs / 1000);
+      line = 0;
+      for(int i = 0; i < W * HMAX; i++) img[i] = 0;
+      state = IMAGE;
+    }
+  }
+
+  void image()
+  {
+    // A line is read once its last sample (and a little more) has arrived.
+    // First its sync pulse is looked for near where it is due, and the line
+    // start follows half the difference (the first lines follow it fully)
+    if(n < lineStart + lineLen + fs * 0.012) return;
+    double due = lineStart + mode->syncAtMs * fs / 1000;
+    double sl = mode->syncMs * fs / 1000, win = fs * (line < 3 ? 0.008 : 0.003);
+    double best = due; int bestCount = -1;
+    for(double s = due - win; s <= due + win; s += 1)
+    {
+      int c = 0;
+      for(uint32_t k = (uint32_t)s; k < (uint32_t)(s + sl); k++) if(f(k) < 1450) c++;
+      if(c > bestCount) { bestCount = c; best = s; }
+    }
+    // Follow the sync: the line start by half the difference, and the line
+    // length a little, so a sample rate that differs keeps the picture straight
+    if(bestCount > sl * 0.5)
+    {
+      double d = best - due;
+      lineStart += d * (line < 3 ? 1.0 : 0.5);
+      if(line >= 3)
+      {
+        double nominal = mode->lineMs * fs / 1000;
+        lineLen += d * 0.15;
+        if(lineLen > nominal * 1.006) lineLen = nominal * 1.006;
+        if(lineLen < nominal * 0.994) lineLen = nominal * 0.994;
+      }
+    }
+    if(line < mode->lines && line < HMAX) readLine();
+    line++;
+    lastLineDone++;
+    lineStart += lineLen;
+    if(line >= mode->lines) state = HUNT;
+  }
+
+  void readLine()
+  {
+    uint16_t *dst = img + line * W;
+    uint8_t rgb[3][W];
+    bool robot = mode->vis == 8;
+    for(int s = 0; s < mode->nseg; s++)
+    {
+      const Seg &g = mode->seg[s];
+      double a = lineStart + g.startMs * fs / 1000, step = g.durMs * fs / 1000 / g.px;
+      for(int p = 0; p < g.px; p++)
+      {
+        uint8_t v = lum(avg(a + p * step, a + (p + 1) * step));
+        if(g.ch < 3) rgb[g.ch][p] = v;
+        else if(g.ch == 3) rgb[0][p] = v;                        // Y
+        else { chroma[p * 2] = chroma[p * 2 + 1] = v; }          // R-Y (even) or B-Y (odd)
+      }
+    }
+    if(!robot)
+    {
+      for(int x = 0; x < W; x++) dst[x] = ((rgb[0][x] & 0xF8) << 8) | ((rgb[1][x] & 0xFC) << 3) | (rgb[2][x] >> 3);
+      return;
+    }
+    // Robot 36: even lines carry R-Y, odd lines B-Y; each pair shares both
+    static int16_t ry[W], by[W];
+    int16_t *c = (line & 1) ? by : ry;
+    for(int x = 0; x < W; x++) c[x] = chroma[x] - 128;
+    for(int x = 0; x < W; x++)
+    {
+      float y = rgb[0][x], v = ry[x], u = by[x];
+      int R = (int)(y + 1.402f * v), G = (int)(y - 0.344f * u - 0.714f * v), B = (int)(y + 1.772f * u);
+      R = R < 0 ? 0 : R > 255 ? 255 : R; G = G < 0 ? 0 : G > 255 ? 255 : G; B = B < 0 ? 0 : B > 255 ? 255 : B;
+      dst[x] = ((R & 0xF8) << 8) | ((G & 0xFC) << 3) | (B >> 3);
+    }
+  }
+};
+
 } // namespace Digi
 
 #endif // DIGI_DECODERS_H
