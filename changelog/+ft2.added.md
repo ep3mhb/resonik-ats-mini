@@ -1,0 +1,1 @@
+**FT2** on the FT8/FT4 page and in Web Control → Decodes: the new fast mode (FT4 at twice the speed: 3.75 s slots, 24 ms symbols), on its usual frequencies (160 m 1.846 to 10 m 28.184 MHz, 20 m 14.084 MHz). Turn the knob past the FT4 channels to reach the FT2 ones. FT2 needs an accurate clock: set it over Wi-Fi.

@@ -55,6 +55,13 @@ void monitor_init(monitor_t* me, const monitor_config_t* cfg)
 {
     float slot_time = (cfg->protocol == FTX_PROTOCOL_FT4) ? FT4_SLOT_TIME : FT8_SLOT_TIME;
     float symbol_period = (cfg->protocol == FTX_PROTOCOL_FT4) ? FT4_SYMBOL_PERIOD : FT8_SYMBOL_PERIOD;
+    // RESONIK R6: FT2 is FT4 with half the symbol time (24 ms, 41.67 Hz tone
+    // spacing) in 3.75 s slots; everything else (sync, coding) as FT4
+    if (cfg->protocol == FTX_PROTOCOL_FT4 && cfg->fast)
+    {
+        slot_time /= 2;
+        symbol_period /= 2;
+    }
     // Compute DSP parameters that depend on the sample rate
     me->block_size = (int)(cfg->sample_rate * symbol_period); // samples corresponding to one FSK symbol
     me->subblock_size = me->block_size / cfg->time_osr;
@@ -105,6 +112,7 @@ void monitor_init(monitor_t* me, const monitor_config_t* cfg)
 
     waterfall_init(&me->wf, max_blocks, num_bins, cfg->time_osr, cfg->freq_osr);
     me->wf.protocol = cfg->protocol;
+    me->wf.fast = cfg->fast;
 
     me->symbol_period = symbol_period;
 

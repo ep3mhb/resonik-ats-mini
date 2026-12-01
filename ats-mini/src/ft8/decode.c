@@ -202,7 +202,8 @@ int ftx_find_candidates(const ftx_waterfall_t* wf, int num_candidates, ftx_candi
     {
         for (candidate.freq_sub = 0; candidate.freq_sub < wf->freq_osr; ++candidate.freq_sub)
         {
-            for (candidate.time_offset = -10; candidate.time_offset < 20; ++candidate.time_offset)
+            // RESONIK R6: FT2 blocks are half as long: twice as many cover the same time
+            for (candidate.time_offset = wf->fast ? -20 : -10; candidate.time_offset < (wf->fast ? 40 : 20); ++candidate.time_offset)
             {
                 for (candidate.freq_offset = 0; (candidate.freq_offset + num_tones - 1) < wf->num_bins; ++candidate.freq_offset)
                 {

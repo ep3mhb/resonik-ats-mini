@@ -1072,7 +1072,7 @@ bool webControlTick()
       for(int i = 0; i < ft8ChannelCount(); i++)
       {
         if(i) dl += ',';
-        dl += "[\""; dl += ft8ChannelName(i); dl += "\","; dl += ft8ChannelIsFt4(i) ? 1 : 0; dl += ']';
+        dl += "[\""; dl += ft8ChannelName(i); dl += "\","; dl += ft8ChannelKind(i); dl += ']';
       }
       dl += "],\"dg\":[";
       for(int i = 0; i < digiModeCount(); i++) { if(i) dl += ','; dl += '"'; dl += digiModeName(i); dl += '"'; }

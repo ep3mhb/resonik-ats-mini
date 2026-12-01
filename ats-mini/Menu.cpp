@@ -3397,7 +3397,7 @@ bool bandPlanAutoSideband()
 // page saves the whole band table on opening and puts it back on leaving, so
 // the radio returns exactly to where it was.
 //
-static const struct { const char *band; uint32_t freq; bool ft4; } ft8Channels[] =
+static const struct { const char *band; uint32_t freq; uint8_t kind; } ft8Channels[] =
 {
   { "160M", 1840000 }, { "80M", 3573000 }, { "40M", 7074000 }, { "30M", 10136000 },
   { "20M", 14074000 }, { "17M", 18100000 }, { "15M", 21074000 }, { "12M", 24915000 },
@@ -3406,11 +3406,16 @@ static const struct { const char *band; uint32_t freq; bool ft4; } ft8Channels[]
   { "80M", 3575000, true }, { "40M", 7047500, true }, { "30M", 10140000, true },
   { "20M", 14080000, true }, { "17M", 18104000, true }, { "15M", 21140000, true },
   { "12M", 24919000, true }, { "10M", 28180000, true },
+  // FT2 (R6): FT4 at twice the speed, 3.75 s slots
+  { "160M", 1846000, 2 }, { "80M", 3581000, 2 }, { "40M", 7052000, 2 }, { "30M", 10144000, 2 },
+  { "20M", 14084000, 2 }, { "17M", 18108000, 2 }, { "15M", 21144000, 2 }, { "12M", 24923000, 2 },
+  { "10M", 28184000, 2 },
 };
 
 int ft8ChannelCount() { return(ITEM_COUNT(ft8Channels)); }
 const char *ft8ChannelName(int ch) { return(ft8Channels[ch].band); }
-bool ft8ChannelIsFt4(int ch) { return(ft8Channels[ch].ft4); }
+bool ft8ChannelIsFt4(int ch) { return(ft8Channels[ch].kind != 0); }
+int ft8ChannelKind(int ch) { return(ft8Channels[ch].kind); }
 uint32_t ft8ChannelFreq(int ch) { return(ft8Channels[ch].freq); }
 
 static int bandIndexOf(const char *name)
@@ -3422,7 +3427,7 @@ static int bandIndexOf(const char *name)
 int ft8ChannelOfCurrent()
 {
   for(int i = 0 ; i < (int)ITEM_COUNT(ft8Channels) ; i++)
-    if(!ft8Channels[i].ft4 && !strcmp(ft8Channels[i].band, bands[bandIdx].bandName)) return(i);
+    if(!ft8Channels[i].kind && !strcmp(ft8Channels[i].band, bands[bandIdx].bandName)) return(i);
   return(-1);
 }
 

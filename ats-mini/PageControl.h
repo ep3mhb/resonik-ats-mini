@@ -543,9 +543,9 @@ const DFQ={'RTTY':[[14080000,'20M'],[21080000,'15M'],[28080000,'10M'],[7040000,'
  'PSK31':[[14070000,'20M'],[7040000,'40M'],[3580000,'80M'],[21070000,'15M'],[28120000,'10M']],
  'WEFAX':[[8038100,'Northwood'],[4608100,'Northwood, night'],[11084600,'Northwood, 06-20 UTC']],
  'SSTV':[[14230000,'20 m calling'],[14233000,'20 m'],[21340000,'15 m'],[28680000,'10 m']]};
-function dLists(l){DL=l;$('dpsel').innerHTML='<option value="f">FT8</option><option value="4">FT4</option><option value="c">CW</option>'+l.dg.map((n,i)=>'<option value="d'+i+'">'+esc(n)+'</option>').join('');dpBands();dpLast='';dpDraw();}
+function dLists(l){DL=l;$('dpsel').innerHTML='<option value="f">FT8</option><option value="4">FT4</option><option value="2">FT2</option><option value="c">CW</option>'+l.dg.map((n,i)=>'<option value="d'+i+'">'+esc(n)+'</option>').join('');dpBands();dpLast='';dpDraw();}
 function dpBands(){if(!DL)return;const k=$('dpsel').value,c=$('dpch');
- if(k==='f'||k==='4'){const ft4=k==='4'?1:0,keep=!c.disabled&&c.selectedIndex>=0?c.options[c.selectedIndex].text:'20M';
+ if(k==='f'||k==='4'||k==='2'){const ft4=k==='4'?1:k==='2'?2:0,keep=!c.disabled&&c.selectedIndex>=0?c.options[c.selectedIndex].text:'20M';
   c.innerHTML=DL.ft.map((x,i)=>x[1]===ft4?'<option value="'+i+'">'+esc(x[0])+'</option>':'').join('');c.disabled=false;
   const o=[...c.options].find(o=>o.text===keep)||[...c.options].find(o=>o.text==='20M');if(o)c.value=o.value;}
  else if(dpNav()){const keep=c.dataset.nv&&c.selectedIndex>=0?c.selectedIndex:0;c.innerHTML=DL.nv.map((x,i)=>'<option value="'+i+'">'+esc(x)+'</option>').join('');c.disabled=false;c.selectedIndex=keep;}
@@ -556,10 +556,10 @@ function dpBands(){if(!DL)return;const k=$('dpsel').value,c=$('dpch');
  c.dataset.nv=dpNav()?'1':'';c.dataset.k=k[0]==='d'&&!dpNav()?DL.dg[+k.slice(1)]:'';nvDraw();}
 function dpNav(){const k=$('dpsel').value;return !!(DL&&DL.nv&&k[0]==='d'&&DL.dg[+k.slice(1)]==='NAVTEX');}
 function dpStart(){const k=$('dpsel').value;if(!k)return;dpMsg='';dpWait=Date.now();
- send(k==='f'||k==='4'?'!page 1 '+$('dpch').value:k==='c'?'!page 2 0':'!page 3 '+(+k.slice(1)+256*(dpNav()?(+$('dpch').value||0):Math.round((+$('dpch').value||0)/10))));dpDraw();
+ send(k==='f'||k==='4'||k==='2'?'!page 1 '+$('dpch').value:k==='c'?'!page 2 0':'!page 3 '+(+k.slice(1)+256*(dpNav()?(+$('dpch').value||0):Math.round((+$('dpch').value||0)/10))));dpDraw();
  setTimeout(()=>{if(!(P&&P.dp)&&!dpMsg){dpMsg=ws&&ws.readyState===1?'No answer from the radio: press Start again':'Not connected to the radio';dpMsgT=Date.now();}dpDraw();},3000);}
 function dpDraw(){const e=$('dpst');if(!e)return;const p=P&&P.dp||0,c=P&&P.dp?P.dc:-1,now=Date.now();let t='Not running',hot=false;
- if(p===1)t=c>=0&&DL&&DL.ft[c]?(DL.ft[c][1]?'FT4':'FT8')+' on '+DL.ft[c][0]+' is running':'FT8 is starting\u2026';
+ if(p===1)t=c>=0&&DL&&DL.ft[c]?(['FT8','FT4','FT2'][DL.ft[c][1]]||'FT8')+' on '+DL.ft[c][0]+' is running':'FT8 is starting\u2026';
  else if(p===2)t='CW is running';
  else if(p===3)t=c>=0&&DL&&DL.dg[c&255]?DL.dg[c&255]+(DL.nv&&DL.dg[c&255]==='NAVTEX'?' '+DL.nv[c>>8]:' on '+(P.f/1000).toFixed(2)+' kHz')+' is running':'Digital is starting\u2026';
  else if(p===4)t='Band View is running';
@@ -572,7 +572,7 @@ function dpDraw(){const e=$('dpst');if(!e)return;const p=P&&P.dp||0,c=P&&P.dp?P.
   const box=p===3&&!nav;$('dtin').style.display=$('dtgo').style.display=box?'':'none';}
  // The two lists follow the radio when what runs there changes, not while you choose
  const key=p+':'+c;if(key===dpLast||!DL||p===4||(p&&p!==2&&c<0))return;dpLast=key;
- if(p===1){$('dpsel').value=DL.ft[c][1]?'4':'f';dpBands();$('dpch').value=c;}
+ if(p===1){$('dpsel').value=['f','4','2'][DL.ft[c][1]]||'f';dpBands();$('dpch').value=c;}
  else if(p===2){$('dpsel').value='c';dpBands();}
  else if(p===3){$('dpsel').value='d'+(c&255);dpBands();if(dpNav()){$('dpch').value=c>>8;nvDraw();}}
  else $('dmode').textContent='Choose a decoder and press Start';}

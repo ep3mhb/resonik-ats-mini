@@ -35,7 +35,7 @@ struct Ft8Sync
 
   // After a decoded (or empty) slot; returns true if the edges moved
   template<typename Msg, int32_t (*Correction)(const Msg *, int)>
-  bool afterSlot(const Msg *found, int n, bool ft4)
+  bool afterSlot(const Msg *found, int n, int kind)
   {
     int32_t fix = 0;
     if(n > 0)
@@ -45,7 +45,7 @@ struct Ft8Sync
       state = LOCKED;
       if(fix > -40 && fix < 40) fix = 0;
     }
-    else if(state == SEARCH) fix = ft4 ? 1200 : 3000;
+    else if(state == SEARCH) fix = kind == 2 ? 600 : kind ? 1200 : 3000;
     if(!fix) return(false);
     offsetMs -= fix;
     return(true);
@@ -90,12 +90,14 @@ public:
   static const int TIME_OSR = 2, FREQ_OSR = 2;
   static const int F_MIN = 200, F_MAX = 2900;
 
-  // FT8 by default; begin(true) for FT4. Switching protocol starts afresh.
-  bool begin(bool ft4 = false, int rate = FS)
+  // kind: 0 FT8 (default), 1 FT4, 2 FT2 (R6). Switching protocol starts afresh.
+  bool begin(int kind = 0, int rate = FS)
   {
-    if(ready && isFt4 == ft4 && fs == rate) return(true);
+    bool ft4 = kind != 0;
+    if(ready && isFt4 == ft4 && isFt2 == (kind == 2) && fs == rate) return(true);
     if(ready) end();
     isFt4 = ft4;
+    isFt2 = kind == 2;
     fs = rate;
     monitor_config_t cfg = {};
     cfg.f_min = F_MIN;
@@ -104,6 +106,7 @@ public:
     cfg.time_osr = TIME_OSR;
     cfg.freq_osr = FREQ_OSR;
     cfg.protocol = ft4 ? FTX_PROTOCOL_FT4 : FTX_PROTOCOL_FT8;
+    cfg.fast = isFt2;
     monitor_init(&mon, &cfg);
     frame = new float[mon.block_size];
     if(!mon.wf.mag || !mon.window || !mon.fft_cfg || !frame)
@@ -161,9 +164,11 @@ public:
   }
 
   bool isReady() const { return(ready); }
-  bool ft4() const { return(isFt4); }
+  bool ft4() const { return(isFt4); }     // FT4 or FT2 (four tones)
+  bool ft2() const { return(isFt2); }
+  int kind() const { return(isFt2 ? 2 : isFt4 ? 1 : 0); }
   int rate() const { return(fs); }
-  int slotMs() const { return(isFt4 ? 7500 : 15000); }
+  int slotMs() const { return(isFt2 ? 3750 : isFt4 ? 7500 : 15000); }
   int blocks() const { return(ready ? mon.wf.num_blocks : 0); }
   int maxBlocks() const { return(ready ? mon.wf.max_blocks : 0); }
   int bins() const { return(ready ? mon.wf.num_bins : 0); }
@@ -222,6 +227,7 @@ private:
   monitor_t mon = {};
   bool ready = false;
   bool isFt4 = false;
+  bool isFt2 = false;
   int fs = FS;
 
   int symbols() const { return(isFt4 ? FT4_NN : FT8_NN); }
