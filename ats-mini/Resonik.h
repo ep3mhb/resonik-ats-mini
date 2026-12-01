@@ -56,6 +56,7 @@ void propagationOpen();
 void propagationClick();
 const PropData *propagationData();
 void drawPropagation();
+void propagationJson(String &j);   // R6: for Web Control
 void netRequestPropagation();     // Network.cpp
 
 #endif // RESONIK_H

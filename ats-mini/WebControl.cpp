@@ -182,6 +182,14 @@ static void webOnEvent(AsyncWebSocket *, AsyncWebSocketClient *client, AwsEventT
       client->text(j);
       return;
     }
+    // R6: "!prop": propagation data and Kp forecast
+    if(len >= 5 && !memcmp(data, "!prop", 5))
+    {
+      String j;
+      propagationJson(j);
+      client->text(j);
+      return;
+    }
     // R6: "!onair": the EiBi stations on air now, LW to 30 MHz
     if(len >= 6 && !memcmp(data, "!onair", 6))
     {

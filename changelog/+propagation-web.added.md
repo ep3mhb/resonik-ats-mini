@@ -1,0 +1,1 @@
+**Web Control → Beacons**: the world map shades the night side of the Earth with the grey line, and a new **Propagation** card shows the solar figures, the day and night band conditions, the Kp forecast for three days, sunrise and sunset at your locator, and the **best bands now** from your locator to eight regions of the world (from the day or night along each path).

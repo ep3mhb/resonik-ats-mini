@@ -175,6 +175,42 @@ void propagationOpen()
   propagationRequest(false);   // Fetches only what is out of date
 }
 
+// R6: the data as JSON for Web Control ("!prop"); asks for a refresh when old
+void propagationJson(String &j)
+{
+  lockInit();
+  xSemaphoreTake(propLock, portMAX_DELAY);
+  PropData d = propData;
+  KpForecast k = kpData;
+  uint32_t age = propFetched ? (millis() - propFetched) / 60000 : 0;
+  PropError err = propErr;
+  xSemaphoreGive(propLock);
+  propagationRequest(false);
+  static const char *const cond[] = { "", "Poor", "Fair", "Good" };
+  j = "{\"prop\":{\"ok\":"; j += d.valid ? 1 : 0;
+  j += ",\"err\":"; j += (int)err;
+  j += ",\"age\":"; j += age;
+  if(d.valid)
+  {
+    j += ",\"sfi\":"; j += d.sfi; j += ",\"ssn\":"; j += d.ssn; j += ",\"a\":"; j += d.aIndex; j += ",\"k\":"; j += d.kIndex;
+    j += ",\"xray\":\""; j += d.xray; j += "\",\"noise\":\""; j += d.noise; j += "\",\"upd\":\""; j += d.updated; j += '"';
+    j += ",\"bands\":[";
+    for(int i = 0 ; i < 4 ; i++)
+    {
+      if(i) j += ',';
+      j += "[\""; j += propBandNames[i]; j += "\",\""; j += cond[d.day[i]]; j += "\",\""; j += cond[d.night[i]]; j += "\"]";
+    }
+    j += ']';
+  }
+  if(k.valid)
+  {
+    j += ",\"kp\":{\"d0\":\""; j += k.firstDay; j += "\",\"h0\":"; j += k.firstHour; j += ",\"v\":[";
+    for(int i = 0 ; i < k.count ; i++) { if(i) j += ','; j += k.kp10[i]; }
+    j += "]}";
+  }
+  j += "}}";
+}
+
 //
 // Drawing
 //
