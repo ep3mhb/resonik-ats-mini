@@ -369,6 +369,7 @@ bool cwStripShown()
 void cwPageOpen()
 {
   currentCmd = CMD_CWDEC;
+  netQuickTimeCheck();   // R6: fresh time for the log
 }
 
 void cwPageClear()

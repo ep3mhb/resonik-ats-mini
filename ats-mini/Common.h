@@ -319,6 +319,9 @@ void bleApplyPower();
 // Network.cpp
 int8_t getWiFiStatus();
 bool netJobsBusy();
+bool netQuickTimeCheck();       // RESONIK R6: fresh clock for the decoder pages
+uint32_t netTimeSyncAge();
+int32_t netLastClockFixMs();
 bool webControlActive();      // RESONIK R4: a Web Control page is connected
 void webControlNote(const char *line1, const char *line2 = nullptr);  // R5: a line for the page's note
 char *getWiFiIPAddress();

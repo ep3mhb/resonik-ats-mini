@@ -134,14 +134,20 @@ static inline void capEdge(int64_t, bool) {}
 bool ft8CaptureGet(const int16_t **, uint32_t *, char *, size_t) { return(false); }
 #endif
 
-// Milliseconds on the time line the slots are cut from
+// Milliseconds on the time line the slots are cut from. R6: with a clock the
+// decoded signals still fine-tune it (offsetMs), as WSJT-X users watch DT.
+static bool slotUsesClock = false;     // Chosen when the page opens
+static uint8_t emptySlots = 0;         // Slots in a row with nothing decoded
+static volatile int16_t lastDtMs = 0;  // Median DT - 0.5 s of the last decoded slot
+static volatile bool haveDt = false;
+
 static int64_t slotClockMs()
 {
-  if(clockAvailable())
+  if(slotUsesClock)
   {
     struct timeval tv;
     gettimeofday(&tv, nullptr);
-    return((int64_t)tv.tv_sec * 1000 + tv.tv_usec / 1000);
+    return((int64_t)tv.tv_sec * 1000 + tv.tv_usec / 1000 + slotSync.offsetMs);
   }
   return((int64_t)millis() + slotSync.offsetMs);
 }
@@ -149,11 +155,40 @@ static int64_t slotClockMs()
 // After a slot without a clock: line up with the stations heard, or move on
 static void syncAfterSlot(const Ft8Rx::Msg *found, int n)
 {
-  if(clockAvailable()) { slotSync.state = Ft8Sync::UTC; return; }
-  if(slotSync.state == Ft8Sync::UTC) slotSync.state = Ft8Sync::SEARCH;
+  if(n > 0)
+  {
+    lastDtMs = (int16_t)Ft8Rx::edgeCorrectionMs(found, n);
+    haveDt = true;
+    emptySlots = 0;
+  }
+  else if(emptySlots < 255) emptySlots++;
+
+  if(slotSync.state == Ft8Sync::UTC)
+  {
+    // R6: the clock is only a starting point. Signals heard pull the slot
+    // edges onto the band (half the error each slot, ignoring under 0.1 s), so
+    // a clock that is off by a second or two still decodes.
+    if(n > 0)
+    {
+      int32_t fix = lastDtMs / 2;
+      if(fix > -100 && fix < 100) fix = 0;
+      if(fix) { slotSync.offsetMs -= fix; generation++; }
+      return;
+    }
+    // Eight slots without a single decode while the clock is trusted: the
+    // clock may be far off, so search the band as without a clock (the band
+    // may also just be quiet; the search costs nothing then)
+    if(emptySlots >= 8) { slotSync.state = Ft8Sync::SEARCH; emptySlots = 0; }
+    else return;
+  }
   if(slotSync.afterSlot<Ft8Rx::Msg, Ft8Rx::edgeCorrectionMs>(found, n, ft8.ft4()))
     generation++;                         // Start again on the moved edge
 }
+
+// R6: for the page and the browser: the slot edge correction in ms, the last
+// median DT error, and whether the slots follow the clock
+int32_t ft8ClockOffsetMs() { return(slotSync.offsetMs); }
+bool ft8LastDt(int16_t *ms) { if(haveDt) *ms = lastDtMs; return(haveDt); }
 
 // Shared with the worker (under lock)
 typedef struct
@@ -383,7 +418,12 @@ static bool start()
   wfHead = wfCount = 0;
   lastDecoded = -1;
   xSemaphoreGive(lock);
-  slotSync.state = clockAvailable() ? Ft8Sync::UTC : Ft8Sync::SEARCH;
+  slotUsesClock = clockAvailable();
+  slotSync.state = slotUsesClock ? Ft8Sync::UTC : Ft8Sync::SEARCH;
+  slotSync.offsetMs = 0;
+  emptySlots = 0;
+  haveDt = false;
+  netQuickTimeCheck();   // R6: fresh time before the page switches Wi-Fi off
 
   audioFt8Ring(ring, RING_SAMPLES, wantRate);
   openedAt = millis();
@@ -631,13 +671,25 @@ void drawFt8Page()
   if(ft4) spr.setTextColor(0xFFFF);
   spr.drawString(buf, 88, 15, &lgfx::fonts::FreeSansBold12pt7b);
   spr.setTextDatum(MR_DATUM);
-  if(clockAvailable())
+  if(slotUsesClock && slotSync.state == Ft8Sync::UTC)
   {
+    // R6: UTC, or how far the band has pulled the clock (yellow over 0.5 s)
     struct tm tm;
     time_t t = tv.tv_sec;
     gmtime_r(&t, &tm);
-    snprintf(buf, sizeof(buf), "%02d:%02d:%02d UTC", tm.tm_hour, tm.tm_min, tm.tm_sec);
-    spr.setTextColor(0xFFFF);
+    int32_t off = slotSync.offsetMs;
+    if(off >= 150 || off <= -150)
+      snprintf(buf, sizeof(buf), "%02d:%02d:%02d %+.1fs", tm.tm_hour, tm.tm_min, tm.tm_sec, off / 1000.0f);
+    else
+      snprintf(buf, sizeof(buf), "%02d:%02d:%02d UTC", tm.tm_hour, tm.tm_min, tm.tm_sec);
+    spr.setTextColor(off >= 500 || off <= -500 ? FT_YELLOW : 0xFFFF);
+  }
+  else if(slotUsesClock)
+  {
+    // R6: nothing decoded for a while with the clock: searching the band
+    bool locked = slotSync.state == Ft8Sync::LOCKED;
+    snprintf(buf, sizeof(buf), locked ? "Synced to band" : "Clock off? syncing");
+    spr.setTextColor(locked ? FT_GREEN : FT_YELLOW);
   }
   else
   {
@@ -694,7 +746,7 @@ void drawFt8Page()
     const char *l1, *l2 = nullptr;
     snprintf(buf, sizeof(buf), "First slot in %d s", (slotMs - msIn + 999) / 1000);
     if(audioInputLevel() < 2) { l1 = "No audio on the decoder input"; l2 = "V4B board needed; unplug headphones"; }
-    else if(!clockAvailable() && slotSync.state != Ft8Sync::LOCKED) { l1 = "Finding the slot timing"; l2 = "No clock: lining up with the stations heard"; }
+    else if(slotSync.state == Ft8Sync::SEARCH) { l1 = "Finding the slot timing"; l2 = slotUsesClock ? "Lining up with the stations heard" : "No clock: lining up with the stations heard"; }
     else if(decoded < 0) { l1 = "Listening"; l2 = collecting ? "Decoding at the end of this slot" : buf; }
     else { l1 = "Nothing decoded yet"; l2 = "Check the antenna, or try another band"; }
     spr.setTextDatum(MC_DATUM);

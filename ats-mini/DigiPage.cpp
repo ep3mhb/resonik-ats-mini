@@ -461,7 +461,7 @@ static void stop()
   audioOff();
 }
 
-void digiPageOpen() { currentCmd = CMD_DIGI; }
+void digiPageOpen() { currentCmd = CMD_DIGI; netQuickTimeCheck(); }   // R6: fresh time for the log
 
 // RESONIK R5: mode, signal, text and spectrum for the browser
 bool digiWebState(uint32_t *seen, String &j)
