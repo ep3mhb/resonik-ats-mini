@@ -388,8 +388,8 @@ const char *wifiInfoLine()
   static char line[64];
   int8_t st = getWiFiStatus();
   wifi_mode_t m = WiFi.getMode();
-  if(st == 2) snprintf(line, sizeof(line), "IP %s  or atsmini.local", getWiFiIPAddress());
-  else if(m == WIFI_AP || m == WIFI_AP_STA) snprintf(line, sizeof(line), "Access point %s: 10.1.1.1", RECEIVER_NAME);
+  if(st == 2) snprintf(line, sizeof(line), "IP %s  or %s.local", getWiFiIPAddress(), receiverHostname(receiverName).c_str());
+  else if(m == WIFI_AP || m == WIFI_AP_STA) snprintf(line, sizeof(line), "Access point %s: 10.1.1.1", receiverName.c_str());
   else if(m == WIFI_MODE_NULL) strlcpy(line, "Wi-Fi off", sizeof(line));
   else strlcpy(line, "Not connected", sizeof(line));
   return(line);
@@ -534,13 +534,13 @@ static void drawHub()
   {
     spr.setTextColor(WS_GREEN);
     spr.drawString(getWiFiIPAddress(), 160, 42, uiFont(false));
-    snprintf(l2, sizeof(l2), "on %s, or atsmini.local", WiFi.SSID().c_str());
+    snprintf(l2, sizeof(l2), "on %s, or %s.local", WiFi.SSID().c_str(), receiverHostname(receiverName).c_str());
   }
   else if(m == WIFI_AP || m == WIFI_AP_STA)
   {
     spr.setTextColor(WS_TEXT);
     spr.drawString("10.1.1.1", 160, 42, uiFont(false));
-    snprintf(l2, sizeof(l2), "after joining Wi-Fi %s", RECEIVER_NAME);
+    snprintf(l2, sizeof(l2), "after joining Wi-Fi %s", receiverName.c_str());
   }
   else
   {
@@ -627,7 +627,9 @@ void drawWifiSetup()
       spr.setTextColor(WS_MUTED);
       snprintf(line, sizeof(line), "http://%s/control", getWiFiIPAddress());
       spr.drawString(line, 104, 114, uiFont(true));
-      spr.drawString("or http://atsmini.local", 104, 132, uiFont(true));
+      snprintf(line, sizeof(line), "or http://%s.local", receiverHostname(receiverName).c_str());
+      spr.drawString(line, 104, 132, uiFont(true));
+      snprintf(line, sizeof(line), "http://%s/control", getWiFiIPAddress());
       drawQrUrl(212, 34, 100, line);
       footer("Click: back to Wi-Fi");
       break;
