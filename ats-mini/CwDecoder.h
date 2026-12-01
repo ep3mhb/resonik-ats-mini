@@ -109,6 +109,8 @@ public:
   float getTone() const { return(tone); }
 
   void clearText() { textLen = 0; text[0] = '\0'; }
+  // R6: a marker in the text, e.g. after the receiver was retuned
+  void putMarker(const char *s) { if(textLen) put(' '); for( ; *s ; s++) put(*s); put(' '); }
 
   static const int TEXT_MAX = 96;
 

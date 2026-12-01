@@ -258,7 +258,16 @@ static void work(void *)
       }
       sinceFft += n;
       bool open = quiet < 6;         // Six spectra: about a second
+      // R6: after a retune (settled for two seconds), a new head line with
+      // the frequency, so the text shows where each part was received
+      static uint32_t headFreq = 0, seenFreq = 0, seenAt = 0, headGen = 0;
+      uint32_t f = currentFrequency;
+      if(headGen != gen) { headGen = gen; headFreq = f; }
+      if(f != seenFreq) { seenFreq = f; seenAt = millis(); }
+      bool newHead = wm != DM_NAVTEX && f != headFreq && millis() - seenAt > 2000;
+      if(newHead) headFreq = f;
       xSemaphoreTake(lock, portMAX_DELAY);
+      if(newHead) logHead();
       switch(wm)
       {
         case DM_RTTY: case DM_DWD: if(open) rtty->push(buf, n); break;

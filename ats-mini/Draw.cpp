@@ -456,8 +456,17 @@ void drawLongStationName(const char *name, int x, int y)
 
   if((x + width) >= 320)
   {
+    // R6: a name too long for the screen ends in "..." instead of being cut
+    char cut[64];
+    strlcpy(cut, name, sizeof(cut));
+    int len = strlen(cut);
+    while(len > 1 && x + spr.textWidth(cut, FONT_SMALL) > 318)
+    {
+      cut[--len] = '\0';
+      if(len > 3) { cut[len - 3] = cut[len - 2] = cut[len - 1] = '.'; }
+    }
     spr.setTextDatum(TL_DATUM);
-    spr.drawString(name, x, y, FONT_SMALL);
+    spr.drawString(cut, x, y, FONT_SMALL);
   }
   else if(width <= 60)
   {

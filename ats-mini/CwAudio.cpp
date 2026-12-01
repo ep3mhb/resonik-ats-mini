@@ -248,7 +248,20 @@ static void sampler(void *)
 
     if(n == CW_BLOCK)
     {
+      // R6: after a retune (settled for two seconds), a frequency marker in
+      // the text, so what follows can be told from what came before
+      static uint32_t markFreq = 0, seenFreq = 0, seenAt = 0;
+      uint32_t f = currentFrequency;
+      if(f != seenFreq) { seenFreq = f; seenAt = millis(); }
+      char mark[16] = "";
+      if(!markFreq) markFreq = f;
+      else if(f != markFreq && millis() - seenAt > 2000)
+      {
+        markFreq = f;
+        snprintf(mark, sizeof(mark), "=%lu.%lu=", (unsigned long)(f / 1000), (unsigned long)(f % 1000 / 100));
+      }
       xSemaphoreTake(lock, portMAX_DELAY);
+      if(mark[0]) decoder.putMarker(mark);
       decoder.push(buf, n);
       xSemaphoreGive(lock);
       n = 0;
