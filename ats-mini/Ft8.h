@@ -24,7 +24,9 @@ int ft8ChannelCount();
 int ft8ChannelOfCurrent();      // FT8 channel of the band in use, or -1
 void ft8SelectChannel(int ch);  // Band, USB 3.0k on the FT8 dial frequency
 const char *ft8ChannelName(int ch);
-bool ft8ChannelIsFt4(int ch);    // R3: FT4 channel (7.5 s slots)
+bool ft8ChannelIsFt4(int ch);
+uint32_t ft8ChannelFreq(int ch); // R6: dial frequency, Hz
+extern uint8_t ft8HopIdx;         // R6: FT8 Hop setting, 0 Off, 1 On    // R3: FT4 channel (7.5 s slots)
 void ft8SaveRadio();
 void ft8RestoreRadio();
 

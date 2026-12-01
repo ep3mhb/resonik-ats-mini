@@ -214,12 +214,14 @@ static const char *menu[] =
 #define MENU_BLEPOWER     39  // RESONIK R5
 #define MENU_QTH          40  // RESONIK R6
 #define MENU_AMP_CLASS    41  // Upstream v2.48
-#define MENU_ABOUT        42
+#define MENU_FT8HOP       42  // RESONIK R6
+#define MENU_ABOUT        43
 // RESONIK R4: Wi-Fi mode, Wi-Fi Power and joining a network are one item,
 // "Wi-Fi" (MENU_WIFIMODE), which opens the Wi-Fi page (WifiSetup.cpp)
 
 
 static const char *const ampClassDesc[] = { "AB", "D" };   // Upstream v2.48
+static const char *const ft8HopDesc[] = { "Off", "On" };     // R6
 
 static uint8_t updateFwIdx = 0;
 static const char *const updateFwActions[] = {"Check", "Update"};
@@ -270,6 +272,7 @@ static const char *settings[] =
   "BT Power",
   "Locator",
   "Amp Class",
+  "FT8 Hop",
   "About",
 };
 
@@ -320,7 +323,7 @@ static const TileEntry tileHam[] =
 {
   { TI_BANDPLAN, TILE_SET | MENU_BANDPLAN }, { TI_BEACON, MENU_BEACONS }, { TI_PROP, MENU_ONAIR },
   { TI_FORK, TILE_SET | MENU_CALIBRATION }, { TI_CWDEC, TILE_SET | MENU_CWDEC },
-  { TI_CWSTRIP, TILE_SET | MENU_CWSTRIP }, { TI_FT8, TILE_SET | MENU_FT8 },
+  { TI_CWSTRIP, TILE_SET | MENU_CWSTRIP }, { TI_FT8, TILE_SET | MENU_FT8 }, { TI_SCANNER, TILE_SET | MENU_FT8HOP },
   { TI_LOG, TILE_SET | MENU_DIGI }, { TI_PERF, TILE_SET | MENU_DECAUDIO },
   { TI_DOWNLOAD, TILE_SET | MENU_LOADEIBI }, { TI_GLOBE, TILE_SET | MENU_QTH },
   { TI_GLOBE, TILE_SET | MENU_BPAREA }, { TI_PROP, TILE_SET | MENU_PROPAG },
@@ -2015,6 +2018,7 @@ static void clickSettings(int cmd, bool shortPress)
     case MENU_QTH:        locatorOpen();              break;
     case MENU_DECAUDIO:   currentCmd = CMD_DECAUDIO;  break;
     case MENU_AMP_CLASS:  currentCmd = CMD_AMP_CLASS; break;
+    case MENU_FT8HOP:     currentCmd = CMD_FT8HOP;    break;
     case MENU_BLEPOWER:   currentCmd = CMD_BLEPOWER;  break;
     case MENU_BANDPLAN:   currentCmd = CMD_BANDPLAN;  break;
     case MENU_BPAREA:     currentCmd = CMD_BPAREA;    break;
@@ -2112,6 +2116,9 @@ bool doSideBar(uint16_t cmd, int16_t enc, int16_t enca)
       break;
     case CMD_AMP_CLASS:
       if(enc && setAmpClassD(!ampClassD)) prefsRequestSave(SAVE_SETTINGS);
+      break;
+    case CMD_FT8HOP:
+      if(enc) { ft8HopIdx = !ft8HopIdx; prefsRequestSave(SAVE_SETTINGS); }
       break;
     case CMD_BPAREA:
       bandPlanArea = wrap_range(bandPlanArea, scrollDirection * enc, 0, BP_AREA_COUNT - 1);
@@ -3277,6 +3284,7 @@ void drawSideBar(uint16_t cmd, int x, int y, int sx)
     case CMD_BATTDISP:   drawOptionList(settings[MENU_BATTDISP], battDispDesc, 4, battDispIdx, x, y, sx); break;
     case CMD_DECAUDIO:   drawOptionList(settings[MENU_DECAUDIO], decAudioDesc, 2, decAudioIdx, x, y, sx); break;
     case CMD_AMP_CLASS:  drawOptionList(settings[MENU_AMP_CLASS], ampClassDesc, 2, ampClassD ? 1 : 0, x, y, sx); break;
+    case CMD_FT8HOP:     drawOptionList(settings[MENU_FT8HOP], ft8HopDesc, 2, ft8HopIdx, x, y, sx); break;
     case CMD_BPAREA:     drawOptionList(settings[MENU_BPAREA], bandPlanAreaDesc, BP_AREA_COUNT, bandPlanArea, x, y, sx); break;
     case CMD_KNOB:       drawOptionList(settings[MENU_KNOB], knobDesc, 2, encoderHalfStep ? 1 : 0, x, y, sx); break;
     case CMD_FREQLOCK:   drawOptionList(settings[MENU_FREQLOCK], freqLockDesc, 2, freqLock, x, y, sx); break;
@@ -3403,6 +3411,7 @@ static const struct { const char *band; uint32_t freq; bool ft4; } ft8Channels[]
 int ft8ChannelCount() { return(ITEM_COUNT(ft8Channels)); }
 const char *ft8ChannelName(int ch) { return(ft8Channels[ch].band); }
 bool ft8ChannelIsFt4(int ch) { return(ft8Channels[ch].ft4); }
+uint32_t ft8ChannelFreq(int ch) { return(ft8Channels[ch].freq); }
 
 static int bandIndexOf(const char *name)
 {
@@ -3521,6 +3530,7 @@ static const char *tileValueLabel(uint16_t cmd, int i)
     case CMD_BATTDISP:  return(battDispDesc[i]);
     case CMD_DECAUDIO:  return(decAudioDesc[i]);
     case CMD_AMP_CLASS: return(ampClassDesc[i]);
+    case CMD_FT8HOP:    return(ft8HopDesc[i]);
     case CMD_KNOB:      return(knobDesc[i]);
     case CMD_FREQLOCK:  return(freqLockDesc[i]);
     case CMD_WIFIPOWER: return(wifiPowerDesc[i]);
@@ -3572,6 +3582,7 @@ static bool tileValueGet(uint16_t cmd, TileValue &v)
     case CMD_BATTDISP:  v.count = 4; v.idx = battDispIdx; return(true);
     case CMD_DECAUDIO:  v.count = 2; v.idx = decAudioIdx; return(true);
     case CMD_AMP_CLASS: v.count = 2; v.idx = ampClassD ? 1 : 0; return(true);
+    case CMD_FT8HOP:    v.count = 2; v.idx = ft8HopIdx; return(true);
     case CMD_BPAREA:    v.count = BP_AREA_COUNT; v.idx = bandPlanArea; return(true);
     case CMD_KNOB:      v.count = 2; v.idx = encoderHalfStep ? 1 : 0; return(true);
     case CMD_FREQLOCK:  v.count = 2; v.idx = freqLock; return(true);
@@ -3833,6 +3844,7 @@ void webMenuDef(String &j)
   wjItem(j, CMD_BPAREA, "Receiver", "Plan area", "l"); j += ",\"o\":"; wjList(j, bandPlanAreaDesc, BP_AREA_COUNT); j += '}';
   wjItem(j, CMD_CWSTRIP, "Receiver", "CW decoder strip", "b"); j += '}';
   wjItem(j, CMD_AMP_CLASS, "Receiver", "Speaker amplifier. AB: cleanest sound. D: uses less current, may add noise on weak stations", "l"); j += ",\"o\":"; wjList(j, ampClassDesc, 2); j += '}';
+  wjItem(j, CMD_FT8HOP, "Receiver", "FT8/FT4 page: after two quiet minutes, go to the next band that is open now", "l"); j += ",\"o\":"; wjList(j, ft8HopDesc, 2); j += '}';
   wjItem(j, CMD_DECAUDIO, "Receiver", "Decoder audio for FT8, FT4 and Digital. 3 kHz: fast, leave it there. 6 kHz: twice the input and the work, slower page; only if decoding seems weak", "l"); j += ",\"o\":"; wjList(j, decAudioDesc, 2); j += '}';
   wjItem(j, CMD_LOGGER, "Receiver", "Signal logger", "l"); j += ",\"o\":"; wjList(j, loggerDesc, LOG_CLEAR); j += '}';
   // Display
@@ -3894,6 +3906,7 @@ void webMenuVals(String &j)
   kv(CMD_BATTDISP, battDispIdx);
   kv(CMD_DECAUDIO, decAudioIdx);
   kv(CMD_AMP_CLASS, ampClassD ? 1 : 0);
+  kv(CMD_FT8HOP, ft8HopIdx);
   kv(CMD_LOGGER, loggerIdx < LOG_CLEAR ? loggerIdx : 0);
   kv(CMD_BRT, currentBrt);
   kv(CMD_THEME, themeIdx);
@@ -3992,6 +4005,7 @@ bool webMenuSet(uint16_t cmd, int32_t v)
     case CMD_BATTDISP:   if(v < 0 || v > 3) return(false); battDispIdx = v; prefsRequestSave(SAVE_SETTINGS); break;
     case CMD_DECAUDIO:   if(v < 0 || v > 1) return(false); decAudioIdx = v; prefsRequestSave(SAVE_SETTINGS); break;
     case CMD_AMP_CLASS:  if(v < 0 || v > 1) return(false); if(setAmpClassD(v == 1)) prefsRequestSave(SAVE_SETTINGS); break;
+    case CMD_FT8HOP:     if(v < 0 || v > 1) return(false); ft8HopIdx = v; prefsRequestSave(SAVE_SETTINGS); break;
     case CMD_LOGGER:     if(v < 0 || v >= LOG_CLEAR) return(false); loggerIdx = v; prefsRequestSave(SAVE_SETTINGS); break;
     case CMD_BRT:        doBrt((constrain(v, 10, 255) - (int)currentBrt) / 5); break;
     case CMD_THEME:      if(v < 0 || v >= getTotalThemes()) return(false); doTheme(v - themeIdx); break;

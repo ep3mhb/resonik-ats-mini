@@ -2,6 +2,7 @@
 #include "Storage.h"
 #include "Locator.h"
 #include "EIBI.h"
+#include "Ft8.h"
 #include "BandPlan.h"
 #include "CwAudio.h"
 #include "Themes.h"
@@ -258,6 +259,7 @@ void prefsSave(uint32_t items)
     prefs.putUChar("BattDisp",    battDispIdx);    // Battery text (RESONIK R5)
     prefs.putUChar("Wizard",      wizardDone);     // Setup wizard done (RESONIK R5)
     prefs.putString("Qth",        qthLocator);     // My locator (RESONIK R6)
+    prefs.putUChar("Ft8Hop",      ft8HopIdx);      // FT8 Hop (RESONIK R6)
     prefs.putUChar("DecAudio",    decAudioIdx);    // Decoder Audio: 0 3 kHz, 1 6 kHz (RESONIK R5)
     prefs.putUChar("FreqLock",    freqLock);       // Frequency lock (RESONIK R3)
     prefs.putUChar("BcnNames",    beaconNames);    // Beacon names on beacon frequencies (RESONIK R4)
@@ -382,6 +384,7 @@ bool prefsLoad(uint32_t items)
       String q = prefs.getString("Qth", "");                 // My locator (RESONIK R6)
       if(locValid(q.c_str())) { strncpy(qthLocator, q.c_str(), 6); qthLocator[6] = 0; }
     }
+    ft8HopIdx      = prefs.getUChar("Ft8Hop", 0) ? 1 : 0;     // FT8 Hop (RESONIK R6)
     freqLock       = prefs.getUChar("FreqLock", freqLock) ? 1 : 0;
     beaconNames    = prefs.getUChar("BcnNames", beaconNames) ? 1 : 0;
     // Wi-Fi and Bluetooth power in dBm (the original's settings, v2.47). A

@@ -1,0 +1,1 @@
+**FT8 Hop** (Menu → Ham & SWL → FT8 Hop, and Web Control → Settings): on the FT8/FT4 page, a band with fewer than three messages in eight slots gives way to the next band (FT8 to FT8, FT4 to FT4) that is not rated Poor for day or night at your locator. The page shows HOP under the band while it is on.

@@ -32,6 +32,8 @@
 #include "CwAudio.h"
 #include "Ft8.h"
 #include "Ft8Rx.h"
+#include "Resonik.h"
+#include "Locator.h"
 
 #include <sys/time.h>
 #include <esp_heap_caps.h>
@@ -451,8 +453,11 @@ void ft8PageOpen()
 }
 
 // The page goes to another FT8 or FT4 channel
+static void hopReset();
+
 static void goChannel(int ch)
 {
+  hopReset();
   channel = ch;
   bool wasFt4 = wantFt4;
   wantFt4 = ft8ChannelIsFt4(channel);
@@ -539,6 +544,74 @@ void ft8Clear()
   xSemaphoreGive(lock);
 }
 
+//
+// R6: Hop. With FT8 Hop on, a channel that decodes fewer than three messages
+// in eight slots (two minutes of FT8, one of FT4) gives way to the next one of
+// the same kind whose band is not rated Poor by hamqsl.com for day or night
+// at your locator (or by the clock without a locator). The radio stays where
+// stations are heard.
+//
+uint8_t ft8HopIdx = 0;                     // Setting: 0 Off, 1 On
+static uint8_t hopCounts[8];
+static int hopSlots = 0;
+
+static int hopGroup(int ch)
+{
+  uint32_t f = ft8ChannelFreq(ch);
+  return(f < 8000000 ? 0 : f < 15000000 ? 1 : f < 22000000 ? 2 : 3);   // hamqsl groups
+}
+
+static bool hopOpen(int ch)
+{
+  const PropData *p = propagationData();
+  if(!p->valid) return(true);
+  bool day;
+  float lat, lon;
+  time_t now = time(NULL);
+  if(clockAvailable() && locToLatLon(qthLocator, &lat, &lon)) day = sunElevation(lat, lon, (uint32_t)now) > -6;
+  else
+  {
+    struct tm tm;
+    time_t loc = now + getCurrentUTCOffset() * 15 * 60;
+    gmtime_r(&loc, &tm);
+    day = tm.tm_hour >= 7 && tm.tm_hour < 18;
+  }
+  PropCond c = day ? p->day[hopGroup(ch)] : p->night[hopGroup(ch)];
+  return(c != PROP_POOR);
+}
+
+static void hopReset() { hopSlots = 0; memset(hopCounts, 0, sizeof(hopCounts)); }
+
+static bool hopTick()
+{
+  static uint32_t seen = 0;
+  if(!ft8HopIdx) { seen = batchSerial; return(false); }
+  if(seen == batchSerial) return(false);
+  seen = batchSerial;
+  int n = lastDecoded < 0 ? 0 : lastDecoded;
+  hopCounts[hopSlots % 8] = n > 255 ? 255 : n;
+  hopSlots++;
+  if(hopSlots < 8) return(false);
+  int total = 0;
+  for(int i = 0 ; i < 8 ; i++) total += hopCounts[i];
+  if(total >= 3) return(false);
+  // Next channel of the same kind (FT8 or FT4) on an open band
+  int count = ft8ChannelCount(), next = channel;
+  bool ft4 = ft8ChannelIsFt4(channel);
+  for(int k = 1 ; k < count ; k++)
+  {
+    int c = (channel + k) % count;
+    if(ft8ChannelIsFt4(c) != ft4) continue;
+    if(!hopOpen(c)) continue;
+    next = c;
+    break;
+  }
+  hopReset();
+  if(next == channel) return(false);
+  goChannel(next);
+  return(true);
+}
+
 bool ft8Tick()
 {
   bool want = currentCmd == CMD_FT8 && !sleepOn();
@@ -555,6 +628,9 @@ bool ft8Tick()
     return(true);
   }
   if(!pageActive) return(false);
+
+  // R6: band hopping
+  if(hopTick()) return(true);
 
   // R5: Decoder Audio changed (from Web Control) while the page is open:
   // start afresh at the new rate, as on a band change
@@ -666,6 +742,12 @@ void drawFt8Page()
   spr.drawString(ft4 ? "FT4" : "FT8", 10, 14, uiFont(false));
   spr.setTextColor(FT_MUTED);
   spr.drawString(ft8ChannelName(channel), 48, 14, uiFont(true));
+  if(ft8HopIdx)
+  {
+    // R6: hopping between the bands that are open
+    spr.setTextColor(FT_GREEN);
+    spr.drawString("HOP", 48, 23, &lgfx::fonts::Font0);
+  }
   snprintf(buf, sizeof(buf), "%lu.%03lu", (unsigned long)(currentFrequency / 1000000), (unsigned long)(currentFrequency / 1000 % 1000));
   spr.setTextColor(FT_YELLOW);
   if(ft4) spr.setTextColor(0xFFFF);
