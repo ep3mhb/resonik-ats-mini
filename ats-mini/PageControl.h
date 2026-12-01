@@ -202,7 +202,7 @@ section[data-tab]>:first-child{margin-top:0}
  <p style="color:var(--muted);font-size:12px;margin:6px 0 0">Band conditions: hamqsl.com (N0NBH). Kp forecast: NOAA SWPC. The shaded part of the map is night; the line is the grey line. "Best bands" is an estimate from the day or night along each path.</p></div>
 </section>
 <section data-tab="oa"><div class="card"><h2 style="display:flex;justify-content:space-between;align-items:baseline;gap:12px">On air now <span id="oast" style="color:var(--muted);font-weight:600"></span></h2>
- <div class="row" style="flex-wrap:wrap;gap:6px"><select id="oab" style="flex:1;min-width:90px"></select><select id="oal" style="flex:1;min-width:90px"></select><select id="oac" style="flex:1;min-width:110px"></select><input id="oaq" placeholder="Search" style="flex:2;min-width:120px"></div>
+ <div class="row" style="flex-wrap:wrap;gap:6px"><select id="oab" style="flex:1;min-width:90px"></select><select id="oal" style="flex:1;min-width:90px"></select><select id="oac" style="flex:1;min-width:110px"></select><input id="oaq" placeholder="Search station or kHz" style="flex:2;min-width:120px;padding:9px 8px;border-radius:8px;border:1px solid var(--line);background:#06171e;color:var(--text);font:600 14px system-ui,sans-serif"></div>
  <table id="oatab"><thead><tr><th>kHz</th><th>Station</th><th>Lang</th><th>Country</th><th>To</th><th>UTC</th></tr></thead><tbody></tbody></table>
  <p style="color:var(--muted);font-size:12px;margin:8px 0 0">From the EiBi schedule on the radio. Click a station to tune there. Load or update the schedule on the radio: Menu &rarr; Ham &amp; SWL &rarr; Load EiBi.</p></div></section>
 <section data-tab="dec"><div class="card"><h2 style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 12px">Decodes <span id="dmode" style="color:var(--muted);font-weight:600">Choose a decoder and press Start</span></h2>
@@ -468,7 +468,7 @@ function prDraw(){const m=$('mnight');if(m)m.setAttribute('d',nightPath());if(!P
    return'<tr><td>'+g[0]+'</td><td style="color:var(--muted)">'+Math.round(km).toLocaleString()+' km · '+(day?'day':'night')+' path</td><td style="color:'+cc(best.c)+'">'+best.b+' '+best.c+'</td></tr>';}).join('');}
  else $('pbest').innerHTML='';
  const g=$('pkp');if(PR.kp){const v=PR.kp.v,w=360/24;let h='';for(let i=0;i<v.length&&i<24;i++){const k=v[i]/10,bh=k/9*60;h+='<rect x="'+(i*w+1).toFixed(1)+'" y="'+(64-bh).toFixed(1)+'" width="'+(w-2).toFixed(1)+'" height="'+bh.toFixed(1)+'" fill="'+kc(k)+'"><title>Kp '+k.toFixed(1)+'</title></rect>';}
-  const d0=new Date(PR.kp.d0+'T00:00:00Z'),h0=PR.kp.h0;for(let dd=0;dd<4;dd++){const slot=dd*8-h0/3;if(slot<0||slot>=24)continue;const x=slot*w;h+='<line x1="'+x+'" y1="4" x2="'+x+'" y2="64" stroke="#5b6b72" stroke-dasharray="2 2"/>';
+  const d0=new Date(PR.kp.d0+'T00:00:00Z'),h0=PR.kp.h0;for(let dd=0;dd<4;dd++){let slot=dd*8-h0/3;if(slot>=24)continue;if(slot<0){if(slot+8<3)continue;slot=0;}const x=slot*w;if(slot>0)h+='<line x1="'+x+'" y1="4" x2="'+x+'" y2="64" stroke="#5b6b72" stroke-dasharray="2 2"/>';
    const n=new Date(d0.getTime()+dd*864e5);h+='<text x="'+(x+3)+'" y="76" font-size="10" fill="#9fb3bb">'+n.toUTCString().substr(0,3)+'</text>';}
   h+='<line x1="0" y1="'+(64-5/9*60)+'" x2="360" y2="'+(64-5/9*60)+'" stroke="#ff8c42" stroke-dasharray="3 3" stroke-opacity=".6"/><text x="356" y="'+(60-5/9*60)+'" font-size="9" fill="#ff8c42" text-anchor="end">storm Kp 5</text>';g.innerHTML=h;}else g.innerHTML='';}
 function prAsk(){if(ws&&ws.readyState===1){ws.send('!prop');prT=Date.now();}}
