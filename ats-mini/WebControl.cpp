@@ -193,7 +193,12 @@ static void webOnEvent(AsyncWebSocket *, AsyncWebSocketClient *client, AwsEventT
       memcpy(text, data + 6, n);
       text[n] = 0;
       int hz = atoi(text);
-      if(currentCmd == CMD_CWDEC) cwSetTone(hz);
+      // R6: on the CW page a click tunes the radio so that the station
+      // clicked sounds at the CW note, in the middle of the filter (only the
+      // decoder's tone moved, which did not help with a 0.5k filter:
+      // Mohammad, 2 Dec). CW is received like USB: a tone fa Hz is fa - pitch
+      // above the dial.
+      if(currentCmd == CMD_CWDEC) { if(hz >= 100 && hz <= 3000) tuneWanted = currentFrequency + hz - cwPitch(); }
       else if(currentCmd == CMD_DIGI) digiSetCentre(hz);
       return;
     }

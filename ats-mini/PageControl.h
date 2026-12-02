@@ -741,8 +741,10 @@ function dText(d){dInit();dLayout(d.m);const cw=d.m==='CW';$('dmode').textConten
  const a=($('dalarm').value||'').trim().toUpperCase();if(a&&a.split(/[ ,]+/).some(x=>x&&d.t.toUpperCase().endsWith(x))&&!dText.rang){dText.rang=1;dBeep();setTimeout(()=>dText.rang=0,10000);}}
 let SPL=null;
 // R6: click or drag on the waterfall to place the tone (CW) or the centre of the tones (RTTY, NAVTEX, PSK31)
+// R6: on the CW page a click retunes the radio, once, when the button is let go
+function dCw(){return !!(P&&P.dp===2);}
 function dPlace(e){if(!SPL)return;const c=$('dwf'),r=c.getBoundingClientRect(),hz=Math.round(SPL.lo+(e.clientX-r.left)/r.width*(SPL.hi-SPL.lo));send('!dctr '+hz);if(DGC)DGC.c=hz;}
-(()=>{const c=$('dwf');if(!c)return;let down=false;c.style.cursor='crosshair';c.title='Click or drag to place the tone';c.addEventListener('pointerdown',e=>{down=true;c.setPointerCapture(e.pointerId);dPlace(e);});c.addEventListener('pointermove',e=>{if(down&&!(e.timeStamp%3))dPlace(e);});c.addEventListener('pointerup',e=>{if(down){down=false;dPlace(e);}});})();
+(()=>{const c=$('dwf');if(!c)return;let down=false;c.style.cursor='crosshair';c.title='Click a signal: CW tunes the radio onto it; RTTY, NAVTEX and PSK31 place the centre of the tones';c.addEventListener('pointerdown',e=>{down=true;c.setPointerCapture(e.pointerId);if(!dCw())dPlace(e);});c.addEventListener('pointermove',e=>{if(down&&!dCw()&&!(e.timeStamp%3))dPlace(e);});c.addEventListener('pointerup',e=>{if(down){down=false;dPlace(e);}});})();
 // R6: the waterfall follows the noise: the noise floor is dark, signals bright, in the RESONIK colours,
 // with the bins blended across the width and a Hz scale under it (Mohammad, 2 Dec: too grainy)
 const WFP=(()=>{const st=[[0,[4,31,41]],[.35,[7,58,75]],[.6,[16,138,177]],[.75,[6,215,160]],[.9,[255,209,103]],[1,[255,255,255]]],L=[];
