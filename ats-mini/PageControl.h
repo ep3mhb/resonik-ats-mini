@@ -779,10 +779,16 @@ function drawBeacons(){if(!document.querySelector('section[data-tab="bcn"].on'))
   x.querySelector('b').textContent=(BF[b]/1000).toFixed(2)+' MHz';x.querySelector('span').textContent=BC[i][0]+' \u00b7 '+left+' s';});
  $('mstn').querySelectorAll('.stn').forEach(g=>{const i=+g.dataset.i,dot=g.querySelector('.dot'),pl=g.querySelector('.pulse'),h=heard[bSel][i];
   const b=onAir[i];if(b!==undefined){pl.style.display='';pl.style.stroke=BCOL[b];}else pl.style.display='none';
-  dot.style.fill=!h?'transparent':h.q>=10?'#06D7A0':h.q>=3?'#f5c542':'#5b6b72';dot.style.stroke=h?'#06171e':'#dce6ea';
+  const lv=bLevel(bSel,h);dot.style.fill=!h?'transparent':lv===2?'#06D7A0':lv===1?'#f5c542':'#5b6b72';dot.style.stroke=h?'#06171e':'#dce6ea';
   g.querySelector('title').textContent=BC[i][0]+' '+BC[i][1]+(b!==undefined?' \u2014 on air now, '+(BF[b]/1000).toFixed(2)+' MHz':'')+
-   (h?'\nLast slot on '+(BF[bSel]/1000).toFixed(2)+' MHz: SNR '+h.q+' dB, '+h.r+' dB\u00b5V, '+new Date(h.t*1000).toISOString().substr(11,5)+' UTC':'');});}
+   (h?'\nLast slot on '+(BF[bSel]/1000).toFixed(2)+' MHz: SNR '+h.q+' dB, '+h.r+' dB\u00b5V'+(()=>{const r=Object.values(heard[bSel]).map(x=>x.r).sort((a,c)=>a-c);return r.length>=5?' ('+(h.r-r[1])+' dB over the noise)':'';})()+', '+new Date(h.t*1000).toISOString().substr(11,5)+' UTC':'');});}
 setInterval(drawBeacons,1000);
+// R6: heard well (2), weakly (1) or not (0). The chip's SNR alone missed a
+// beacon heard clearly by ear (Mohammad, 2 Dec: 4X6TU on 14.100 not green),
+// so the signal over the band's noise also counts: the noise is the quietest
+// of the slots heard on that band (with five or more, some beacons are off)
+function bLevel(b,h){if(!h)return -1;const r=Object.values(heard[b]).map(x=>x.r).sort((a,c)=>a-c),fl=r.length>=5?r[1]:null,up=fl===null?0:h.r-fl;
+ return h.q>=10||up>=10?2:h.q>=3||up>=4?1:0;}
 function beaconReport(j){heard[j.b][j.i]={q:j.q,r:j.r,t:j.t};drawBeacons();}
 // kHz; on FM a value under 200 is MHz (102.6), as the hint says
 // Seek in SSB/CW: the frequency moves on the panel while it searches
