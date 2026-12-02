@@ -47,6 +47,7 @@ RESONIK edition, Phase 6: maps, propagation and images. On Air (the broadcasters
 
 ### Fixed
 
+- **Web Control → Decodes** shows what each decoder needs: the map and the station list for FT8, FT4 and FT2 only, the picture for SSTV (with a note while it waits for one), the text for the text modes. SSTV on the radio: the list of modes no longer covers the spectrum, and the picture box ends above the line of keys.
 - **Decoder pages and FM**: choosing FM while the FT8/FT4, Digital or CW page is open (the VHF button in Web Control, say) now closes the page and leaves the radio on FM. The FT8 page used to stay open on FM, and the Digital page went back to short wave.
 - **CW decoder**: opened on FM or on an AM station (also from Web Control), the page now goes to CW, with the 0.5k filter, on the last CW frequency it was used on (at first 14.050 MHz), and leaving it puts the radio back where it was. It used to stay on FM and decode nothing.
 - **FT8/FT4 timing with a clock that is off**: the stations heard now fine-tune the slot timing even when the radio has a clock, so a clock a second or two off still decodes; the header shows the correction next to the time (yellow over 0.5 s). After eight slots without a decode the page lines up with the band as it does without a clock. With Wi-Fi connected, opening the FT8/FT4, CW or Digital page first checks the time over the internet (at most every ten minutes). 

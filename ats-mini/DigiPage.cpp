@@ -927,18 +927,24 @@ void drawDigiPage()
   }
   auto hzX = [&](float hz) { return(sx + (int)((hz - SPEC_LO) * SPEC_W / (SPEC_HI - SPEC_LO))); };
   float half = mode == DM_DWD ? 225 : mode == DM_PSK31 ? 0 : 85;
-  if(half) { spr.drawFastVLine(hzX(centre - half), sy, sh, DG_RGB(0xF04770)); spr.drawFastVLine(hzX(centre + half), sy, sh, DG_RGB(0xF04770)); }
+  if(mode == DM_SSTV) { spr.drawFastVLine(hzX(1200), sy, sh, DG_RGB(0xF04770)); spr.drawFastVLine(hzX(2300), sy, sh, DG_RGB(0xF04770)); }   // R6: sync and white
+  else if(half) { spr.drawFastVLine(hzX(centre - half), sy, sh, DG_RGB(0xF04770)); spr.drawFastVLine(hzX(centre + half), sy, sh, DG_RGB(0xF04770)); }
   else spr.drawFastVLine(hzX(centre), sy, sh, DG_RGB(0xF04770));
   // What the mode expects, small, in the corner of the spectrum
+  // (R6: not for SSTV, whose list of modes is on the right of the picture)
+  if(mode != DM_SSTV)
+  {
   spr.setTextDatum(TR_DATUM);
   spr.setTextColor(DG_RGB(0x6F97A5));
   spr.drawString(modeInfo[mode], sx + SPEC_W - 3, sy + 2, uiFont(true));
+  }
 
   // R6: SSTV: the picture, scaled to 120 x 96, and what is being received
   if(mode == DM_SSTV && sstv && lock)
   {
     int h = sstv->height(), have = sstv->lines();
-    const int pw = 120, phh = 96, px0 = 12, py0 = 66;
+    // R6: 110 x 88 (320 x 256 scaled), clear of the line of keys at the bottom
+    const int pw = 110, phh = 88, px0 = 12, py0 = 66;
     spr.drawRect(px0 - 1, py0 - 1, pw + 2, phh + 2, DG_RGB(0x0E4A5E));
     for(int y = 0; y < phh; y++)
     {
@@ -949,12 +955,13 @@ void drawDigiPage()
     }
     spr.setTextDatum(TL_DATUM);
     spr.setTextColor(DG_RGB(0xFFD167));
-    spr.drawString(sstv->receiving() ? sstv->modeName() : have ? "Last picture" : "Waiting for VIS", 144, 70, uiFont(false));
+    spr.drawString(sstv->receiving() ? sstv->modeName() : have ? "Last picture" : "Waiting for a picture", 136, 68, uiFont(false));
     spr.setTextColor(DG_RGB(0x8FB3C0));
     char t[32];
-    if(have) { snprintf(t, sizeof(t), "%s  %d/%d lines", sstv->receiving() ? "" : sstv->modeName(), have, h); spr.drawString(t, 144, 92, uiFont(true)); }
-    spr.drawString("14.230 20m  21.340 15m", 144, 116, uiFont(true));
-    spr.drawString("Larger in Web Control", 144, 134, uiFont(true));
+    if(have) { snprintf(t, sizeof(t), "%s  %d/%d lines", sstv->receiving() ? "" : sstv->modeName(), have, h); spr.drawString(t, 136, 90, uiFont(true)); }
+    else spr.drawString("Martin, Scottie, Robot 36", 136, 90, uiFont(true));
+    spr.drawString("14.230 20m  21.340 15m", 136, 110, uiFont(true));
+    spr.drawString("Larger in Web Control", 136, 128, uiFont(true));
     spr.setTextDatum(BC_DATUM);
     spr.drawString("Turn: tune  Click: mode  Press: leave", 160, 169, uiFont(true));
     return;

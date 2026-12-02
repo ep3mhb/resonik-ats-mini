@@ -658,7 +658,14 @@ function dInit(){if(dmapReady)return;dmapReady=true;const src=$('map');if(src){c
  $('dqth').addEventListener('change',nvDraw);setInterval(nvDraw,20000);nvDraw();dRestore();dDraw();}
 function dBeep(){try{const c=new (window.AudioContext||window.webkitAudioContext)(),o=c.createOscillator(),g=c.createGain();o.frequency.value=880;o.connect(g);g.connect(c.destination);g.gain.value=0.2;o.start();o.stop(c.currentTime+0.4);}catch(e){}}
 function dAlarm(call,ctry){const a=($('dalarm').value||'').trim().toUpperCase();if(!a)return false;return a.split(/[ ,]+/).some(x=>x&&((call&&call.toUpperCase().startsWith(x))||(ctry&&ctry.toUpperCase()===x)));}
-function dDecodes(d){dInit();DGC=null;$('dmode').textContent=d.m+' · '+d.r.length+' decoded'+(d.k?' · '+d.k+' kHz audio':'');const utc=new Date().toISOString().substr(11,8);let ring=false;const tb=$('dtab').tBodies[0];
+// R6: each decoder shows what it needs: FT8/FT4/FT2 the map and the list of stations, SSTV its picture
+// (with a note while it waits), the text modes their text (Mohammad, 2 Dec: SSTV showed FT8's map)
+let DLAY='';function dLayout(m){m=m||'';const k=/^FT/.test(m)?'ft':/SSTV/.test(m)?'sstv':/WEFAX/.test(m)?'fax':'txt';if(k===DLAY)return;DLAY=k;
+ const show=(id,on)=>{const e=$(id);if(e)e.style.display=on?'':'none';};const tb=$('dtab');
+ show('dmap',k==='ft');if(tb&&tb.parentElement)tb.parentElement.style.display=k==='ft'?'':'none';
+ if(k==='sstv'){show('dsv',true);if(svLast<0){$('dsvm').textContent='SSTV: waiting for a picture';$('dsvl').textContent='the sender\u2019s VIS code starts it';}}else show('dsv',false);
+ if(k!=='fax'){show('dfax',false);show('dfaxsave',false);}}
+function dDecodes(d){dInit();dLayout(d.m||'FT8');DGC=null;$('dmode').textContent=d.m+' · '+d.r.length+' decoded'+(d.k?' · '+d.k+' kHz audio':'');const utc=new Date().toISOString().substr(11,8);let ring=false;const tb=$('dtab').tBodies[0];
  d.r.forEach(r=>{const p=parseMsg(r[2]),c=country(p.call);const row=[utc,d.m,r[0],p.call||'',c?c[1]:'',r[2]];DLOG.unshift(row);if(DLOG.length>500)DLOG.pop();
   const al=dAlarm(p.call,c&&c[1]);if(al)ring=true;tb.insertBefore(dRow(row,p.grid,al),tb.firstChild);});
  while(tb.rows.length>200)tb.deleteRow(-1);dKeep();if(ring)dBeep();dDraw();}
@@ -702,7 +709,7 @@ function nvDraw(){const b=$('nvb');if(!b||!$('nvord'))return;const on=dpNav();b.
  $('nvtab').tBodies[0].innerHTML=(nvAll?rows:rows.slice(0,8)).map(r=>'<tr'+(r.left>0?' class="on"':'')+'><td>'+(r.left>0?'now':hm(r.at))+'</td><td>'+(r.left>0?Math.ceil(r.left)+' min left':nvIn(r.wait))+'</td><td>'+r.f.id+'</td><td>'+esc(r.f.nm)+(r.f.n?' <small>'+esc(r.f.n)+'</small>':'')+'</td><td>'+esc(r.f.co)+'</td><td>'+(r.km>=0?r.km:'')+'</td></tr>').join('')||'<tr><td colspan="6">No station in this range</td></tr>';
  $('nvmore').style.display=n>8?'':'none';$('nvmore').textContent=nvAll?'Show fewer':'Show all '+n;
  $('nvst').textContent=q?n+' station'+(n===1?'':'s'):'Enter My locator below for distances';}
-function dText(d){dInit();const cw=d.m==='CW';$('dmode').textContent=d.m+(cw?(d.c?' · '+d.c+' WPM':'')+(d.tn?' · tone '+d.tn+' Hz':''):(d.c?' · '+d.c+' Hz':' · no signal'))+(d.s?' · sync':'')+(d.k?' · '+d.k+' kHz audio':'');
+function dText(d){dInit();dLayout(d.m);const cw=d.m==='CW';$('dmode').textContent=d.m+(cw?(d.c?' · '+d.c+' WPM':'')+(d.tn?' · tone '+d.tn+' Hz':''):(d.c?' · '+d.c+' Hz':' · no signal'))+(d.s?' · sync':'')+(d.k?' · '+d.k+' kHz audio':'');
  DGC=cw?(d.tn?{c:d.tn,h:0}:null):!d.c||/WEFAX|SSTV/.test(d.m)?null:{c:d.c,h:/DWD/.test(d.m)?225:/PSK/.test(d.m)?0:85};
  if(d.n!==undefined&&d.n!==DT.n&&Date.now()-DT.ask>1500)dtAsk();
  $('dtxt').textContent=cw||!DT.t?d.t:'';
