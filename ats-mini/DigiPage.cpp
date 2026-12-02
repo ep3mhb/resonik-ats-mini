@@ -637,6 +637,44 @@ static void goMode(int m, uint32_t hz = 0);
 
 // Push and turn begins reading the text back; the knob then scrolls it.
 // In NAVTEX the knob steps through the channels. False: the knob tunes.
+// R6: the frequencies each mode is heard on (dial, USB), as in Web Control's
+// lists; RTTY in 3 kHz steps across the band segments, so turning the knob
+// walks through them and the decoder finds the station in the passband
+// (Mohammad, 2 Dec: the radio had no frequency list for the digital modes)
+static const uint32_t presetRtty[] = { 3580000, 3583000, 3586000, 7040000, 7043000, 7046000, 14080000, 14083000, 14086000, 14089000, 14092000, 14095000,
+                                       21080000, 21083000, 21086000, 21089000, 28080000, 28083000, 28086000, 28089000 };
+static const uint32_t presetDwd[]  = { 4581500, 7644500, 10099300 };
+static const uint32_t presetPsk[]  = { 3580000, 7040000, 10142000, 14070000, 18100000, 21070000, 24920000, 28120000 };
+static const uint32_t presetFax[]  = { 3853100, 4608100, 7878100, 8038100, 11084600, 13880600 };
+static const uint32_t presetSstv[] = { 14230000, 14233000, 21340000, 28680000 };
+
+static void presetOf(int m, const uint32_t **p, int *n)
+{
+  switch(m)
+  {
+    case DM_RTTY:  *p = presetRtty; *n = ITEM_COUNT(presetRtty); break;
+    case DM_DWD:   *p = presetDwd;  *n = ITEM_COUNT(presetDwd);  break;
+    case DM_PSK31: *p = presetPsk;  *n = ITEM_COUNT(presetPsk);  break;
+    case DM_WEFAX: *p = presetFax;  *n = ITEM_COUNT(presetFax);  break;
+    case DM_SSTV:  *p = presetSstv; *n = ITEM_COUNT(presetSstv); break;
+    default:       *p = nullptr;    *n = 0;                      break;
+  }
+}
+
+// The next (or previous) frequency of the list from where the radio is
+static void presetStep(int dir)
+{
+  const uint32_t *p; int n;
+  presetOf(mode, &p, &n);
+  if(!n) return;
+  uint32_t f = currentFrequency, to = 0;
+  if(dir > 0) { for(int i = 0; i < n && !to; i++) if(p[i] > f + 50) to = p[i]; if(!to) to = p[0]; }
+  else        { for(int i = n - 1; i >= 0 && !to; i--) if(p[i] + 50 < f) to = p[i]; if(!to) to = p[n - 1]; }
+  digiSetUsb(to);
+  modeFreq[mode] = to;
+  generation++;
+}
+
 bool digiTurn(int16_t enc, bool pressed)
 {
   if(!pageActive) return(false);
@@ -644,12 +682,14 @@ bool digiTurn(int16_t enc, bool pressed)
   {
     if(!pressed)
     {
-      if(mode != DM_NAVTEX) return(false);
+      // R6: every mode turns through its frequencies, as NAVTEX through its channels
+      if(mode != DM_NAVTEX) { presetStep(enc); return(true); }
       nav = (nav + (enc > 0 ? 1 : NAV_COUNT - 1)) % NAV_COUNT;
       goMode(mode);
       return(true);
     }
-    if(pictureMode(mode)) return(false);
+    // R6: pictures have no text to read back: push and turn tunes in 100 Hz steps
+    if(pictureMode(mode)) { digiSetUsb(currentFrequency + (int32_t)enc * 100); modeFreq[mode] = currentFrequency; generation++; return(true); }
     reading = true;
     reindex = true;                  // The view is built when it is next drawn
     turned = enc;
@@ -963,7 +1003,7 @@ void drawDigiPage()
     spr.drawString("14.230 20m  21.340 15m", 136, 110, uiFont(true));
     spr.drawString("Larger in Web Control", 136, 128, uiFont(true));
     spr.setTextDatum(BC_DATUM);
-    spr.drawString("Turn: tune  Click: mode  Press: leave", 160, 169, uiFont(true));
+    spr.drawString("Turn: freq  Click: mode  Push+turn: fine", 160, 169, uiFont(true));
     return;
   }
 
@@ -981,7 +1021,7 @@ void drawDigiPage()
     xSemaphoreGive(lock);
     spr.setTextDatum(BC_DATUM);
     spr.setTextColor(DG_RGB(0x8FB3C0));
-    spr.drawString("Turn: tune  Click: mode  Press: leave", 160, 169, uiFont(true));
+    spr.drawString("Turn: freq  Click: mode  Push+turn: fine", 160, 169, uiFont(true));
     return;
   }
 
@@ -1026,5 +1066,5 @@ void drawDigiPage()
   spr.setTextDatum(BC_DATUM);
   spr.setTextColor(DG_RGB(0x8FB3C0));
   spr.drawString(mode == DM_NAVTEX ? "Turn: channel  Click: mode  Push+turn: text" :
-                 "Turn: tune  Click: mode  Push+turn: text", 160, 169, uiFont(true));
+                 "Turn: freq  Click: mode  Push+turn: text", 160, 169, uiFont(true));
 }

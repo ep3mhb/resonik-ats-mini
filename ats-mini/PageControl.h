@@ -211,7 +211,7 @@ button.pop{margin-right:auto;margin-left:6px;padding:2px 8px;font-size:13px;bord
 <div class="bfw"><div class="bfh"><b>Decoder on the radio</b><span id="dpst"></span></div>
  <div class="dpr"><select id="dpsel" aria-label="Decoder"></select><select id="dpch" aria-label="Band"></select><button id="dpgo">Start</button><button id="dpstop">Stop</button></div>
  <div id="dtune" class="dtr" style="display:none"><button class="big" data-hold="r" title="As the radio's knob">&#9664;</button><span id="dtf"></span><button class="big" data-hold="R" title="As the radio's knob">&#9654;</button><input id="dtin" inputmode="decimal" placeholder="kHz, e.g. 10099.3" aria-label="Frequency in kHz"><button id="dtgo">Tune</button></div>
- <p class="hint"><b>Start</b> opens the decoder on the radio, as its menu does. FT8 and FT4 go to the band you choose, NAVTEX to the channel you choose. RTTY, RTTY DWD, PSK31, WEFAX and SSTV go to the frequency you choose, or stay where the radio is tuned (<b>As tuned</b>); each keeps its own frequency, and none works on FM. CW decodes where the radio is (from FM or AM it goes to CW on its last CW frequency). While one runs, <b>&#9664; &#9654;</b> turn the radio's knob (tune, or the next NAVTEX channel) and <b>Tune</b> goes to the frequency you type, staying in USB. <b>Stop</b> closes it and the radio goes back to where it was.</p>
+ <p class="hint"><b>Start</b> opens the decoder on the radio, as its menu does. FT8 and FT4 go to the band you choose, NAVTEX to the channel you choose. RTTY, RTTY DWD, PSK31, WEFAX and SSTV go to the frequency you choose, or stay where the radio is tuned (<b>As tuned</b>); each keeps its own frequency, and none works on FM. CW decodes where the radio is (from FM or AM it goes to CW on its last CW frequency). While one runs, <b>&#9664; &#9654;</b> turn the radio's knob (the next frequency of the mode's list, or the next NAVTEX channel) and <b>Tune</b> goes to the frequency you type, staying in USB. <b>Stop</b> closes it and the radio goes back to where it was.</p>
  <div id="nvb" style="display:none"><div class="bfh"><b>NAVTEX timetable</b><span id="nvst"></span></div>
   <p id="nvsw" class="hint" style="display:none;margin:0">No timetable for this channel. It is one of the eight short-wave channels for safety information on the high seas, beyond the reach of NAVTEX: the same kind of signal and the same decoder, from far away when the band is open. Few stations send there, each at its own times. The timetable covers 518, 490 and 4209.5 kHz.</p>
   <div id="nvin"><div class="nvc"><label>Order<select id="nvord"><option value="t">Next on the air</option><option value="d">Nearest first</option></select></label>
@@ -565,8 +565,8 @@ let DL=null,dpWait=0,dpMsg='',dpMsgT=0,dpLast='';
 // first frequency for each mode is the first of its list
 const DFQ={'RTTY':[[14080000,'20M'],[21080000,'15M'],[28080000,'10M'],[7040000,'40M'],[3580000,'80M']],
  'RTTY DWD':[[10099300,'day'],[7644500,'night'],[4581500,'night']],
- 'PSK31':[[14070000,'20M'],[7040000,'40M'],[3580000,'80M'],[21070000,'15M'],[28120000,'10M']],
- 'WEFAX':[[8038100,'Northwood'],[4608100,'Northwood, night'],[11084600,'Northwood, 06-20 UTC']],
+ 'PSK31':[[14070000,'20M'],[7040000,'40M'],[3580000,'80M'],[10142000,'30M'],[18100000,'17M'],[21070000,'15M'],[24920000,'12M'],[28120000,'10M']],
+ 'WEFAX':[[8038100,'Northwood'],[4608100,'Northwood, night'],[11084600,'Northwood, 06-20 UTC'],[7878100,'DWD Hamburg'],[3853100,'DWD Hamburg, night'],[13880600,'DWD Hamburg, day']],
  'SSTV':[[14230000,'20 m calling'],[14233000,'20 m'],[21340000,'15 m'],[28680000,'10 m']]};
 function dLists(l){DL=l;$('dpsel').innerHTML='<option value="f">FT8</option><option value="4">FT4</option><option value="2">FT2</option><option value="c">CW</option>'+l.dg.map((n,i)=>'<option value="d'+i+'">'+esc(n)+'</option>').join('');dpBands();dpLast='';dpDraw();}
 function dpBands(){if(!DL)return;const k=$('dpsel').value,c=$('dpch');

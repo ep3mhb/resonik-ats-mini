@@ -35,6 +35,7 @@ RESONIK edition, Phase 6: maps, propagation and images. On Air (the broadcasters
 
 ### Changed
 
+- **Digital page**: turning the knob goes to the next frequency of the mode's list, as in Web Control (RTTY in 3 kHz steps across the RTTY parts of the bands, PSK31 on every band, DWD and Northwood weather fax, the SSTV frequencies), the way NAVTEX steps through its channels. In WEFAX and SSTV, push and turn tunes in 100 Hz steps.
 - **Band plan → Auto**: the beacon frequencies get CW with the 0.5k filter (was 1.0k), and tuning in SSB or CW out of an amateur band into the broadcasters beside it (for example from 40 m above 7.200 MHz into 41 m) switches to AM with the 4.0k filter and 5 kHz steps. 
 - **Beacons**: on a beacon frequency (14.100, 18.110, 21.150, 24.930 and 28.200 MHz) in CW the radio uses the narrow 0.5k filter, so weak beacons stand out of the noise and are more often coloured as heard on the Web Control map. Your own filter for the band comes back when you tune away or change mode; a filter you choose while there is kept. 
 - **CW page**: the decoder finds the note by itself within the filter's passband (the tone shown follows the station; "?" until one is found). **Click** now steps through the filters (0.5k, 1.0k ...) and **push and turn** tunes in 10 Hz steps; the footer shows the filter. The text is no longer cleared with a click (Web Control's Clear does it). 
