@@ -180,7 +180,7 @@ button.pop{margin-right:auto;margin-left:6px;padding:2px 8px;font-size:13px;bord
 <div class="card"><h2>Bands</h2><div class="chips" id="bands"></div></div>
 <div class="scope"><h2><span>Band scope</span><span class="scbt"><button id="scb" class="acc">Sweep</button><button id="bvb">Band View</button></span></h2>
  <canvas id="sc" width="640" height="140"></canvas>
- <canvas id="bvc" width="640" height="230" style="display:none"></canvas>
+ <canvas id="bvc" width="640" height="380" style="display:none"></canvas>
  <div id="scl">Sweep measures the signal at 41 points around the frequency (the sound is muted for 2&ndash;3 seconds).
  Click a peak to tune to it.</div></div>
 </section>
@@ -543,23 +543,39 @@ const SCL0=$('scl').innerHTML;
 function bvCol(v,lo,hi,dim){let t=hi>lo?(v-lo)*255/(hi-lo):0;t=Math.max(0,Math.min(255,t));let r=t<128?0:(t-128)*2,g=t<128?t*2:255,b=t<128?160-t:0;
  if(dim){r*=.4;g*=.4;b=b*.4+24;}return 'rgb('+(r|0)+','+(g|0)+','+(b|0)+')';}
 function bvF(d,i){const u=d.fm?1e6:1e3;return ((d.f0+i*d.st)/u).toFixed(d.fm?1:0)+(d.fm?' MHz':' kHz');}
-function bview(d){if(d.row){bvRows.unshift(d.row);if(bvRows.length>30)bvRows.pop();}BVD=d;bvDraw();
+function bview(d){if(d.row){bvRows.unshift(d.row);if(bvRows.length>60)bvRows.pop();}BVD=d;bvDraw();
  $('scl').textContent=bvF(d,0)+' – '+bvF(d,d.pts-1)+', step '+(d.st/1000)+' kHz. The radio is silent while it sweeps. Click a peak to tune there: that ends Band View.';}
 function bvUi(){const on=!!(P&&P.dp===4),b=$('bvb');if(on===bvWas)return;bvWas=on;b.textContent=on?'Stop':'Band View';b.classList.toggle('on',on);
  bvc.style.display=on?'':'none';sc.style.display=on?'none':'';$('scb').disabled=on;
  if(on){bvRows=[];BVD=null;bx.clearRect(0,0,bvc.width,bvc.height);$('scl').textContent='Band View is starting…';}else $('scl').innerHTML=SCL0;}
+// R6: bars from the band's noise floor up (the noise filled most of the
+// height before), the waterfall in the Decodes colours and three times
+// taller, frequency marks, the sweep in progress as a moving line and the
+// previous sweep faint after it (Mohammad, 2 Dec)
+function bvPal(t){const c=WFP[Math.max(0,Math.min(255,Math.round(t*255)))];return 'rgb('+c[0]+','+c[1]+','+c[2]+')';}
 function bvDraw(){const d=BVD;if(!d)return;const W=bvc.width,H=bvc.height,n=d.v.length,bw=W/n;
- // Text keeps its size on a narrow screen, where the picture is drawn smaller
- const k=Math.max(1,W/(bvc.clientWidth||W)),fs=Math.round(14*k),SY=fs+10,SH=76,FY=SY+SH+8;bx.clearRect(0,0,W,H);
- let lo=255,hi=0;[d.v].concat(bvRows).forEach(r=>r.forEach(v=>{if(v){if(v<lo)lo=v;if(v>hi)hi=v;}}));if(hi<lo+10)hi=lo+10;
- bx.fillStyle='#8fb3c0';bx.font='600 '+fs+'px system-ui,sans-serif';bx.textBaseline='top';bx.textAlign='left';bx.fillText(bvF(d,0),2,3);
- bx.textAlign='right';bx.fillText(bvF(d,d.pts-1),Math.max(d.pts*bw-2,W*.55),3);bx.textAlign='left';
- for(let i=0;i<n;i++){const v=d.v[i];if(!v)continue;const h=Math.min(SH,2+(v-lo)*(SH-2)/(hi-lo));bx.fillStyle=bvCol(v,lo,hi,i>=d.n);bx.fillRect(i*bw,SY+SH-h,bw,h);}
- bx.fillStyle='#0e4a5e';bx.fillRect(0,SY+SH,W,1);if(d.n<n){bx.fillStyle='#ffd167';bx.fillRect(d.n*bw,SY+SH+2,8,3);}
- bvRows.forEach((r,k)=>{for(let i=0;i<n;i++)if(r[i]){bx.fillStyle=bvCol(r[i],lo,hi);bx.fillRect(i*bw,FY+k*4,bw,4);}});
- if(P){const k=(P.f-d.f0)/d.st;if(k>=0&&k<d.pts){bx.fillStyle='#ff6b6b';bx.fillRect((k+.5)*bw-1,SY,2,H-SY);}}
- if(bvHov>=0&&bvHov<d.pts){bx.fillStyle='rgba(255,255,255,.15)';bx.fillRect(bvHov*bw,SY,bw,H-SY);const t=bvF(d,bvHov),hs=Math.round(18*k);bx.font='bold '+hs+'px system-ui,sans-serif';
-  const tw=bx.measureText(t).width+16;let x=Math.max(2,Math.min(W-tw-2,bvHov*bw+bw/2-tw/2));bx.fillStyle='rgba(6,23,30,.9)';bx.fillRect(x,SY+2,tw,hs+10);bx.fillStyle='#fff';bx.fillText(t,x+8,SY+6);}}
+ const k=Math.max(1,W/(bvc.clientWidth||W)),fs=Math.round(13*k),SY=fs+10,SH=Math.round(H*.34),AY=SY+SH,FY=AY+fs+8;bx.clearRect(0,0,W,H);
+ // Noise floor: a low value of this sweep; top: its strongest, at least 12 dB over the floor
+ const vs=d.v.slice(0,d.pts).filter(v=>v).sort((a,b)=>a-b);if(!vs.length)return;
+ const fl=vs[Math.floor(vs.length*.2)],top=Math.max(fl+12,vs[vs.length-1]),sp=top-fl,lvl=v=>Math.max(0,Math.min(1,(v-fl)/sp));
+ bx.fillStyle='#06171e';bx.fillRect(0,0,W,AY);
+ for(let g=1;g<4;g++){bx.fillStyle='#0b2631';bx.fillRect(0,SY+SH*g/4,W,1);}
+ for(let i=0;i<d.pts;i++){const v=d.v[i];if(!v)continue;const t=lvl(v),h=Math.max(1,t*SH);
+  bx.globalAlpha=i<d.n?1:.3;bx.fillStyle=bvPal(.45+t*.55);bx.fillRect(i*bw,AY-h,Math.max(1,bw-.5),h);}
+ bx.globalAlpha=1;
+ if(d.n<d.pts){bx.fillStyle='#ffd167';bx.fillRect(d.n*bw-1,SY,2,SH);}
+ // Frequency marks
+ const span=d.st*(d.pts-1),u=d.fm?1e6:1e3,steps=d.fm?[1e6,2e6,5e6]:[5e3,10e3,20e3,50e3,100e3],stp=steps.find(x=>span/x<=8)||steps[steps.length-1];
+ bx.font='600 '+fs+'px system-ui,sans-serif';bx.textBaseline='top';bx.fillStyle='#08202a';bx.fillRect(0,AY,W,fs+8);
+ for(let f=Math.ceil(d.f0/stp)*stp;f<=d.f0+span;f+=stp){const x=(f-d.f0)/d.st*bw+bw/2;bx.fillStyle='#1d4a5c';bx.fillRect(x,SY,1,SH);
+  bx.fillStyle='#8fb3c0';bx.textAlign='center';const t=(f/u).toFixed(d.fm?0:0);if(x>20*k&&x<W-20*k)bx.fillText(t,x,AY+4);}
+ bx.textAlign='left';bx.fillStyle='#8fb3c0';bx.fillText(bvF(d,0),2,3);bx.textAlign='right';bx.fillText(bvF(d,d.pts-1),Math.max(d.pts*bw-2,W*.55),3);bx.textAlign='left';
+ // Waterfall: finished sweeps, newest on top
+ const rh=Math.max(2,(H-FY)/60);bx.fillStyle='#041f29';bx.fillRect(0,FY,W,H-FY);
+ bvRows.forEach((r,y)=>{const yy=FY+y*rh;if(yy>H)return;for(let i=0;i<d.pts;i++)if(r[i]){bx.fillStyle=bvPal(lvl(r[i]));bx.fillRect(i*bw,yy,Math.ceil(bw),Math.ceil(rh));}});
+ if(P){const q=(P.f-d.f0)/d.st;if(q>=0&&q<d.pts){bx.fillStyle='#ff6b6b';bx.fillRect((q+.5)*bw-1,SY,2,H-SY);}}
+ if(bvHov>=0&&bvHov<d.pts){bx.fillStyle='rgba(255,255,255,.15)';bx.fillRect(bvHov*bw,SY,bw,H-SY);const v=d.v[bvHov],t=bvF(d,bvHov)+(v?'  '+(v-1)+' dBµV':''),hs=Math.round(16*k);bx.font='bold '+hs+'px system-ui,sans-serif';
+  const tw=bx.measureText(t).width+16;let x=Math.max(2,Math.min(W-tw-2,bvHov*bw+bw/2-tw/2));bx.fillStyle='rgba(6,23,30,.92)';bx.fillRect(x,SY+2,tw,hs+10);bx.fillStyle='#fff';bx.fillText(t,x+8,SY+6);}}
 function bvAt(e){const r=bvc.getBoundingClientRect();return BVD?Math.floor((e.clientX-r.left)/r.width*BVD.v.length):-1;}
 bvc.addEventListener('mousemove',e=>{bvHov=bvAt(e);bvDraw();});bvc.addEventListener('mouseleave',()=>{bvHov=-1;bvDraw();});
 bvc.addEventListener('click',e=>{const i=bvAt(e);if(BVD&&i>=0&&i<BVD.pts)send('!page 5 '+(BVD.f0+i*BVD.st));});

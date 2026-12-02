@@ -169,6 +169,14 @@ bool bandViewTick()
   int n = scanLastSweep(&sweepStart, &sweepStep, pts, BV_POINTS);
   bool grew = n > liveCount;
   for(int i = liveCount; i < n; i++) live[i] = pts[i] < 255 ? pts[i] + 1 : 255;
+  // R6: a single point far under both its neighbours is a reading taken too
+  // soon, not a hole in the band (they came at regular places and showed as
+  // dark stripes): it takes the lower neighbour's value
+  for(int i = liveCount > 1 ? liveCount - 1 : 1; i < n - 1; i++)
+  {
+    int m = live[i - 1] < live[i + 1] ? live[i - 1] : live[i + 1];
+    if(live[i] && live[i] + 4 < m) live[i] = m;
+  }
   liveCount = n;
 
   if(done)
@@ -190,17 +198,23 @@ bool bandViewTick()
   return(false);
 }
 
-// Blue (weak) through green to yellow (strong); dim for the sweep before
+// R6: the colours of the Web Control waterfalls: dark blue (the noise)
+// through teal and green to yellow and white (strong); dim for the sweep
+// before. lo is the noise floor, hi the strongest reading.
 static uint16_t colour(int v, int lo, int hi, bool dim = false)
 {
+  static const uint8_t st[6][4] = { { 0, 4, 31, 41 }, { 89, 7, 58, 75 }, { 153, 16, 138, 177 },
+                                    { 191, 6, 215, 160 }, { 230, 255, 209, 103 }, { 255, 255, 255, 255 } };
   int t = hi > lo ? (v - lo) * 255 / (hi - lo) : 0;
   if(t < 0) t = 0;
   if(t > 255) t = 255;
-  int r = t < 128 ? 0 : (t - 128) * 2, g = t < 128 ? t * 2 : 255, b = t < 128 ? 160 - t : 0;
-  if(g > 255) g = 255;
-  if(b < 0) b = 0;
-  if(dim) { r = r * 2 / 5; g = g * 2 / 5; b = b * 2 / 5 + 24; }
-  return(spr.color565(r, g, b));
+  int a = 0;
+  while(a < 4 && t > st[a + 1][0]) a++;
+  int span = st[a + 1][0] - st[a][0], f = span ? (t - st[a][0]) * 256 / span : 0;
+  int c[3];
+  for(int m = 0; m < 3; m++) c[m] = st[a][m + 1] + ((st[a + 1][m + 1] - st[a][m + 1]) * f >> 8);
+  if(dim) for(int m = 0; m < 3; m++) c[m] = c[m] * 2 / 5;
+  return(spr.color565(c[0], c[1], c[2]));
 }
 
 static void freqText(char *text, size_t size, uint32_t hz)
@@ -238,17 +252,15 @@ void drawBandView()
     spr.drawString(line, endX, BV_EDGE_Y, uiFont(true));
   }
 
-  // One scale for the bars and the waterfall: weakest to strongest reading
-  int lo = 255, hi = 0;
-  for(int x = 0; x < BV_POINTS; x++) if(live[x]) { if(live[x] < lo) lo = live[x]; if(live[x] > hi) hi = live[x]; }
-  for(int r = 0; r < rowCount; r++) for(int x = 0; x < BV_POINTS; x++)
-  {
-    int v = rows[r * BV_POINTS + x];
-    if(!v) continue;
-    if(v < lo) lo = v;
-    if(v > hi) hi = v;
-  }
-  if(hi < lo + 10) hi = lo + 10;     // Noise alone does not fill the height
+  // R6: one scale for the bars and the waterfall, from the band's noise
+  // floor (a low reading of this sweep, not the lowest: a few low points
+  // turned everything else yellow, Mohammad, 2 Dec) to the strongest reading,
+  // at least 12 dB over the floor
+  int hist[256] = { 0 }, count = 0, hi = 0;
+  for(int x = 0; x < BV_POINTS; x++) if(live[x]) { hist[live[x]]++; count++; if(live[x] > hi) hi = live[x]; }
+  int lo = 0;
+  for(int v = 0, seen = 0; v < 256; v++) { seen += hist[v]; if(seen > count / 5) { lo = v; break; } }
+  if(hi < lo + 12) hi = lo + 12;
 
   // Spectrum: this sweep bright up to where it has come, the one before dim
   spr.drawFastHLine(0, BV_SPEC_Y + BV_SPEC_H, 320, BV_RGB(0x0E4A5E));
@@ -256,9 +268,10 @@ void drawBandView()
   {
     int v = live[x];
     if(!v) continue;
-    int h = 2 + (v - lo) * (BV_SPEC_H - 2) / (hi - lo);
+    int h = 1 + (v - lo) * (BV_SPEC_H - 1) / (hi - lo);
+    if(h < 1) h = 1;
     if(h > BV_SPEC_H) h = BV_SPEC_H;
-    spr.fillRect(x * 2, BV_SPEC_Y + BV_SPEC_H - h, 2, h, colour(v, lo, hi, x >= liveCount));
+    spr.fillRect(x * 2, BV_SPEC_Y + BV_SPEC_H - h, 2, h, colour(lo + (v - lo) * 140 / 255 + (hi - lo) * 115 / 255, lo, hi, x >= liveCount));
   }
   // Where the sweep is
   if(sweeping && liveCount < BV_POINTS) spr.fillRect(liveCount * 2, BV_SPEC_Y + BV_SPEC_H + 1, 4, 2, BV_RGB(0xFFD167));
