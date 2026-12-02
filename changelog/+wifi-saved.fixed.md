@@ -1,0 +1,1 @@
+**Wi-Fi → Join a network**: a network already saved on the radio connects with its saved password, without the keyboard, and is marked **Saved** in the list. If the saved password does not work, the page says so and the keyboard opens to type it. Reported in [#5](https://github.com/ep3mhb/resonik-ats-mini/issues/5).
