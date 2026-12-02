@@ -138,13 +138,18 @@ bool bandViewTick()
   bool want = currentCmd == CMD_BANDVIEW && !sleepOn();
   if(!want)
   {
-    if(active) { active = sweeping = false; scanAsyncStop(); return(true); }
+    if(active) { active = sweeping = false; scanAsyncStop(); if(currentMode == CW) bandwidthReapply(); return(true); }
     return(false);
   }
   if(!active) { active = true; sweeping = false; }
   if(!sweeping)
   {
     sweeping = scanAsyncStart(centreFreq, viewStep(), BV_POINTS);
+    // R6: in CW the points are 1 kHz apart; with the 0.5k filter half of the
+    // band fell between them, so the sweep listens through 1.0k: the whole CW
+    // segment at one look (Mohammad, 2 Dec: "I need to see the band at one
+    // shot to know where to tune for CW"). The filter comes back on leaving.
+    if(sweeping && currentMode == CW && getCurrentBandwidth()->hz < 1000) rx.setSSBAudioBandwidth(5);
     if(!sweeping) { currentCmd = CMD_NONE; return(true); }
     liveCount = 0;
   }
