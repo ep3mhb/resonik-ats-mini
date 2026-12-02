@@ -50,8 +50,9 @@ static void paletteSet()
 enum class Ws : uint8_t { Hub, Scan, List, Keys, Connect, Done, Failed };
 static Ws ws = Ws::Hub;
 
-// The Wi-Fi page: three rows; a click on Mode or Power edits it in place
-enum { H_MODE, H_JOIN, H_POWER, H_COUNT };
+// The Wi-Fi page: four rows; a click on Mode or Power edits it in place,
+// QR code opens the address and QR code for Web Control (when connected)
+enum { H_MODE, H_JOIN, H_QR, H_POWER, H_COUNT };
 static int hubSel = H_MODE;
 static bool hubEdit = false;
 static int hubValue = 0;
@@ -284,6 +285,15 @@ void wifiSetupClick(bool shortPress)
       if(!hubEdit)
       {
         if(hubSel == H_JOIN) { startScan(); break; }
+        if(hubSel == H_QR)
+        {
+          if(getWiFiStatus() == 2 && getWiFiIPAddress()[0])
+          {
+            strlcpy(ssid, WiFi.SSID().c_str(), sizeof(ssid));
+            ws = Ws::Done;
+          }
+          break;
+        }
         hubEdit = true;
         hubValue = hubSel == H_MODE ? wifiModeIdx : wifiPowerIndex();
         break;
@@ -551,11 +561,11 @@ static void drawHub()
   spr.setTextColor(WS_MUTED);
   spr.drawString(l2, 160, 60, uiFont(true));
 
-  static const char *const labels[H_COUNT] = { "Mode", "Join a network", "Power" };
-  const int top = 74, rh = 22;
+  static const char *const labels[H_COUNT] = { "Mode", "Join a network", "QR code", "Power" };
+  const int top = 73, rh = 19;
   for(int i = 0; i < H_COUNT; i++)
   {
-    int y = top + i * (rh + 3);
+    int y = top + i * (rh + 2);
     bool hl = i == hubSel;
     spr.fillRoundRect(4, y, 312, rh, 6, hl ? (hubEdit ? WS_EDIT : WS_BLUE) : WS_NAVY);
     spr.setTextDatum(ML_DATUM);
@@ -565,6 +575,7 @@ static void drawHub()
     if(i == H_MODE)  v = wifiModeDesc[hl && hubEdit ? hubValue : wifiModeIdx];
     if(i == H_POWER) v = wifiPowerDesc[hl && hubEdit ? hubValue : wifiPowerIndex()];
     if(i == H_JOIN)  v = ">";
+    if(i == H_QR)    v = st == 2 ? ">" : "when connected";
     spr.setTextDatum(MR_DATUM);
     spr.setTextColor(hl ? WS_HLTEXT : WS_MUTED);
     if(hl && hubEdit) { char t[32]; snprintf(t, sizeof(t), "< %s >", v); spr.drawString(t, 308, y + rh / 2, uiFont(false)); }
@@ -659,7 +670,15 @@ void drawWifiSetup()
 static uint32_t popupUntil = 0;
 static char popupIp[16] = "";
 
-void wifiPopupShow() { popupUntil = millis() + 10000; popupIp[0] = 0; }
+// Only for the first connection after power-on; later the Wi-Fi page has it
+void wifiPopupShow()
+{
+  static bool shown = false;
+  if(shown) return;
+  shown = true;
+  popupUntil = millis() + 10000;
+  popupIp[0] = 0;
+}
 bool wifiPopupActive() { return(popupUntil && (int32_t)(popupUntil - millis()) > 0); }
 void wifiPopupCancel() { popupUntil = 0; }
 
