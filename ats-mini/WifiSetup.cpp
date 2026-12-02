@@ -621,13 +621,16 @@ void drawWifiSetup()
       // R6: the address, and a QR code a phone can scan for Web Control
       spr.setTextDatum(MC_DATUM);
       spr.setTextColor(WS_GREEN);
-      spr.drawString(getWiFiIPAddress(), 104, 62, &lgfx::fonts::FreeSansBold12pt7b);
+      // Everything left of the QR code (x 212): a long address gets a smaller font
+      const lgfx::IFont *f = &lgfx::fonts::FreeSansBold12pt7b;
+      if(spr.textWidth(getWiFiIPAddress(), f) > 196) f = &lgfx::fonts::FreeSansBold9pt7b;
+      spr.drawString(getWiFiIPAddress(), 104, 62, f);
       spr.setTextColor(WS_TEXT);
       spr.drawString("Scan the code, or open", 104, 94, uiFont(true));
       spr.setTextColor(WS_MUTED);
-      snprintf(line, sizeof(line), "http://%s/control", getWiFiIPAddress());
+      snprintf(line, sizeof(line), "%s/control", getWiFiIPAddress());
       spr.drawString(line, 104, 114, uiFont(true));
-      snprintf(line, sizeof(line), "or http://%s.local", receiverHostname(receiverName).c_str());
+      snprintf(line, sizeof(line), "or %s.local", receiverHostname(receiverName).c_str());
       spr.drawString(line, 104, 132, uiFont(true));
       snprintf(line, sizeof(line), "http://%s/control", getWiFiIPAddress());
       drawQrUrl(212, 34, 100, line);
@@ -692,11 +695,20 @@ void wifiPopupDraw()
   spr.setTextColor(WS_MUTED);
   char name[22];
   strlcpy(name, WiFi.SSID().c_str(), sizeof(name));
+  // Shorten a long network name so it ends before the QR code
+  for(int n = strlen(name); n > 3 && spr.textWidth(name, uiFont(true)) > w - 122 - 18; n--)
+    strcpy(name + n - 3, "...");
   spr.drawString(name, x + 10, y + 34, uiFont(true));
   if(popupIp[0])
   {
+    // The address must stay left of the QR code (it starts 122 px from the
+    // right edge): a long address such as 192.168.100.123 takes a smaller font
+    const int room = w - 122 - 10 - 8;
+    const lgfx::IFont *f = &lgfx::fonts::FreeSansBold12pt7b;
+    if(spr.textWidth(popupIp, f) > room) f = &lgfx::fonts::FreeSansBold9pt7b;
+    if(spr.textWidth(popupIp, f) > room) f = uiFont(false);
     spr.setTextColor(WS_TEXT);
-    spr.drawString(popupIp, x + 10, y + 56, &lgfx::fonts::FreeSansBold12pt7b);
+    spr.drawString(popupIp, x + 10, y + 58, f);
     spr.setTextColor(WS_MUTED);
     spr.drawString("Scan to open", x + 10, y + 88, uiFont(true));
     spr.drawString("Web Control", x + 10, y + 106, uiFont(true));
