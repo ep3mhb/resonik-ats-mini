@@ -3340,10 +3340,27 @@ static int bandwidthIndexOf(const char *desc)
   return(-1);
 }
 
+// R6: the short-wave broadcast bands (kHz) next to and between the amateur
+// bands: leaving an amateur segment into one of them in SSB or CW gives AM
+// (Mohammad, 2 Dec: 40 m tuned up into the 41 m broadcasters stayed in LSB)
+static bool inBroadcastBand(uint32_t hz)
+{
+  static const uint16_t r[][2] =
+  {
+    { 2300, 2495 }, { 3200, 3400 }, { 3900, 4000 }, { 4750, 5060 }, { 5900, 6200 },
+    { 7200, 7450 }, { 9400, 9900 }, { 11600, 12100 }, { 13570, 13870 }, { 15100, 15800 },
+    { 17480, 17900 }, { 18900, 19020 }, { 21450, 21850 }, { 25670, 26100 },
+  };
+  uint32_t k = hz / 1000;
+  for(unsigned i = 0 ; i < sizeof(r) / sizeof(r[0]) ; i++) if(k >= r[i][0] && k < r[i][1]) return(true);
+  return(false);
+}
+
 bool bandPlanAutoSideband()
 {
   const BandPlanSegment *seg = bandPlanFindArea(currentFrequency, bandPlanArea);
   bool entered = seg && seg != bandPlanLastSeg;
+  bool left = !seg && bandPlanLastSeg;
   // Came in from outside the amateur bands (AM is switched only then)
   bool fromOutside = entered && !bandPlanLastSeg;
   bandPlanLastSeg = seg;
@@ -3351,6 +3368,23 @@ bool bandPlanAutoSideband()
   // R5: the Digital page needs USB with its filter wherever it is tuned:
   // turning into a CW or phone segment must not change the mode under it
   if(currentCmd == CMD_DIGI) return(false);
+  // R6: out of the amateur band into the broadcasters: AM, 4.0k, 5 kHz steps
+  if(bandPlanIdx == BANDPLAN_AUTO_SSB && left && currentCmd == CMD_NONE &&
+     (currentMode == LSB || currentMode == USB || currentMode == CW) && inBroadcastBand(currentFrequency))
+  {
+    Band &band = bands[bandIdx];
+    int bw = -1, st = -1;
+    for(int i = 0 ; i <= getLastBandwidth(AM) ; i++) if(!strcmp(bandwidths[AM][i].desc, "4.0k")) bw = i;
+    for(int i = 0 ; i <= getLastStep(AM) ; i++) if(steps[AM][i].step == 5000) st = i;
+    band.bandMode = AM;
+    band.currentFreq = currentFrequency;
+    if(bw >= 0) band.bandwidthIdx = bw;
+    if(st >= 0) band.currentStepIdx = st;
+    selectBand(bandIdx, false);
+    statusShow("Band plan", "Broadcast AM 4.0k");
+    prefsRequestSave(SAVE_CUR_BAND);
+    return(true);
+  }
   if(bandPlanIdx != BANDPLAN_AUTO_SSB || !entered) return(false);
   if(seg->use == BP_BLOCKED)
   {
@@ -3368,7 +3402,7 @@ bool bandPlanAutoSideband()
   switch(seg->use)
   {
     case BP_CW:     mode = CW;  bw = "0.5k"; stepHz = 100;  break;
-    case BP_BEACON: mode = CW;  bw = "1.0k"; stepHz = 100;  break;
+    case BP_BEACON: mode = CW;  bw = "0.5k"; stepHz = 100;  break;   // R6: 0.5k, as the beacon filter
     case BP_NARROW: mode = USB; bw = "3.0k"; stepHz = 1000; break;
     case BP_ALL:    mode = bandPlanPhoneIsLSB(currentFrequency) ? LSB : USB; bw = "2.2k"; stepHz = 1000; break;
     default:        return(false);

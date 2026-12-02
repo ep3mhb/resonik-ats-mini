@@ -1,0 +1,1 @@
+**Band plan → Auto**: the beacon frequencies get CW with the 0.5k filter (was 1.0k), and tuning in SSB or CW out of an amateur band into the broadcasters beside it (for example from 40 m above 7.200 MHz into 41 m) switches to AM with the 4.0k filter and 5 kHz steps.

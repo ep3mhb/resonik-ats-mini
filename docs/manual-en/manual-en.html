@@ -329,8 +329,17 @@ table.subj td { font-size: 8.6pt; padding: 1.2mm 2mm; width: 25%; }
   <ul>
     <li><b>Off</b>: no strip.</li>
     <li><b>Scale</b>: the strip and the segment name only.</li>
-    <li><b>Auto</b> (default): entering a segment also sets mode, filter and step: CW with a narrow filter in the CW segment, USB for digital and beacons, and in the phone segment LSB below 10 MHz and USB above. A short message confirms it. If you change the mode yourself, your choice stays until you leave the segment. From AM it switches only when you tune into an amateur band from outside.</li>
+    <li><b>Auto</b> (default): entering a segment also sets mode, filter and step, as in the table below. A short message confirms it. If you change the mode or filter yourself, your choice stays until you leave the segment. From AM it switches only when you tune into an amateur band from outside.</li>
   </ul>
+  <table>
+    <tr><th style="width:34%">Segment</th><th>Mode</th><th>Filter</th><th>Step</th></tr>
+    <tr><td>CW</td><td>CW</td><td>0.5k</td><td>100 Hz</td></tr>
+    <tr><td>Digital (FT8, RTTY, PSK)</td><td>USB</td><td>3.0k</td><td>1 kHz</td></tr>
+    <tr><td>Beacons (14.100 …)</td><td>CW</td><td>0.5k <span class="tag r6" style="font-size:8pt">R6</span></td><td>100 Hz</td></tr>
+    <tr><td>Phone</td><td>LSB below 10 MHz, USB above</td><td>2.2k</td><td>1 kHz</td></tr>
+    <tr><td>Broadcast band next to it <span class="tag r6" style="font-size:8pt">R6</span></td><td>AM</td><td>4.0k</td><td>5 kHz</td></tr>
+  </table>
+  <p class="small">The last line: tuning out of an amateur band in SSB or CW into the broadcasters beside it (for example from 40 m above 7.200 MHz into 41 m) switches to AM, so the stations are heard properly.</p>
   <h3>Plan Area<span class="tag r3" style="font-size:8pt">R3</span></h3>
   <div class="pair">
     <figure><img class="screen" src="../manual-fa/img/screen-planarea.png" alt=""><figcaption>The Plan Area page</figcaption></figure>

@@ -325,8 +325,17 @@ table.subj td { font-size: 8.6pt; padding: 1.2mm 2mm; width: 25%; }
   <ul>
     <li><b><bdi>Off</bdi></b>: بدون نوار.</li>
     <li><b><bdi>Scale</bdi></b>: فقط نوار و نام بخش.</li>
-    <li><b><bdi>Auto</bdi></b> (پیش‌فرض): با ورود به هر بخش، مد، فیلتر و گام هم خودکار تنظیم می‌شوند: <bdi>CW</bdi> با فیلتر باریک در بخش <bdi>CW</bdi>، <bdi>USB</bdi> برای دیجیتال و بیکن‌ها، و در بخش صوتی <bdi>LSB</bdi> زیر ۱۰ مگاهرتز و <bdi>USB</bdi> بالای آن. پیام کوتاهی آن را تأیید می‌کند. اگر خودتان مد را عوض کنید، انتخاب شما تا خروج از آن بخش می‌ماند. در <bdi>AM</bdi> فقط وقتی از بیرون وارد باند آماتوری می‌شوید عوض می‌شود.</li>
+    <li><b><bdi>Auto</bdi></b> (پیش‌فرض): با ورود به هر بخش، مد، فیلتر و گام هم طبق جدول زیر تنظیم می‌شوند و پیام کوتاهی آن را تأیید می‌کند. اگر خودتان مد یا فیلتر را عوض کنید، انتخاب شما تا خروج از آن بخش می‌ماند. از <bdi>AM</bdi> فقط وقتی عوض می‌شود که از بیرون وارد یک باند آماتوری شوید.</li>
   </ul>
+  <table>
+    <tr><th style="width:34%">بخش</th><th>مد</th><th>فیلتر</th><th>گام</th></tr>
+    <tr><td><bdi>CW</bdi></td><td><bdi>CW</bdi></td><td><bdi>0.5k</bdi></td><td><bdi>100&nbsp;Hz</bdi></td></tr>
+    <tr><td>دیجیتال (<bdi>FT8</bdi>، <bdi>RTTY</bdi>، <bdi>PSK</bdi>)</td><td><bdi>USB</bdi></td><td><bdi>3.0k</bdi></td><td><bdi>1&nbsp;kHz</bdi></td></tr>
+    <tr><td>بیکن‌ها (<bdi>14.100</bdi> …)</td><td><bdi>CW</bdi></td><td><bdi>0.5k</bdi> <span class="tag r6" style="font-size:8pt">R6</span></td><td><bdi>100&nbsp;Hz</bdi></td></tr>
+    <tr><td>صوتی</td><td><bdi>LSB</bdi> زیر <bdi>10&nbsp;MHz</bdi>، <bdi>USB</bdi> بالاتر</td><td><bdi>2.2k</bdi></td><td><bdi>1&nbsp;kHz</bdi></td></tr>
+    <tr><td>باند پخش کنار آن <span class="tag r6" style="font-size:8pt">R6</span></td><td><bdi>AM</bdi></td><td><bdi>4.0k</bdi></td><td><bdi>5&nbsp;kHz</bdi></td></tr>
+  </table>
+  <p class="small">ردیف آخر: اگر در <bdi>SSB</bdi> یا <bdi>CW</bdi> از باند آماتوری به ایستگاه‌های پخش کنار آن بروید (مثلاً از ۴۰ متر بالای <bdi>7.200&nbsp;MHz</bdi> به ۴۱ متر)، رادیو به <bdi>AM</bdi> می‌رود تا ایستگاه‌ها درست شنیده شوند.</p>
   <h3>منطقه‌ی نقشه: <bdi>Plan Area</bdi><span class="tag r3" style="font-size:8pt;margin-right:2mm">R3</span></h3>
   <div class="pair">
     <figure><img class="screen" src="img/screen-planarea.png" alt=""><figcaption>برگه‌ی <bdi>Plan Area</bdi></figcaption></figure>
