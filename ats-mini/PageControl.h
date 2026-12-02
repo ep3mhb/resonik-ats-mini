@@ -155,7 +155,7 @@ button.pop{margin-right:auto;margin-left:6px;padding:2px 8px;font-size:13px;bord
  <div class="pf"><div id="pfq">&mdash;</div><div class="tags" id="tags"></div></div>
  <div class="sm"><span id="sv" style="min-width:64px">S&ndash;</span><div class="bar"><i id="sb"></i></div><span id="sn"></span></div>
  <canvas id="sgr" width="600" height="56" style="width:100%;height:56px;display:block;margin:6px 0 2px;background:#06171e;border-radius:8px;cursor:pointer" title="Signal (green, dBµV) and SNR (yellow, dB) over the last three minutes. Click to hide or show"></canvas>
- <div class="psr"><div id="ps"></div><div id="clk" title="The radio's clock"></div></div><div id="rt"></div>
+ <div class="psr"><div id="ps"></div><div id="clk" title="The radio's clock"></div><button id="shot" type="button" title="Save a picture of the radio's screen, without leaving this page" style="flex:0 0 auto;padding:2px 9px;font-size:15px;line-height:1.4">&#128247;</button></div><div id="rt"></div>
  <div id="note" style="display:none;position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:30;width:max-content;max-width:92vw;box-sizing:border-box;padding:8px 14px;border-radius:10px;background:#06171e;color:var(--accent);font-size:13px;text-align:center;box-shadow:0 0 0 1px var(--line),0 6px 18px rgba(0,0,0,.5)"></div>
 </div>
 <nav class="tabs" id="tabs"><button data-t="rx" class="on">Receiver</button><button data-t="mem">Memory</button><button data-t="bcn">Beacons</button><button data-t="oa">On air</button><button data-t="dec">Decodes</button><button data-t="set">Settings</button><button data-t="more">More</button></nav>
@@ -503,7 +503,8 @@ function sgDraw(){const c=$('sgr');if(!c)return;const x=c.getContext('2d'),w=c.w
  x.strokeStyle='#123845';x.lineWidth=1;for(let m=1;m<3;m++){const gx=w-m*60000/180000*w;x.beginPath();x.moveTo(gx,0);x.lineTo(gx,h);x.stroke();}
  const line=(k,max,col)=>{x.strokeStyle=col;x.lineWidth=2;x.beginPath();SG.forEach((p,i)=>{const px=w-(now-p[0])/180000*w,py=h-2-Math.min(p[k],max)/max*(h-4);i?x.lineTo(px,py):x.moveTo(px,py);});x.stroke();};
  line(1,70,'#06D7A0');line(2,40,'#f5c542');const l=SG[SG.length-1];if(l){x.font='600 12px system-ui';x.fillStyle='#06D7A0';x.fillText(l[1]+' dB\u00b5V',6,14);x.fillStyle='#f5c542';x.fillText('SNR '+l[2]+' dB',80,14);x.fillStyle='#5b6b72';x.fillText('3 min',w-38,h-6);}}
-(()=>{const c=$('sgr');if(c){c.onclick=()=>{sgOn=!sgOn;try{localStorage.setItem('sgr',sgOn?'1':'0');}catch(e){}sgDraw();};sgDraw();}})();
+(()=>{const c=$('sgr');if(c){c.onclick=()=>{sgOn=!sgOn;try{localStorage.setItem('sgr',sgOn?'1':'0');}catch(e){}sgDraw();};sgDraw();}})()
+(()=>{const b=$('shot');if(b)b.onclick=shot;})();
 // R6: pop-out windows: ?pop=dec (Decodes), oa (On air), bcn (map and propagation)
 function popOut(t){window.open(location.pathname+'?pop='+t,'rk'+t,'width=820,height=760');}
 function clk(j){const e=$('clk');if(j.ck===undefined)return;if(j.ck<0){e.textContent='Clock not set';return;}
@@ -602,6 +603,13 @@ function parseMsg(t){const w=t.trim().split(/\s+/);let grid=null,call=null;const
  if(w[0]==='CQ'){call=grid?w[w.length-2]:w[w.length-1];if(/^(DX|POTA|SOTA|NA|EU|AS|AF|OC|SA|TEST)$/.test(call))call=null;}else if(w.length>=2)call=w[1];
  return{call,grid};}
 const DLOG=[];let dmapReady=false,dSlot=0;
+// R6: the decodes survive a reload of the page (a screenshot, the Status page) for this browser tab
+function dRow(row,grid,al){const tr=document.createElement('tr');if(al)tr.style.background='#5b1d2b';const c=country(row[3]);
+ tr.innerHTML='<td>'+row[0]+'</td><td>'+row[1]+'</td><td>'+row[2]+'</td><td><b>'+row[3]+'</b></td><td>'+(c?FLAG(c[2])+' '+c[1]:row[4])+'</td><td>'+String(row[5]).replace(/</g,'&lt;')+'</td>';
+ if(grid)tr.dataset.g=grid;return tr;}
+function dKeep(){try{sessionStorage.setItem('dlog',JSON.stringify(DLOG.slice(0,200)));}catch(e){}}
+function dRestore(){try{const a=JSON.parse(sessionStorage.getItem('dlog')||'[]');const tb=$('dtab').tBodies[0];
+ a.forEach(r=>{DLOG.push(r);tb.appendChild(dRow(r,parseMsg(String(r[5])).grid,false));});}catch(e){}}
 function dInit(){if(dmapReady)return;dmapReady=true;const src=$('map');if(src){const cl=src.cloneNode(true);const st=cl.querySelector('#mstn');if(st)st.remove();const gr=cl.querySelector('#mgrid');if(gr){gr.removeAttribute('id');gr.setAttribute('stroke','#0e3a48');}
   const land=cl.querySelector('.land');if(land)land.setAttribute('fill','#1d4a5c');$('dmap').innerHTML=cl.innerHTML;}
  const g=document.createElementNS('http://www.w3.org/2000/svg','g');g.id='dpts';$('dmap').appendChild(g);
@@ -609,7 +617,7 @@ function dInit(){if(dmapReady)return;dmapReady=true;const src=$('map');if(src){c
  $('dqth').onchange=()=>{const v=$('dqth').value.trim();try{localStorage.setItem('dqth',v.toUpperCase());}catch(e){}if(!v||/^[A-Ra-r]{2}[0-9]{2}([A-Xa-x]{2})?$/.test(v))send('!qth '+v);dDraw();};
  $('dalarm').onchange=()=>{try{localStorage.setItem('dalarm',$('dalarm').value);}catch(e){}};
  $('dsave').onclick=()=>{const t=DLOG.map(r=>r.join('\t')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/plain'}));a.download='resonik-decodes-'+new Date().toISOString().slice(0,10)+'.txt';a.click();};
- $('dclr').onclick=()=>{DLOG.length=0;$('dtab').tBodies[0].innerHTML='';dDraw();};
+ $('dclr').onclick=()=>{DLOG.length=0;dKeep();$('dtab').tBodies[0].innerHTML='';dDraw();};
  $('dasave').onclick=()=>{const a=document.createElement('a');a.href='/digi.wav';a.download='resonik-digital.wav';a.click();};
  $('dtsave').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([DT.t.replace(/\n/g,'\r\n')],{type:'text/plain'}));a.download='resonik-text-'+new Date().toISOString().slice(0,10)+'.txt';a.click();};
  $('dtclr').onclick=()=>{DT.t='';dtShow();};
@@ -617,15 +625,13 @@ function dInit(){if(dmapReady)return;dmapReady=true;const src=$('map');if(src){c
  $('nvord').onchange=()=>{try{localStorage.setItem('nvord',$('nvord').value);}catch(e){}nvDraw();};
  $('nvrng').onchange=()=>{try{localStorage.setItem('nvrng',$('nvrng').value);}catch(e){}nvDraw();};
  $('nvmore').onclick=()=>{nvAll=!nvAll;nvDraw();};$('nvtab').tBodies[0].onclick=()=>dpStart();
- $('dqth').addEventListener('change',nvDraw);setInterval(nvDraw,20000);nvDraw();}
+ $('dqth').addEventListener('change',nvDraw);setInterval(nvDraw,20000);nvDraw();dRestore();dDraw();}
 function dBeep(){try{const c=new (window.AudioContext||window.webkitAudioContext)(),o=c.createOscillator(),g=c.createGain();o.frequency.value=880;o.connect(g);g.connect(c.destination);g.gain.value=0.2;o.start();o.stop(c.currentTime+0.4);}catch(e){}}
 function dAlarm(call,ctry){const a=($('dalarm').value||'').trim().toUpperCase();if(!a)return false;return a.split(/[ ,]+/).some(x=>x&&((call&&call.toUpperCase().startsWith(x))||(ctry&&ctry.toUpperCase()===x)));}
 function dDecodes(d){dInit();DGC=null;$('dmode').textContent=d.m+' · '+d.r.length+' decoded'+(d.k?' · '+d.k+' kHz audio':'');const utc=new Date().toISOString().substr(11,8);let ring=false;const tb=$('dtab').tBodies[0];
  d.r.forEach(r=>{const p=parseMsg(r[2]),c=country(p.call);const row=[utc,d.m,r[0],p.call||'',c?c[1]:'',r[2]];DLOG.unshift(row);if(DLOG.length>500)DLOG.pop();
-  const al=dAlarm(p.call,c&&c[1]);if(al)ring=true;const tr=document.createElement('tr');if(al)tr.style.background='#5b1d2b';
-  tr.innerHTML='<td>'+utc+'</td><td>'+d.m+'</td><td>'+r[0]+'</td><td><b>'+(p.call||'')+'</b></td><td>'+(c?FLAG(c[2])+' '+c[1]:'')+'</td><td>'+r[2].replace(/</g,'&lt;')+'</td>';
-  if(p.grid)tr.dataset.g=p.grid;tb.insertBefore(tr,tb.firstChild);});
- while(tb.rows.length>200)tb.deleteRow(-1);if(ring)dBeep();dDraw();}
+  const al=dAlarm(p.call,c&&c[1]);if(al)ring=true;tb.insertBefore(dRow(row,p.grid,al),tb.firstChild);});
+ while(tb.rows.length>200)tb.deleteRow(-1);dKeep();if(ring)dBeep();dDraw();}
 function dDraw(){const g=$('dpts');if(!g)return;const q=grid2ll(($('dqth').value||'').toUpperCase());let h='',seen={};
  const P=([la,lo])=>[(lo+180)*2,(90-la)*2];
  [...$('dtab').tBodies[0].rows].slice(0,60).forEach(tr=>{const gr=tr.dataset.g;if(!gr||seen[gr])return;seen[gr]=1;const ll=grid2ll(gr);if(!ll)return;const [x,y]=P(ll);
@@ -708,6 +714,12 @@ function beaconReport(j){heard[j.b][j.i]={q:j.q,r:j.r,t:j.t};drawBeacons();}
 // kHz; on FM a value under 200 is MHz (102.6), as the hint says
 // Seek in SSB/CW: the frequency moves on the panel while it searches
 function seekShow(f){$('pfq').innerHTML=fmtF(f,P?P.m:1);$('pfq').style.opacity=.6;note('Seeking\u2026');}
+// R6: a picture of the radio's screen from any tab, saved as PNG without leaving the page
+async function shot(){const b=$('shot');b.disabled=true;try{const r=await fetch('/screenshot.bmp',{cache:'no-store'});
+ if(!r.ok)throw new Error((await r.text())||r.status);const bm=await createImageBitmap(await r.blob());const c=document.createElement('canvas');c.width=bm.width*2;c.height=bm.height*2;
+ const x=c.getContext('2d');x.imageSmoothingEnabled=false;x.drawImage(bm,0,0,c.width,c.height);const png=await new Promise(f=>c.toBlob(f,'image/png'));
+ const a=document.createElement('a');a.href=URL.createObjectURL(png);a.download='resonik-screen-'+new Date().toISOString().slice(0,19).replace(/[T:]/g,'-')+'.png';a.click();note('Screenshot saved');}
+ catch(e){note('Screenshot failed: '+(e.message||e));}b.disabled=false;}
 let noteT=0;function note(t){const n=$('note');n.textContent=t;n.style.display='block';clearTimeout(noteT);if(/eacon/.test(t))bSay(t);if(/^Decoder:/.test(t)){dpMsg=t.slice(9);dpMsgT=Date.now();dpDraw();}
  if(!/Seeking/.test(t)){$('pfq').style.opacity='';if(P)$('pfq').innerHTML=fmtF(P.f,P.m);noteT=setTimeout(()=>n.style.display='none',5000);}}
 function tune(){const v=parseFloat(document.getElementById('f').value.replace(',','.'));
