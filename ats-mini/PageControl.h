@@ -278,7 +278,7 @@ function connect(){
  ws.onmessage=e=>{lastMsg=Date.now();
   if(typeof e.data==='string'){const j=JSON.parse(e.data);
    if(j.rc!==undefined){RCS.push(j.rc-Date.now());if(RCS.length>6)RCS.shift();RCO=Math.max(...RCS);drawBeacons();}
-   else if(j.dec||j.dg||j.sp){if(j.dec)dDecodes(j.dec);if(j.dg)dText(j.dg);if(j.sp){if(j.tn)DGC={c:j.tn,h:0};dSpec(j.sp);}if(j.fx)dFax(j.fx);if(j.sv)dSstv(j.sv);}else if(j.dgt)dtMore(j.dgt);else if(j.oa)oaGot(j);else if(j.prop){PR=j.prop;prDraw();}else if(j.p){panel(j);oaMark();}else if(j.bcn)beaconReport(j);else if(j.bv)bview(j.bv);else if(j.seekf)seekShow(j.seekf);else if(j.note)note(j.note);else if(j.scope)scope(j);else if(j.def){if(j.dl)dLists(j.dl);buildSets(j.def);}else if(j.v)vals(j);else if(j.mem)mems(j.mem);else status(j);return;}
+   else if(j.dec||j.dg||j.sp){if(j.dec)dDecodes(j.dec);if(j.dg)dText(j.dg);if(j.sp){if(j.tn)DGC={c:j.tn,h:0};dSpec(j.sp);}if(j.fx)dFax(j.fx);if(j.sv)dSstv(j.sv);}else if(j.dgt)dtMore(j.dgt);else if(j.oa)oaPart(j);else if(j.prop){PR=j.prop;prDraw();}else if(j.p){panel(j);oaMark();}else if(j.bcn)beaconReport(j);else if(j.bv)bview(j.bv);else if(j.seekf)seekShow(j.seekf);else if(j.note)note(j.note);else if(j.scope)scope(j);else if(j.def){if(j.dl)dLists(j.dl);buildSets(j.def);}else if(j.v)vals(j);else if(j.mem)mems(j.mem);else status(j);return;}
   const b=new Uint8Array(e.data);
   if(b[0]===1){const y=b[1],n=b[2];let o=3,p=y*320*4;
    for(let i=0;i<n*320;i++,o+=2,p+=4){const v=(b[o]<<8)|b[o+1];
@@ -485,7 +485,9 @@ setInterval(()=>{if(document.querySelector('section[data-tab="bcn"].on')){if(Dat
 function oaAsk(){if(ws&&ws.readyState===1){ws.send('!onair');if(!PR)ws.send('!prop');oaT=Date.now();$('oast').textContent='Loading...';}}
 setInterval(()=>{if(document.querySelector('section[data-tab="oa"].on')&&Date.now()-oaT>60000)oaAsk();},5000);
 function oaBand(k){const b=OAB.find(x=>k>=x[1]&&k<=x[2]);return b?b[0]:'Other';}
-let oaCut=0;function oaGot(j){OA=j.oa;oaCut=j.oacut;oaOk=j.oaok;const fill=(id,vals,all)=>{const e=$(id),v=e.value;e.innerHTML='<option value="">'+all+'</option>'+vals.map(x=>'<option value="'+esc(x[0])+'">'+esc(x[1])+'</option>').join('');e.value=vals.some(x=>x[0]===v)?v:'';};
+// R6: the list comes in parts of 400; it is shown when the last one is in
+let OAP=[];function oaPart(j){if(!j.oap)OAP=[];OAP=OAP.concat(j.oa);if(j.oaend===0){$('oast').textContent='Loading... '+OAP.length;return;}j.oa=OAP;OAP=[];oaGot(j);}
+function oaGot(j){OA=j.oa;oaOk=j.oaok;const fill=(id,vals,all)=>{const e=$(id),v=e.value;e.innerHTML='<option value="">'+all+'</option>'+vals.map(x=>'<option value="'+esc(x[0])+'">'+esc(x[1])+'</option>').join('');e.value=vals.some(x=>x[0]===v)?v:'';};
  const bands=[...new Set(OA.map(x=>oaBand(x[0])))];fill('oab',OAB.map(x=>x[0]).concat(['Other']).filter(b=>bands.includes(b)).map(b=>[b,b]),'All bands');
  fill('oal',[...new Set(OA.map(x=>x[2]).filter(x=>x))].map(l=>[l,OALANG[l]?OALANG[l]+' ('+l+')':l]).sort((a,b)=>a[1].localeCompare(b[1])),'All languages');
  fill('oac',[...new Set(OA.map(x=>x[3]).filter(x=>x))].sort().map(c=>[c,(ITU[c]?FLAG(ITU[c])+' ':'')+oaName(c)]).sort((a,b)=>oaName(a[0]).localeCompare(oaName(b[0]))),'All countries');oaDraw();}
@@ -514,7 +516,7 @@ function oaDraw(){const tb=$('oatab').querySelector('tbody');if(!tb)return;const
  if($('oas').value==='h'){rows2=rows.map(r=>[r[0],r[1],oaHeard(r[0],r[1])]).filter(r=>r[2]>=1).sort((a,b)=>b[2]-a[2]||a[1].km-b[1].km);rows.length=0;rows2.forEach(r=>rows.push(r));}
  const cur=P&&P.f?Math.round(P.f/1000):0;
  tb.innerHTML=rows.slice(0,400).map(([x,g])=>{const hd=oaHeard(x,g);return'<tr data-k="'+x[0]+'"'+(x[0]===cur?' class="on"':'')+'><td style="white-space:nowrap">'+(hd>=0?'<span title="'+['Unlikely to be heard here now','Perhaps heard here now','Likely heard here now'][hd]+' (an estimate)" style="color:'+['#5b6b72','#f5c542','#06D7A0'][hd]+'">&#9679;</span> ':'')+x[0]+'</td><td>'+esc(x[1])+'</td><td title="'+esc(x[2])+'">'+esc(oaLang(x[2]))+'</td><td title="'+esc(x[3])+'">'+(ITU[x[3]]?FLAG(ITU[x[3]])+' ':'')+esc(oaName(x[3]))+'</td><td>'+(g?'~'+g.km.toLocaleString()+' \u00b7 '+g.deg+'\u00b0':'')+'</td><td title="'+esc(x[4])+'">'+esc(oaTo(x[4]))+'</td><td>'+esc(x[5])+'</td></tr>';}).join('');
- $('oast').textContent=oaOk===0?'No EiBi schedule on the radio: press Load EiBi':oaOk===2?'Radio clock not set':rows.length+' of '+OA.length+' stations'+(oaCut?' (the radio sends the first '+OA.length+')':'');}
+ $('oast').textContent=oaOk===0?'No EiBi schedule on the radio: press Load EiBi':oaOk===2?'Radio clock not set':rows.length+' of '+OA.length+' stations';}
 ['oab','oal','oac','oas'].forEach(i=>$(i).onchange=oaDraw);$('oaq').oninput=oaDraw;
 $('oatab').addEventListener('click',e=>{const r=e.target.closest('tr[data-k]');if(r){send('F'+(+r.dataset.k*1000)+'\n');$('oatab').querySelectorAll('tr.on').forEach(t=>t.classList.remove('on'));r.classList.add('on');}});
 // R6: the row of the frequency the radio is on, as the radio reports it

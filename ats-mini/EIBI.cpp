@@ -143,7 +143,9 @@ static bool entryIsNow(const StationSchedule *entry, int now)
 
 // R6: the stations on air now between two frequencies (kHz, inclusive), in
 // frequency order, at most max of them. Needs the clock. Returns the count.
-int eibiOnAir(uint16_t fromKhz, uint16_t toKhz, StationSchedule *out, int max)
+// With pos, a long list comes in parts: *pos 0 starts at fromKhz, and on
+// return holds the record to go on from (0 when the end was reached).
+int eibiOnAir(uint16_t fromKhz, uint16_t toKhz, StationSchedule *out, int max, uint32_t *pos)
 {
   if(!clockAvailable() || !out || max <= 0) return(0);
   fs::File file = LittleFS.open(EIBI_PATH, "rb");
@@ -152,6 +154,7 @@ int eibiOnAir(uint16_t fromKhz, uint16_t toKhz, StationSchedule *out, int max)
   ssize_t total = file.size() / sizeof(e);
   // First record at or above fromKhz
   ssize_t left = 0, right = total;
+  if(pos && *pos) left = right = *pos;
   while(left < right)
   {
     ssize_t mid = (left + right) / 2;
@@ -163,11 +166,15 @@ int eibiOnAir(uint16_t fromKhz, uint16_t toKhz, StationSchedule *out, int max)
   gmtime_r(&t, &tm);
   int now = tm.tm_hour * 60 + tm.tm_min;
   int n = 0;
+  ssize_t at = left;
+  bool more = false;
   if(file.seek(left * sizeof(e), fs::SeekSet))
   {
-    while(n < max && file.read((uint8_t *)&e, sizeof(e)) == sizeof(e))
+    while(file.read((uint8_t *)&e, sizeof(e)) == sizeof(e))
     {
       if(e.freq > toKhz) break;
+      if(n >= max) { more = true; break; }
+      at++;
       if(!entryIsNow(&e, now)) continue;
       // The same station on the same frequency twice (two schedule lines): once
       if(n && out[n - 1].freq == e.freq && !strcmp(out[n - 1].name, e.name)) continue;
@@ -175,6 +182,7 @@ int eibiOnAir(uint16_t fromKhz, uint16_t toKhz, StationSchedule *out, int max)
     }
   }
   file.close();
+  if(pos) *pos = more ? (uint32_t)at : 0;
   return(n);
 }
 

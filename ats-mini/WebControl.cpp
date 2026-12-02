@@ -221,27 +221,35 @@ static void webOnEvent(AsyncWebSocket *, AsyncWebSocketClient *client, AwsEventT
     // R6: "!onair": the EiBi stations on air now, LW to 30 MHz
     if(len >= 6 && !memcmp(data, "!onair", 6))
     {
-      // R6: 1000 (was 600, which cut off the upper bands in the evening);
-      // from 150 kHz, the lowest the radio can tune (BPL on 100 kHz could not be tuned)
-      const int max = 1000;
+      // R6: the whole list, in parts of 400 (one list of 1000 stopped near
+      // 6 MHz in the evening: Mohammad, 2 Dec). From 150 kHz, the lowest the
+      // radio can tune (BPL on 100 kHz was listed but could not be tuned).
+      const int max = 400;
       StationSchedule *list = (StationSchedule *)heap_caps_malloc(max * sizeof(StationSchedule), MALLOC_CAP_SPIRAM);
-      String j;
-      j.reserve(96 * 1024);
-      j = "{\"oa\":[";
-      int n = list ? eibiOnAir(150, 30000, list, max) : 0;
-      for(int i = 0 ; i < n ; i++)
+      uint32_t pos = 0;
+      int part = 0;
+      do
       {
-        const StationSchedule &e = list[i];
-        char t[24];
-        snprintf(t, sizeof(t), "%02d%02d-%02d%02d", e.start_h, e.start_m, e.end_h, e.end_m);
-        if(i) j += ',';
-        j += '['; j += e.freq; j += ','; wjEsc(j, e.name); j += ','; wjEsc(j, e.lang); j += ',';
-        wjEsc(j, e.itu); j += ','; wjEsc(j, e.target); j += ','; wjEsc(j, t); j += ']';
+        String j;
+        j.reserve(40 * 1024);
+        j = "{\"oa\":[";
+        int n = list ? eibiOnAir(150, 30000, list, max, &pos) : 0;
+        for(int i = 0 ; i < n ; i++)
+        {
+          const StationSchedule &e = list[i];
+          char t[24];
+          snprintf(t, sizeof(t), "%02d%02d-%02d%02d", e.start_h, e.start_m, e.end_h, e.end_m);
+          if(i) j += ',';
+          j += '['; j += e.freq; j += ','; wjEsc(j, e.name); j += ','; wjEsc(j, e.lang); j += ',';
+          wjEsc(j, e.itu); j += ','; wjEsc(j, e.target); j += ','; wjEsc(j, t); j += ']';
+        }
+        j += "],\"oap\":"; j += part++;
+        j += ",\"oaend\":"; j += (pos && part < 20) ? 0 : 1;
+        j += ",\"oaok\":"; j += eibiAvailable() ? (clockAvailable() ? 1 : 2) : 0; j += '}';
+        client->text(j);
       }
-      j += "],\"oacut\":"; j += n >= max ? 1 : 0;
-      j += ",\"oaok\":"; j += eibiAvailable() ? (clockAvailable() ? 1 : 2) : 0; j += '}';
+      while(pos && part < 20);
       if(list) heap_caps_free(list);
-      client->text(j);
       return;
     }
     if(len >= 5 && !memcmp(data, "!dec", 4))

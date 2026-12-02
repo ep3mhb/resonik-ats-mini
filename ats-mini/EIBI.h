@@ -13,7 +13,7 @@ struct BandLabel
 
 bool eibiAvailable();
 void eibiMigrate();
-int eibiOnAir(uint16_t fromKhz, uint16_t toKhz, StationSchedule *out, int max);   // R6            // R6: once at start, after the file system is mounted
+int eibiOnAir(uint16_t fromKhz, uint16_t toKhz, StationSchedule *out, int max, uint32_t *pos = nullptr);   // R6            // R6: once at start, after the file system is mounted
 bool eibiLoadSchedule();
 const StationSchedule *eibiLookup(uint16_t freq, uint8_t hour, uint8_t minute, size_t *offset=NULL);
 const StationSchedule *eibiPrev(uint16_t freq, uint8_t hour, uint8_t minute, size_t *offset);
