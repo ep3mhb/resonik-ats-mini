@@ -43,12 +43,13 @@
   <main>
     <section>
       <div class="wrap doc">
-        <p class="kicker" style="color:var(--muted)">Manual · firmware v2.46-r5</p>
+        <p class="kicker" style="color:var(--muted)">Manual · firmware v2.48-r6</p>
         <h1 style="font-size:2.2rem;margin:.3rem 0 1rem">Using the RESONIK additions</h1>
         <p><a href="resonik-manual-en.pdf"><b>Full user manual (PDF, A4)</b></a> · <a href="resonik-manual-fa.pdf" lang="fa" dir="rtl">راهنمای کاربری فارسی (PDF، A4)</a> · <a href="resonik-manual-ar.pdf" lang="ar" dir="rtl">دليل المستخدم بالعربية (PDF، A4)</a></p>
         <p class="lead">This page covers what RESONIK adds. Everything else — bands, modes, memories, seek and scan, EiBi schedules, RDS, Wi-Fi and Bluetooth — works as in the official firmware and is described in the <a href="https://esp32-si4732.github.io/ats-mini/manual.html" rel="noopener">ats-mini user manual</a>.</p>
         <p>The basics: rotate the encoder to tune. A <b>click</b> (under half a second) opens the <b>Menu</b> and selects; a <b>short press</b> (over half a second) opens the volume, or does the item's second action; a <b>long press</b> (two seconds) turns the display off and on. Menu paths on this page are for the tile menu, the default from v2.45-r2; see <a href="#tiles">The menu</a> for where each item sits, and for the classic menu.</p>
         <ul class="toc">
+          <li><a href="#r6">New in R6</a> <small>r6</small></li>
           <li><a href="#cw">CW mode</a></li>
           <li><a href="#bandplan">Band plan</a></li>
           <li><a href="#clock">Time zone and dual clock</a></li>
@@ -80,6 +81,19 @@
           <li><a href="#update">Updates</a></li>
           <li><a href="#learn">Learning the digital modes <small>r5</small></a></li>
         </ul>
+
+        <h2 id="r6">New in R6 <small>v2.48-r6</small></h2>
+        <ul>
+          <li><b>Locator</b> (<span class="ui">Menu → Ham &amp; SWL → Locator</span>): your 4- or 6-character Maidenhead locator; turn to change a character, click for the next. Shared with Web Control's <b>My locator</b>, and used for distances, sunrise and sunset, best bands and FT8 Hop.</li>
+          <li><b>On Air</b> (<span class="ui">Menu → Ham &amp; SWL → On Air</span>): the broadcasters on the air now in the band, from the EiBi schedule; turn to choose, click to tune. Web Control's <b>On air</b> tab lists every station on the air with filters, flags, distance and direction (to the country's capital, so approximate). Load EiBi again once after updating.</li>
+          <li><b>Propagation</b>: opens at once, keeps the last data with its age, says why an update failed, and shows a three-day <b>Kp forecast</b>. Web Control's Beacons tab shades the night side and has a Propagation card with the best bands now from your locator.</li>
+          <li><b>FT8/FT4</b>: the clock corrects itself from the stations heard (the header shows the correction); <b>FT2</b> channels follow the FT4 ones; <b>FT8 Hop</b> (<span class="ui">Menu → Ham &amp; SWL → FT8 Hop</span>) moves on from a quiet band to the next open one.</li>
+          <li><b>SSTV</b> on the Digital page (click until SSTV, 14.230 MHz USB): Martin, Scottie and Robot 36 pictures, small on the radio and full size in Web Control with Save picture. 40 and 80 m SSTV (LSB) is not decoded.</li>
+          <li><b>CW decoder</b>: finds the note by itself; <b>click</b> now steps through the filters (it no longer clears the text) and <b>push and turn</b> tunes in 10 Hz steps. After a retune the text gets a frequency mark such as <code>=14050.0=</code>.</li>
+          <li><b>Wi-Fi</b>: a box with the address and a QR code opens Web Control on your phone; saved networks connect without the keyboard. The web address is now <b>ats-mini.local</b>.</li>
+          <li><b>From ats-mini 2.48</b>: <span class="ui">Audio → Amp Class</span> (keep AB for the decoders), battery calibration and the receiver's name on the Config page, CAT TS-2000 and FM-DX on the USB, TCP and Bluetooth ports.</li>
+        </ul>
+        <p>The PDF manual has the details: chapters 28 to 30.</p>
 
         <h2 id="cw">CW mode</h2>
         <p>Choose <span class="ui">Menu → Tuning → Mode → CW</span> (it follows AM). The display shows the frequency of the CW signal itself, the way a CW transceiver does: tune until the frequency matches a spot or a schedule and the tone is in the middle of the filter.</p>
@@ -209,7 +223,7 @@
         <p class="hint">FT8 signals are often 15 to 20 dB below the noise. An indoor whip hears few of them: a window, a balcony or a few metres of wire on the antenna make a big difference, and so does keeping chargers and LED lamps away.</p>
 
         <h2 id="cwdec">CW decoder <small style="font-size:.7em;color:var(--muted)">v2.45-r3</small></h2>
-        <p><span class="ui">Menu → Ham &amp; SWL → CW Decoder</span> turns Morse into text on a full-screen page, with the speed (WPM), tone, a level bar and a key indicator. Tune so the tone sits at the pitch of the CW filter; <b>turn</b> to tune, <b>click</b> to clear the text, <b>short press</b> to leave. The speed follows the sender by itself from about 5 to 40 WPM. Static crashes and clicks are ignored; letters it cannot read are shown as <b>*</b>. While the page is open the radio plays at least at a fixed level, so the decoder hears the same whatever the volume; it is never quieter than your own volume (v2.46-r4).</p>
+        <p><span class="ui">Menu → Ham &amp; SWL → CW Decoder</span> turns Morse into text on a full-screen page, with the speed (WPM), tone, a level bar and a key indicator. Tune so the tone sits at the pitch of the CW filter; <b>turn</b> to tune, <b>click</b> for the next filter (from r6; it cleared the text before), <b>short press</b> to leave. The speed follows the sender by itself from about 5 to 40 WPM. Static crashes and clicks are ignored; letters it cannot read are shown as <b>*</b>. While the page is open the radio plays at least at a fixed level, so the decoder hears the same whatever the volume; it is never quieter than your own volume (v2.46-r4).</p>
         <p><span class="ui">Menu → Ham &amp; SWL → CW Strip → On</span> shows the decoded text along the bottom of the normal screen while in CW mode. Like the FT8 page it needs the V4B board, and it works while Wi-Fi is off.</p>
 
         <h2 id="wizard">Setup at first start <small style="font-size:.7em;color:var(--muted)">v2.46-r5</small></h2>
@@ -351,7 +365,7 @@
         <p>All three are the same setting, and it is kept when the radio is switched off.</p>
 
         <h2 id="wifi">Wi-Fi on the radio <small style="font-size:.7em;color:var(--muted)">v2.45-r4</small></h2>
-        <p><span class="ui">Menu → System → Wi-Fi</span> is one page for everything Wi-Fi. The top says where to find the radio's web pages: its IP address on your network (or <b>atsmini.local</b>), or <b>10.1.1.1</b> after joining the radio's own network <b>ATS-Mini</b>. Below are three rows:</p>
+        <p><span class="ui">Menu → System → Wi-Fi</span> is one page for everything Wi-Fi. The top says where to find the radio's web pages: its IP address on your network (or <b>ats-mini.local</b>), or <b>10.1.1.1</b> after joining the radio's own network <b>ATS-Mini</b>. Below are three rows:</p>
         <ul>
           <li><b>Mode</b>: Off, AP Only (the radio's own network), AP+Connect, Connect, or Sync Only (sets the clock at power-on, then switches Wi-Fi off). Click, turn, click to apply; a press cancels.</li>
           <li><b>Join a network</b>: the networks in range, strongest first, with signal, security and channel. Pick one and type the password with the knob on the on-screen keyboard (aA for a capital, #+= for symbols, Del, Show). OK lights up at 8 characters. The network is saved and the radio connects at once (AP+Connect) and shows its IP address.</li>
