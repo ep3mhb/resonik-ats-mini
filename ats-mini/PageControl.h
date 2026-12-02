@@ -233,7 +233,7 @@ button.pop{margin-right:auto;margin-left:6px;padding:2px 8px;font-size:13px;bord
 <label>Decoder audio<select id="daud" onchange="setv(19712,this.value)"><option value="0">3 kHz (fast)</option><option value="1">6 kHz (full)</option></select></label>
 <div class="dbtn"><button id="dsave">Save log</button><button id="dclr">Clear</button></div></div>
 <p class="hint"><b>Decoder audio.</b> <b>3 kHz</b> holds everything FT8, FT4, RTTY, NAVTEX, PSK31 and WEFAX use, and keeps the radio and this page quick: leave it there. <b>6 kHz</b> takes in twice as much of the radio's sound, as versions before R5 did; the radio works twice as hard and this page gets slower, so choose it only if you get fewer decodes than you expect, and compare. The change applies at once and the waterfall starts again. On the radio: Menu &rarr; Ham &amp; SWL &rarr; Dec. Audio.</p>
-<div style="overflow-x:auto"><table id="dtab"><thead><tr><th>UTC</th><th>Mode</th><th>dB</th><th>Call</th><th>Country</th><th>Message</th></tr></thead><tbody></tbody></table></div>
+<div style="overflow-x:auto"><table id="dtab"><thead><tr><th>UTC</th><th>Mode</th><th>dB</th><th>Call</th><th>Country</th><th title="Distance and direction from My locator to the locator in the message">km</th><th>Message</th></tr></thead><tbody></tbody></table></div>
 </div></section>
 <section data-tab="set"><div id="sets"></div></section>
 <section data-tab="more">
@@ -503,8 +503,8 @@ function sgDraw(){const c=$('sgr');if(!c)return;const x=c.getContext('2d'),w=c.w
  x.strokeStyle='#123845';x.lineWidth=1;for(let m=1;m<3;m++){const gx=w-m*60000/180000*w;x.beginPath();x.moveTo(gx,0);x.lineTo(gx,h);x.stroke();}
  const line=(k,max,col)=>{x.strokeStyle=col;x.lineWidth=2;x.beginPath();SG.forEach((p,i)=>{const px=w-(now-p[0])/180000*w,py=h-2-Math.min(p[k],max)/max*(h-4);i?x.lineTo(px,py):x.moveTo(px,py);});x.stroke();};
  line(1,70,'#06D7A0');line(2,40,'#f5c542');const l=SG[SG.length-1];if(l){x.font='600 12px system-ui';x.fillStyle='#06D7A0';x.fillText(l[1]+' dB\u00b5V',6,14);x.fillStyle='#f5c542';x.fillText('SNR '+l[2]+' dB',80,14);x.fillStyle='#5b6b72';x.fillText('3 min',w-38,h-6);}}
-(()=>{const c=$('sgr');if(c){c.onclick=()=>{sgOn=!sgOn;try{localStorage.setItem('sgr',sgOn?'1':'0');}catch(e){}sgDraw();};sgDraw();}})()
-(()=>{const b=$('shot');if(b)b.onclick=shot;})();
+(()=>{const c=$('sgr');if(c){c.onclick=()=>{sgOn=!sgOn;try{localStorage.setItem('sgr',sgOn?'1':'0');}catch(e){}sgDraw();};sgDraw();}})();
+(()=>{const b=$('shot');if(b)b.onclick=shot;})();;
 // R6: pop-out windows: ?pop=dec (Decodes), oa (On air), bcn (map and propagation)
 function popOut(t){window.open(location.pathname+'?pop='+t,'rk'+t,'width=820,height=760');}
 function clk(j){const e=$('clk');if(j.ck===undefined)return;if(j.ck<0){e.textContent='Clock not set';return;}
@@ -605,8 +605,14 @@ function parseMsg(t){const w=t.trim().split(/\s+/);let grid=null,call=null;const
 const DLOG=[];let dmapReady=false,dSlot=0;
 // R6: the decodes survive a reload of the page (a screenshot, the Status page) for this browser tab
 function dRow(row,grid,al){const tr=document.createElement('tr');if(al)tr.style.background='#5b1d2b';const c=country(row[3]);
- tr.innerHTML='<td>'+row[0]+'</td><td>'+row[1]+'</td><td>'+row[2]+'</td><td><b>'+row[3]+'</b></td><td>'+(c?FLAG(c[2])+' '+c[1]:row[4])+'</td><td>'+String(row[5]).replace(/</g,'&lt;')+'</td>';
+ tr.innerHTML='<td>'+row[0]+'</td><td>'+row[1]+'</td><td>'+row[2]+'</td><td><b>'+row[3]+'</b></td><td>'+(c?FLAG(c[2])+' '+c[1]:row[4])+'</td><td class="km" style="white-space:nowrap;color:var(--muted)"></td><td>'+String(row[5]).replace(/</g,'&lt;')+'</td>';
  if(grid)tr.dataset.g=grid;return tr;}
+// R6: distance and direction from My locator to the locator a station sends
+function dKm(){const q=grid2ll(($('dqth').value||'').toUpperCase());const tb=$('dtab').tBodies[0];
+ for(const tr of tb.rows){const c=tr.querySelector('.km');if(!c)continue;const p=tr.dataset.g?grid2ll(tr.dataset.g):null;
+  if(!q||!p){c.textContent='';continue;}const r=Math.PI/180,dl=(p[1]-q[1])*r;
+  const b=Math.atan2(Math.sin(dl)*Math.cos(p[0]*r),Math.cos(q[0]*r)*Math.sin(p[0]*r)-Math.sin(q[0]*r)*Math.cos(p[0]*r)*Math.cos(dl))/r;
+  c.textContent=Math.round(gcKm(q,p)).toLocaleString('en-US')+' km '+Math.round((b+360)%360)+'\u00b0';}}
 function dKeep(){try{sessionStorage.setItem('dlog',JSON.stringify(DLOG.slice(0,200)));}catch(e){}}
 function dRestore(){try{const a=JSON.parse(sessionStorage.getItem('dlog')||'[]');const tb=$('dtab').tBodies[0];
  a.forEach(r=>{DLOG.push(r);tb.appendChild(dRow(r,parseMsg(String(r[5])).grid,false));});}catch(e){}}
@@ -632,7 +638,7 @@ function dDecodes(d){dInit();DGC=null;$('dmode').textContent=d.m+' · '+d.r.leng
  d.r.forEach(r=>{const p=parseMsg(r[2]),c=country(p.call);const row=[utc,d.m,r[0],p.call||'',c?c[1]:'',r[2]];DLOG.unshift(row);if(DLOG.length>500)DLOG.pop();
   const al=dAlarm(p.call,c&&c[1]);if(al)ring=true;tb.insertBefore(dRow(row,p.grid,al),tb.firstChild);});
  while(tb.rows.length>200)tb.deleteRow(-1);dKeep();if(ring)dBeep();dDraw();}
-function dDraw(){const g=$('dpts');if(!g)return;const q=grid2ll(($('dqth').value||'').toUpperCase());let h='',seen={};
+function dDraw(){const g=$('dpts');if(!g)return;dKm();const q=grid2ll(($('dqth').value||'').toUpperCase());let h='',seen={};
  const P=([la,lo])=>[(lo+180)*2,(90-la)*2];
  [...$('dtab').tBodies[0].rows].slice(0,60).forEach(tr=>{const gr=tr.dataset.g;if(!gr||seen[gr])return;seen[gr]=1;const ll=grid2ll(gr);if(!ll)return;const [x,y]=P(ll);
   if(q){const [qx,qy]=P(q);h+='<line x1="'+qx+'" y1="'+qy+'" x2="'+x+'" y2="'+y+'" stroke="#108AB1" stroke-width="1" opacity=".7"/>';}

@@ -1,1 +1,2 @@
 **Web Control**: a camera button beside the clock saves a picture of the radio's screen as a PNG file, from any tab and without leaving the page. The Decodes list is kept when the page is reloaded or you come back from another of the radio's pages, as long as the browser tab stays open.
+**Web Control → Decodes**: a **km** column gives the distance and direction from My locator to each station that sends its locator.
