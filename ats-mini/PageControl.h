@@ -206,7 +206,8 @@ button.pop{margin-right:auto;margin-left:6px;padding:2px 8px;font-size:13px;bord
 <section data-tab="oa"><div class="card"><h2 style="display:flex;justify-content:space-between;align-items:baseline;gap:12px">On air now <button class="pop" onclick="popOut('oa')" title="Open in its own window">&#x2197;</button><span id="oast" style="color:var(--muted);font-weight:600"></span></h2>
  <div class="row" style="flex-wrap:wrap;gap:6px"><select id="oab" style="flex:1;min-width:90px"></select><select id="oal" style="flex:1;min-width:90px"></select><select id="oac" style="flex:1;min-width:110px"></select><select id="oas" style="flex:1;min-width:110px"><option value="f">By frequency</option><option value="d">By distance</option></select><input id="oaq" placeholder="Search station or kHz" style="flex:2;min-width:120px;padding:9px 8px;border-radius:8px;border:1px solid var(--line);background:#06171e;color:var(--text);font:600 14px system-ui,sans-serif"></div>
  <table id="oatab"><thead><tr><th>kHz</th><th>Station</th><th>Lang</th><th>Country</th><th title="From your locator to the broadcaster's country (its capital: the transmitter can be elsewhere)">km &middot; dir</th><th>To</th><th>UTC</th></tr></thead><tbody></tbody></table>
- <p style="color:var(--muted);font-size:12px;margin:8px 0 0">From the EiBi schedule on the radio. Click a station to tune there. Load or update the schedule on the radio: Menu &rarr; Ham &amp; SWL &rarr; Load EiBi.</p></div></section>
+ <p style="color:var(--muted);font-size:12px;margin:8px 0 0">From the EiBi schedule on the radio. Click a station to tune there.</p>
+ <div class="row" style="align-items:center;gap:10px;margin-top:8px"><button id="oaload" type="button" style="flex:0 0 auto">Load EiBi on the radio</button><span style="color:var(--muted);font-size:12px">Downloads the season's schedule to the radio over its Wi-Fi (about half a minute; the radio shows the progress). The same as Menu &rarr; Ham &amp; SWL &rarr; Load EiBi. Do it once after updating to R6, and at each new season (end of March and October).</span></div></div></section>
 <section data-tab="dec"><div class="card"><h2 style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 12px">Decodes <button class="pop" onclick="popOut('dec')" title="Open in its own window">&#x2197;</button><span id="dmode" style="color:var(--muted);font-weight:600">Choose a decoder and press Start</span></h2>
 <div class="bfw"><div class="bfh"><b>Decoder on the radio</b><span id="dpst"></span></div>
  <div class="dpr"><select id="dpsel" aria-label="Decoder"></select><select id="dpch" aria-label="Band"></select><button id="dpgo">Start</button><button id="dpstop">Stop</button></div>
@@ -492,7 +493,7 @@ function oaDraw(){const tb=$('oatab').querySelector('tbody');if(!tb)return;const
  if($('oas').value==='d')rows.sort((a,b)=>(a[1]?a[1].km:1e9)-(b[1]?b[1].km:1e9));
  const cur=P&&P.f?Math.round(P.f/1000):0;
  tb.innerHTML=rows.slice(0,400).map(([x,g])=>'<tr data-k="'+x[0]+'"'+(x[0]===cur?' class="on"':'')+'><td>'+x[0]+'</td><td>'+esc(x[1])+'</td><td>'+esc(x[2])+'</td><td>'+(ITU[x[3]]?FLAG(ITU[x[3]])+' ':'')+esc(x[3])+'</td><td>'+(g?'~'+g.km.toLocaleString()+' \u00b7 '+g.deg+'\u00b0':'')+'</td><td>'+esc(x[4])+'</td><td>'+esc(x[5])+'</td></tr>').join('');
- $('oast').textContent=oaOk===0?'No EiBi schedule on the radio':oaOk===2?'Radio clock not set':rows.length+' of '+OA.length+' stations';}
+ $('oast').textContent=oaOk===0?'No EiBi schedule on the radio: press Load EiBi below':oaOk===2?'Radio clock not set':rows.length+' of '+OA.length+' stations';}
 ['oab','oal','oac','oas'].forEach(i=>$(i).onchange=oaDraw);$('oaq').oninput=oaDraw;
 $('oatab').addEventListener('click',e=>{const r=e.target.closest('tr[data-k]');if(r){send('F'+(+r.dataset.k*1000)+'\n');setTimeout(oaDraw,800);}});
 // R6: live signal and SNR graph, three minutes
@@ -747,7 +748,8 @@ async function shot(){const b=$('shot');b.disabled=true;try{const r=await fetch(
  const x=c.getContext('2d');x.imageSmoothingEnabled=false;x.drawImage(bm,0,0,c.width,c.height);const png=await new Promise(f=>c.toBlob(f,'image/png'));
  const a=document.createElement('a');a.href=URL.createObjectURL(png);a.download='resonik-screen-'+new Date().toISOString().slice(0,19).replace(/[T:]/g,'-')+'.png';a.click();note('Screenshot saved');}
  catch(e){note('Screenshot failed: '+(e.message||e));}b.disabled=false;}
-let noteT=0;function note(t){const n=$('note');n.textContent=t;n.style.display='block';clearTimeout(noteT);if(/eacon/.test(t))bSay(t);if(/^Decoder:/.test(t)){dpMsg=t.slice(9);dpMsgT=Date.now();dpDraw();}
+(()=>{const b=$('oaload');if(b)b.onclick=()=>{b.disabled=true;send('!eibiload');setTimeout(()=>b.disabled=false,60000);};})();
+let noteT=0;function note(t){if(/^EiBi: schedule loaded/.test(t)){const b=$('oaload');if(b)b.disabled=false;setTimeout(oaAsk,500);}if(/^EiBi: loading failed|^EiBi: the radio|^EiBi: close/.test(t)){const b=$('oaload');if(b)b.disabled=false;}const n=$('note');n.textContent=t;n.style.display='block';clearTimeout(noteT);if(/eacon/.test(t))bSay(t);if(/^Decoder:/.test(t)){dpMsg=t.slice(9);dpMsgT=Date.now();dpDraw();}
  if(!/Seeking/.test(t)){$('pfq').style.opacity='';if(P)$('pfq').innerHTML=fmtF(P.f,P.m);noteT=setTimeout(()=>n.style.display='none',5000);}}
 function tune(){const v=parseFloat(document.getElementById('f').value.replace(',','.'));
  if(v>0)send('F'+Math.round(P&&P.m===0&&v<200?v*1e6:v*1000)+'\n');}

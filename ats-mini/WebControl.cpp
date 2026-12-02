@@ -86,7 +86,8 @@ static std::atomic<uint32_t> tuneWanted{0};       // Frequency in Hz from the pa
 static std::atomic<int8_t> muteWanted{-1};        // Speaker while listening: steps quieter (0 normal)
 static std::atomic<int8_t> seekWanted{0};        // +1 up, -1 down
 static std::atomic<bool> scopeWanted{false};
-static std::atomic<bool> screenWanted{false};     // The radio's screen: only when the page shows it
+static std::atomic<bool> screenWanted{false};
+static std::atomic<bool> eibiWanted{false};       // R6: "Load EiBi" pressed on the On air tab     // The radio's screen: only when the page shows it
 static std::atomic<bool> decWanted{false};        // R5: decodes, only while the Decodes tab is shown
 static std::atomic<uint32_t> lastInputMs{0};      // R5: when the page last sent something
 static std::atomic<bool> defWanted{true};         // Settings list (on connect and on request)
@@ -202,6 +203,8 @@ static void webOnEvent(AsyncWebSocket *, AsyncWebSocketClient *client, AwsEventT
       client->text(j);
       return;
     }
+    // R6: "!eibiload": download the EiBi schedule (in the main loop, as the menu does)
+    if(len >= 9 && !memcmp(data, "!eibiload", 9)) { eibiWanted = true; return; }
     // R6: "!onair": the EiBi stations on air now, LW to 30 MHz
     if(len >= 6 && !memcmp(data, "!onair", 6))
     {
@@ -925,6 +928,19 @@ bool webControlTick()
 
   // Commands, at most a few per loop pass
   bool redraw = false;
+  // R6: the On air tab's Load EiBi: the radio's screen shows the progress
+  if(eibiWanted.exchange(false))
+  {
+    if(decoderPageOpen()) webControlNote("EiBi", "close the decoder page first");
+    else if(getWiFiStatus() < 2) webControlNote("EiBi", "the radio is not on the internet");
+    else
+    {
+      webControlNote("EiBi", "loading the schedule on the radio...");
+      bool ok = eibiLoadSchedule();
+      webControlNote("EiBi", ok ? "schedule loaded" : "loading failed, try again later");
+    }
+    redraw = true;
+  }
   // R5: the decoder page asked for while another one was open
   if(pendPage >= 0 && !decoderPageOpen())
   {
