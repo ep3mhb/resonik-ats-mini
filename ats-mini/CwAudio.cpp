@@ -16,6 +16,8 @@
 #include "CwAudio.h"
 #include <esp_heap_caps.h>
 #include "CwDecoder.h"
+#include "Ft8.h"
+#include "Resonik.h"
 
 #include <WiFi.h>
 #include <esp_adc/adc_oneshot.h>
@@ -443,10 +445,31 @@ bool cwStripShown()
   return(cwStripIdx && currentMode == CW && !sleepOn());
 }
 
+// R6: the CW page decodes where the radio is, but there is no Morse on FM or
+// on an AM broadcast station (Mohammad, 2 Dec: opened from the browser on FM,
+// it stayed on 93.4 MHz). There it goes to CW on the frequency it was last
+// used on (at first 14.050 MHz, the 20 m CW segment) with the 0.5k filter,
+// and leaving the page puts the radio back where it was.
+static uint32_t cwPageFreq = 14050000;
+static bool cwPageMoved = false;
+
+static void cwPageToCw()
+{
+  tuneToFrequency(cwPageFreq, CW);
+  setBandwidthHz(500);
+}
+
 void cwPageOpen()
 {
   currentCmd = CMD_CWDEC;
   netQuickTimeCheck();   // R6: fresh time for the log
+  if(currentMode == FM || currentMode == AM)
+  {
+    ft8SaveRadio();
+    cwPageMoved = true;
+    cwPageToCw();
+    statusShow("CW decoder", "No Morse here: to CW");
+  }
 }
 
 void cwPageClear()
@@ -469,7 +492,17 @@ bool cwAudioTick()
   static bool cwLevel = false;
   bool cwPage = currentCmd == CMD_CWDEC;
   if(cwPage && !cwLevel) { rx.setVolume(volume > CW_PAGE_VOLUME ? volume : CW_PAGE_VOLUME); cwLevel = true; }
-  else if(!cwPage && cwLevel) { rx.setVolume(volume); cwLevel = false; }
+  else if(!cwPage && cwLevel)
+  {
+    rx.setVolume(volume);
+    cwLevel = false;
+    // R6: the CW frequency for the next time, and back to where the radio was
+    if(currentMode == CW || currentMode == LSB || currentMode == USB)
+      if(currentFrequency >= 1800000 && currentFrequency <= 30000000) cwPageFreq = currentFrequency;
+    if(cwPageMoved) { cwPageMoved = false; ft8RestoreRadio(); }
+  }
+  // R6: never on FM while the page is open (a frequency set from the browser)
+  if(cwPage && currentMode == FM) cwPageToCw();
 
   // The page owns Wi-Fi while it is open and gives it back afterwards
   // (not while a web request runs: Wi-Fi off under it crashes the radio)

@@ -46,6 +46,7 @@ RESONIK edition, Phase 6: maps, propagation and images. On Air (the broadcasters
 
 ### Fixed
 
+- **CW decoder**: opened on FM or on an AM station (also from Web Control), the page now goes to CW, with the 0.5k filter, on the frequency it was last used on (at first 14.050 MHz), and leaving it puts the radio back where it was. It used to stay on FM and decode nothing.
 - **FT8/FT4 timing with a clock that is off**: the stations heard now fine-tune the slot timing even when the radio has a clock, so a clock a second or two off still decodes; the header shows the correction next to the time (yellow over 0.5 s). After eight slots without a decode the page lines up with the band as it does without a clock. With Wi-Fi connected, opening the FT8/FT4, CW or Digital page first checks the time over the internet (at most every ten minutes). 
 - **Wi-Fi → Join a network**: a network already saved on the radio connects with its saved password, without the keyboard, and is marked **Saved** in the list. If the saved password does not work, the page says so and the keyboard opens to type it. Reported in [#5](https://github.com/ep3mhb/resonik-ats-mini/issues/5). 
 - A long station name from the EiBi schedule that does not fit on the main screen now ends in "..." instead of being cut off at the screen edge. 
