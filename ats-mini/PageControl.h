@@ -561,7 +561,7 @@ function dpBands(){if(!DL)return;const k=$('dpsel').value,c=$('dpch');
  else{c.innerHTML="<option>radio's frequency</option>";c.disabled=true;}
  c.dataset.nv=dpNav()?'1':'';c.dataset.k=k[0]==='d'&&!dpNav()?DL.dg[+k.slice(1)]:'';nvDraw();}
 function dpNav(){const k=$('dpsel').value;return !!(DL&&DL.nv&&k[0]==='d'&&DL.dg[+k.slice(1)]==='NAVTEX');}
-function dpStart(){const k=$('dpsel').value;if(!k)return;dpMsg='';dpWait=Date.now();
+function dpStart(){const k=$('dpsel').value;if(!k)return;WFK='';dpMsg='';dpWait=Date.now();
  send(k==='f'||k==='4'||k==='2'?'!page 1 '+$('dpch').value:k==='c'?'!page 2 0':'!page 3 '+(+k.slice(1)+256*(dpNav()?(+$('dpch').value||0):Math.round((+$('dpch').value||0)/10))));dpDraw();
  setTimeout(()=>{if(!(P&&P.dp)&&!dpMsg){dpMsg=ws&&ws.readyState===1?'No answer from the radio: press Start again':'Not connected to the radio';dpMsgT=Date.now();}dpDraw();},3000);}
 function dpDraw(){const e=$('dpst');if(!e)return;const p=P&&P.dp||0,c=P&&P.dp?P.dc:-1,now=Date.now();let t='Not running',hot=false;
@@ -699,7 +699,10 @@ const WFP=(()=>{const st=[[0,[4,31,41]],[.35,[7,58,75]],[.6,[16,138,177]],[.75,[
 let WFL=null,WFX='',WFP0=null;
 function dAxis(lo,hi){const k=lo+'-'+hi;if(k===WFX||hi<=lo)return;WFX=k;const step=hi-lo>2500?500:hi-lo>1200?250:100;let h='';
  for(let f=Math.ceil(lo/step)*step;f<=hi;f+=step){const x=(f-lo)/(hi-lo)*100;if(x<3||x>97)continue;h+='<span style="position:absolute;left:'+x+'%;transform:translateX(-50%);top:1px">'+f+'</span>';}$('dwfx').innerHTML=h;}
-function dSpec(s){const c=$('dwf');if(!c)return;SPL={lo:s.lo,hi:s.hi};if(s.hi>s.lo)dAxis(s.lo,s.hi);const x=c.getContext('2d'),w=c.width,h=c.height;const im=x.getImageData(0,0,w,h-1);x.putImageData(im,0,1);
+let WFK='';
+function dSpec(s){const c=$('dwf');if(!c)return;SPL={lo:s.lo,hi:s.hi};if(s.hi>s.lo)dAxis(s.lo,s.hi);const x=c.getContext('2d'),w=c.width,h=c.height;
+ // R6: a new decoder (or a new span) starts on a clean waterfall, without the last one's marks (Mohammad, 2 Dec: CW's red line stayed under FT8)
+ const k=s.lo+'|'+s.hi;if(k!==WFK){WFK=k;x.clearRect(0,0,w,h);WFL=null;WFP0=null;DGC=null;}const im=x.getImageData(0,0,w,h-1);x.putImageData(im,0,1);
  let v=s.v;const n=v.length;if(!n)return;if(WFP0&&WFP0.length===n)v=v.map((a,i)=>a*.65+WFP0[i]*.35);WFP0=v;   // a little smoothing in time: less speckle
  const so=[...v].sort((a,b)=>a-b),fl=so[Math.floor(n*.5)],tp=so[Math.floor(n*.98)];
  if(!WFL||WFL.n!==n)WFL={f:fl,s:Math.max(12,tp-fl),n};else{WFL.f+=(fl-WFL.f)*.08;WFL.s+=(Math.max(12,(tp-fl)*1.2)-WFL.s)*.05;}
