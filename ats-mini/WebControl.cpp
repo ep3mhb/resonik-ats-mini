@@ -1004,6 +1004,9 @@ bool webControlTick()
   }
   if(hz)
   {
+    // R6: the radio's On Air or Propagation page closes, so the radio shows
+    // the station chosen on the page (Mohammad, 2 Dec: a click seemed to do nothing)
+    if(currentCmd == CMD_ONAIR || currentCmd == CMD_PROPAG) currentCmd = CMD_NONE;
     const Band *cur = getCurrentBand();
     if(hz >= cur->minimumFreq && hz <= cur->maximumFreq) updateFrequency(hz, false);
     else
