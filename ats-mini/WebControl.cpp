@@ -221,12 +221,14 @@ static void webOnEvent(AsyncWebSocket *, AsyncWebSocketClient *client, AwsEventT
     // R6: "!onair": the EiBi stations on air now, LW to 30 MHz
     if(len >= 6 && !memcmp(data, "!onair", 6))
     {
-      const int max = 600;
+      // R6: 1000 (was 600, which cut off the upper bands in the evening);
+      // from 150 kHz, the lowest the radio can tune (BPL on 100 kHz could not be tuned)
+      const int max = 1000;
       StationSchedule *list = (StationSchedule *)heap_caps_malloc(max * sizeof(StationSchedule), MALLOC_CAP_SPIRAM);
       String j;
-      j.reserve(64 * 1024);
+      j.reserve(96 * 1024);
       j = "{\"oa\":[";
-      int n = list ? eibiOnAir(100, 30000, list, max) : 0;
+      int n = list ? eibiOnAir(150, 30000, list, max) : 0;
       for(int i = 0 ; i < n ; i++)
       {
         const StationSchedule &e = list[i];
@@ -236,7 +238,8 @@ static void webOnEvent(AsyncWebSocket *, AsyncWebSocketClient *client, AwsEventT
         j += '['; j += e.freq; j += ','; wjEsc(j, e.name); j += ','; wjEsc(j, e.lang); j += ',';
         wjEsc(j, e.itu); j += ','; wjEsc(j, e.target); j += ','; wjEsc(j, t); j += ']';
       }
-      j += "],\"oaok\":"; j += eibiAvailable() ? (clockAvailable() ? 1 : 2) : 0; j += '}';
+      j += "],\"oacut\":"; j += n >= max ? 1 : 0;
+      j += ",\"oaok\":"; j += eibiAvailable() ? (clockAvailable() ? 1 : 2) : 0; j += '}';
       if(list) heap_caps_free(list);
       client->text(j);
       return;
@@ -1021,7 +1024,18 @@ bool webControlTick()
         bands[best].currentFreq = hz;
         selectBand(best, false);
       }
+      else
+      {
+        // R6: say so, instead of doing nothing
+        char t[48];
+        snprintf(t, sizeof(t), "%lu kHz is outside the radio's bands", (unsigned long)(hz / 1000));
+        webControlNote("Tune", t);
+        hz = 0;
+      }
     }
+  }
+  if(hz)
+  {
     // Band plan Auto picks the mode for the segment, as when tuning by hand
     bandPlanForget();
     if(isSSB() || currentMode == AM) bandPlanAutoSideband();
