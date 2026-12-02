@@ -501,8 +501,14 @@ bool cwAudioTick()
     if(currentMode == CW && currentFrequency >= 1800000 && currentFrequency <= 30000000) cwPageFreq = currentFrequency;
     if(cwPageMoved) { cwPageMoved = false; ft8RestoreRadio(); }
   }
-  // R6: never on FM while the page is open (a frequency set from the browser)
-  if(cwPage && currentMode == FM) cwPageToCw();
+  // R6: FM chosen while the page is open (the VHF button in Web Control):
+  // the page closes and the radio stays on FM
+  if(cwPage && currentMode == FM)
+  {
+    currentCmd = CMD_NONE;
+    if(cwPageMoved) { cwPageMoved = false; ft8RestoreRadioKeepHere(); }
+    statusShow("CW decoder closed", "FM chosen");
+  }
 
   // The page owns Wi-Fi while it is open and gives it back afterwards
   // (not while a web request runs: Wi-Fi off under it crashes the radio)

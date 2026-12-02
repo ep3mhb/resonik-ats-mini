@@ -494,6 +494,8 @@ static bool start()
   return(true);
 }
 
+static bool stopKeepHere = false;   // R6: closed because FM was chosen: stay there
+
 static void stop()
 {
   diagStep(5);
@@ -503,7 +505,8 @@ static void stop()
   audioFt8Ring(nullptr, 0);
   if(cpuSaved && cpuSaved < 240) setCpuFrequencyMhz(cpuSaved);
   cpuSaved = 0;
-  ft8RestoreRadio();
+  if(stopKeepHere) ft8RestoreRadioKeepHere(); else ft8RestoreRadio();
+  stopKeepHere = false;
   audioOff();
 }
 
@@ -767,11 +770,15 @@ bool digiTick()
     return(true);
   }
   if(!pageActive) return(false);
-  // Never on FM (a frequency set from Web Control, say): back to the mode's own
+  // R6: FM chosen while the page is open (the VHF button in Web Control): the
+  // page closes and the radio stays on FM (it used to go back to short wave)
   if(currentMode == FM)
   {
-    tuneForMode();
-    statusShow("Digital", "Not on FM: back to short wave");
+    stopKeepHere = true;
+    currentCmd = CMD_NONE;
+    pageActive = false;
+    stop();
+    statusShow("Digital closed", "FM chosen");
     return(true);
   }
   // Decoder Audio changed (from Web Control) while the page is open

@@ -3509,6 +3509,22 @@ void digiSetUsb(uint32_t hz)
   }
 }
 
+// R6: a decoder page closed because FM was chosen while it was open (a band
+// button in Web Control): the other bands go back as they were, but the radio
+// stays on the band and frequency just chosen (Mohammad, 2 Dec)
+void ft8RestoreRadioKeepHere()
+{
+  if(ft8SavedIdx < 0) return;
+  int b = bandIdx;
+  uint32_t f = currentFrequency;
+  uint8_t m = currentMode;
+  memcpy(bands, ft8SavedBands, sizeof(bands));
+  bands[b].currentFreq = f;
+  bands[b].bandMode = m;
+  ft8SavedIdx = -1;
+  selectBand(b, false);
+}
+
 void ft8RestoreRadio()
 {
   if(ft8SavedIdx < 0) return;

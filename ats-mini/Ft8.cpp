@@ -435,13 +435,16 @@ static bool start()
   return(true);
 }
 
+static bool stopKeepHere = false;   // R6: closed because FM was chosen: stay there
+
 static void stop()
 {
   running = false;
   audioFt8Ring(nullptr, 0);
   if(cpuSaved && cpuSaved < 240) setCpuFrequencyMhz(cpuSaved);
   cpuSaved = 0;
-  ft8RestoreRadio();
+  if(stopKeepHere) ft8RestoreRadioKeepHere(); else ft8RestoreRadio();
+  stopKeepHere = false;
   audioRestore();
 }
 
@@ -628,6 +631,18 @@ bool ft8Tick()
     return(true);
   }
   if(!pageActive) return(false);
+
+  // R6: FM chosen while the page is open (the VHF button in Web Control):
+  // FT8 has nothing to do there, so the page closes and the radio stays on FM
+  if(currentMode == FM)
+  {
+    stopKeepHere = true;
+    currentCmd = CMD_NONE;
+    pageActive = false;
+    stop();
+    statusShow("FT8 closed", "FM chosen");
+    return(true);
+  }
 
   // R6: band hopping
   if(hopTick()) return(true);

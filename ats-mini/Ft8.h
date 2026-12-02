@@ -30,5 +30,6 @@ uint32_t ft8ChannelFreq(int ch); // R6: dial frequency, Hz
 extern uint8_t ft8HopIdx;         // R6: FT8 Hop setting, 0 Off, 1 On    // R3: FT4 channel (7.5 s slots)
 void ft8SaveRadio();
 void ft8RestoreRadio();
+void ft8RestoreRadioKeepHere();
 
 #endif // FT8_H
