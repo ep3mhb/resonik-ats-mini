@@ -485,18 +485,23 @@ setInterval(()=>{if(document.querySelector('section[data-tab="oa"].on')&&Date.no
 function oaBand(k){const b=OAB.find(x=>k>=x[1]&&k<=x[2]);return b?b[0]:'Other';}
 function oaGot(j){OA=j.oa;oaOk=j.oaok;const fill=(id,vals,all)=>{const e=$(id),v=e.value;e.innerHTML='<option value="">'+all+'</option>'+vals.map(x=>'<option value="'+esc(x[0])+'">'+esc(x[1])+'</option>').join('');e.value=vals.some(x=>x[0]===v)?v:'';};
  const bands=[...new Set(OA.map(x=>oaBand(x[0])))];fill('oab',OAB.map(x=>x[0]).concat(['Other']).filter(b=>bands.includes(b)).map(b=>[b,b]),'All bands');
- fill('oal',[...new Set(OA.map(x=>x[2]).filter(x=>x))].sort().map(l=>[l,l]),'All languages');
+ fill('oal',[...new Set(OA.map(x=>x[2]).filter(x=>x))].map(l=>[l,OALANG[l]?OALANG[l]+' ('+l+')':l]).sort((a,b)=>a[1].localeCompare(b[1])),'All languages');
  fill('oac',[...new Set(OA.map(x=>x[3]).filter(x=>x))].sort().map(c=>[c,(ITU[c]?FLAG(ITU[c])+' ':'')+oaName(c)]).sort((a,b)=>oaName(a[0]).localeCompare(oaName(b[0]))),'All countries');oaDraw();}
 // R6: the country's name from its ITU code (the browser knows the names), for the list and the search
 let OADN=null;function oaName(c){if(!c)return'';const i=ITU[c];if(!i)return c;try{if(!OADN)OADN=new Intl.DisplayNames(['en'],{type:'region'});return OADN.of(i.toUpperCase())||c;}catch(e){return c;}}
+// R6: EiBi language codes in words (the common ones; any other code is shown as it is)
+const OALANG={A:'Arabic',AM:'Amharic',BE:'Bengali',BO:'Tibetan',BU:'Bulgarian',C:'Chinese',CA:'Cantonese',DR:'Dari',E:'English',F:'French',FA:'Persian',G:'German',GR:'Greek',HA:'Hausa',HB:'Hebrew',HI:'Hindi',HU:'Hungarian',I:'Italian',IN:'Indonesian',J:'Japanese',K:'Korean',KH:'Khmer',KU:'Kurdish',M:'Mandarin',P:'Portuguese',PS:'Pashto',R:'Russian',RO:'Romanian',S:'Spanish',SO:'Somali',SR:'Serbian',SW:'Swahili',T:'Thai',TA:'Tamil',TU:'Turkish',UK:'Ukrainian',UR:'Urdu',UZ:'Uzbek',VN:'Vietnamese','-TS':'Time signal','-CW':'Morse'};
+const OATGT={Af:'Africa',NAf:'North Africa',WAf:'West Africa',EAf:'East Africa',CAf:'Central Africa',SAf:'Southern Africa',As:'Asia',CAs:'Central Asia',SAs:'South Asia',SEA:'Southeast Asia',EAs:'East Asia',FE:'Far East',ME:'Middle East',Eu:'Europe',WEu:'West Europe',EEu:'East Europe',NAm:'North America',CAm:'Central America',SAm:'South America',Am:'Americas',Oc:'Oceania'};
+function oaTo(t){return t?(OATGT[t]||t):'';}
+function oaLang(l){return l?(OALANG[l]||l):'';}
 // A country by the start of a word of its name ("oman" is Oman, not Romania), or a common short name
 const OAAKA={uk:'G',usa:'USA',us:'USA',uae:'UAE',ksa:'ARS',saudi:'ARS',korea:'KOR',russia:'RUS',vatican:'CVA'};
 function oaHit(c,q){if(!c)return false;if(OAAKA[q]===c)return true;const n=oaName(c).toLowerCase();return n.startsWith(q)||n.split(/[\s,()'-]+/).some(w=>w&&w.startsWith(q));}
 function oaDraw(){const tb=$('oatab').querySelector('tbody');if(!tb)return;const b=$('oab').value,l=$('oal').value,c=$('oac').value,q=$('oaq').value.trim().toLowerCase();
- const rows=OA.filter(x=>(!b||oaBand(x[0])===b)&&(!l||x[2]===l)&&(!c||x[3]===c)&&(!q||x[1].toLowerCase().split(/[\s,()'./-]+/).some(w=>w&&w.startsWith(q))||x[1].toLowerCase().startsWith(q)||String(x[0]).startsWith(q)||oaHit(x[3],q)||(x[3]||'').toLowerCase()===q||(x[2]||'').toLowerCase()===q)).map(x=>[x,oaGeo(x)]);
+ const rows=OA.filter(x=>(!b||oaBand(x[0])===b)&&(!l||x[2]===l)&&(!c||x[3]===c)&&(!q||x[1].toLowerCase().split(/[\s,()'./-]+/).some(w=>w&&w.startsWith(q))||x[1].toLowerCase().startsWith(q)||String(x[0]).startsWith(q)||oaHit(x[3],q)||(x[3]||'').toLowerCase()===q||(x[2]||'').toLowerCase()===q||oaLang(x[2]).toLowerCase().startsWith(q))).map(x=>[x,oaGeo(x)]);
  if($('oas').value==='d')rows.sort((a,b)=>(a[1]?a[1].km:1e9)-(b[1]?b[1].km:1e9));
  const cur=P&&P.f?Math.round(P.f/1000):0;
- tb.innerHTML=rows.slice(0,400).map(([x,g])=>'<tr data-k="'+x[0]+'"'+(x[0]===cur?' class="on"':'')+'><td>'+x[0]+'</td><td>'+esc(x[1])+'</td><td>'+esc(x[2])+'</td><td title="'+esc(x[3])+'">'+(ITU[x[3]]?FLAG(ITU[x[3]])+' ':'')+esc(oaName(x[3]))+'</td><td>'+(g?'~'+g.km.toLocaleString()+' \u00b7 '+g.deg+'\u00b0':'')+'</td><td>'+esc(x[4])+'</td><td>'+esc(x[5])+'</td></tr>').join('');
+ tb.innerHTML=rows.slice(0,400).map(([x,g])=>'<tr data-k="'+x[0]+'"'+(x[0]===cur?' class="on"':'')+'><td>'+x[0]+'</td><td>'+esc(x[1])+'</td><td title="'+esc(x[2])+'">'+esc(oaLang(x[2]))+'</td><td title="'+esc(x[3])+'">'+(ITU[x[3]]?FLAG(ITU[x[3]])+' ':'')+esc(oaName(x[3]))+'</td><td>'+(g?'~'+g.km.toLocaleString()+' \u00b7 '+g.deg+'\u00b0':'')+'</td><td title="'+esc(x[4])+'">'+esc(oaTo(x[4]))+'</td><td>'+esc(x[5])+'</td></tr>').join('');
  $('oast').textContent=oaOk===0?'No EiBi schedule on the radio: press Load EiBi':oaOk===2?'Radio clock not set':rows.length+' of '+OA.length+' stations';}
 ['oab','oal','oac','oas'].forEach(i=>$(i).onchange=oaDraw);$('oaq').oninput=oaDraw;
 $('oatab').addEventListener('click',e=>{const r=e.target.closest('tr[data-k]');if(r){send('F'+(+r.dataset.k*1000)+'\n');setTimeout(oaDraw,800);}});
