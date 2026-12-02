@@ -4,7 +4,7 @@ RESONIK edition: <https://resonik.mikroutik.com> · Upstream user manual: <https
 
 <!-- towncrier release notes start -->
 
-## 2.48-r6 (2026-12-02)
+## 2.48-r6 (2026-12-03)
 
 RESONIK edition, Phase 6: maps, propagation and images. On Air (the broadcasters on the air now), your locator on the radio, propagation with a Kp forecast, SSTV pictures, FT2, FT8 Hop and an FT8 clock that corrects itself, a CW decoder that finds the note, a QR code for Web Control, a cleaner waterfall with distances on the Decodes map, and ats-mini 2.48. Update over Wi-Fi: Menu → System → Update FW, or the Install button on https://resonik.mikroutik.com. Settings and memories are kept; load EiBi once again to see the countries in On Air.
 
