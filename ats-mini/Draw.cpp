@@ -12,6 +12,8 @@
 #include "Ft8.h"
 #include "UpdateNotice.h"
 #include "FreqPad.h"
+#include "Locator.h"
+#include "OnAir.h"
 #include "DigiPage.h"
 #include "BandView.h"
 
@@ -455,8 +457,17 @@ void drawLongStationName(const char *name, int x, int y)
 
   if((x + width) >= 320)
   {
+    // R6: a name too long for the screen ends in "..." instead of being cut
+    char cut[64];
+    strlcpy(cut, name, sizeof(cut));
+    int len = strlen(cut);
+    while(len > 1 && x + spr.textWidth(cut, FONT_SMALL) > 318)
+    {
+      cut[--len] = '\0';
+      if(len > 3) { cut[len - 3] = cut[len - 2] = cut[len - 1] = '.'; }
+    }
     spr.setTextDatum(TL_DATUM);
-    spr.drawString(name, x, y, FONT_SMALL);
+    spr.drawString(cut, x, y, FONT_SMALL);
   }
   else if(width <= 60)
   {
@@ -567,6 +578,22 @@ void drawScreen()
     return;
   }
 
+  // On Air page (RESONIK R6)
+  if(currentCmd==CMD_ONAIR)
+  {
+    drawOnAir();
+    spr.pushSprite(0, 0);
+    return;
+  }
+
+  // My Locator page (RESONIK R6)
+  if(currentCmd==CMD_LOCATOR)
+  {
+    drawLocator();
+    spr.pushSprite(0, 0);
+    return;
+  }
+
   // Number pad (RESONIK R5)
   if(currentCmd==CMD_FREQPAD)
   {
@@ -623,6 +650,9 @@ void drawScreen()
 
   // Tile menu (RESONIK) covers the screen while the menu is open
   drawTileMenu();
+
+  // R6: "Wi-Fi connected" box with the QR code
+  wifiPopupDraw();
 
 #ifdef RESONIK_DIAG
   // Test builds: slowest part of the main loop in the last 3 s

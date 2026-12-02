@@ -74,6 +74,10 @@
 #define CMD_ANTCAP     0x4E00 // Upstream 0x3700: automatic antenna capacitor on MW/LW
 #define CMD_ENC_ACCEL  0x4F00 // Upstream 0x3800: encoder acceleration
 #define CMD_BLEPOWER   0x5000 // RESONIK R5: Bluetooth LE power (upstream: Config page only)
+#define CMD_LOCATOR    0x5100 // RESONIK R6: My Locator page
+#define CMD_FT8HOP     0x5400 // RESONIK R6: FT8 Hop setting
+#define CMD_ONAIR      0x5300 // RESONIK R6: On Air page (EiBi stations now)
+#define CMD_AMP_CLASS  0x5200 // Upstream 0x3900: speaker amplifier class AB or D
 
 // RESONIK R5: setup wizard (Menu.cpp)
 extern uint8_t wizardDone;
@@ -107,6 +111,7 @@ typedef struct
 {
   uint8_t idx;      // SI473X device bandwidth index
   const char *desc; // Bandwidth description
+  uint32_t hz;     // Nominal filter width; 0 means automatic
 } Bandwidth;
 
 typedef struct
@@ -159,7 +164,11 @@ VfoState captureVfo();
 VfoState getVfo(uint8_t index);
 bool selectVfo(uint8_t index);
 void copyVfo();
-bool setVfoFrequency(uint8_t index, uint32_t freq);
+// Apply a frequency in the current band and refresh station information.
+// Callers handle validation, VFO bookkeeping and saving preferences.
+bool applyFrequency(uint32_t freq);
+// A preferred mode selects bands with that default mode and applies it before tuning.
+bool setVfoFrequency(uint8_t index, uint32_t freq, int8_t preferredMode = -1);
 bool setMode(uint8_t mode);
 
 uint8_t seekMode(bool toggle = false);
@@ -184,6 +193,13 @@ uint8_t getFreqInputPos();
 int getFreqInputStep();
 const Step *getCurrentStep();
 const Bandwidth *getCurrentBandwidth();
+const Bandwidth *getDefaultBandwidth();
+bool setBandwidthHz(uint32_t hz);
+void bandwidthReapply();
+// Temporarily select an FM/AM band and bandwidth covering the range; restore
+// receiver settings afterward without requesting a preferences save.
+bool scanBandRange(uint32_t from, uint32_t to, uint32_t step, uint32_t bandwidth,
+                   ScanSample sample, void *context);
 uint8_t getRDSMode();
 int getTotalRDSModes();
 

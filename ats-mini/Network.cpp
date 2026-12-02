@@ -5,9 +5,12 @@
 #include "Menu.h"
 #include "TcpMode.h"
 #include "Web.h"
+#include "WifiSetup.h"
 
 #include <atomic>
 #include <WiFi.h>
+#include <WiFiUdp.h>
+#include <sys/time.h>
 #include <esp_sntp.h>
 #include <esp_wifi.h>
 #include <ESPmDNS.h>
@@ -80,12 +83,36 @@ bool wifiApplyPower()
   return esp_wifi_set_max_tx_power(powerQuarterDbm) == ESP_OK;
 }
 
+String receiverName;
+
+String receiverHostname(String name)
+{
+  name.toLowerCase();
+  name.replace(' ', '-');
+  return name;
+}
+
+bool receiverNameValid(const String &name)
+{
+  if(name.length() > RECEIVER_NAME_MAX) return false;
+  for(size_t i = 0; i < name.length(); ++i)
+  {
+    char c = name[i];
+    if((c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9')) continue;
+    if((c != '-' && c != ' ') || i == 0 || i + 1 == name.length()) return false;
+  }
+  return true;
+}
+
 enum class NetState : uint8_t { Idle, Scanning, Probing, Connecting, Retry, Online };
 static NetState netState = NetState::Idle;
 static uint8_t activeNetMode = NET_OFF;
 static uint32_t netStarted, attemptStarted;
 static std::atomic<bool> connectRequested{false};
 static std::atomic<bool> timeSynchronized{false};
+static std::atomic<bool> quickTimeDone{false};    // R6: set by the quick NTP check
+static std::atomic<uint32_t> lastTimeSyncMs{0};   // R6: millis() of the last good sync
+static std::atomic<int32_t> lastQuickFixMs{0};    // R6: how far the clock was moved, ms
 // Retain NTP precedence over RDS even if the user resets clock validity.
 static bool ntpHasTime = false;
 // HTTP Date fallback attempts on this connection, for networks that block or delay NTP.
@@ -102,11 +129,107 @@ static char timeSyncDiag[48] = "";
 #define NET_JOB_TIME 1
 #define NET_JOB_PROP 2
 #define NET_JOB_REL  4   // RESONIK R5: new version notice
+#define NET_JOB_NTP  8   // RESONIK R6: quick time check for the decoder pages
 static TaskHandle_t netJobTask = nullptr;
 static std::atomic<uint8_t> netJobs{0};
 static std::atomic<bool> netJobBusy{false};
+static void netJobStart(uint8_t jobs);
 static std::atomic<int8_t> httpTimeResult{-1};   // -1 none yet, 0 failed, 1 epoch ready
 static std::atomic<uint32_t> httpTimeEpoch{0};
+
+//
+// RESONIK R6: one NTP exchange with a round-trip correction, for the decoder
+// pages. FT8 and FT4 need the clock within about a second; SNTP refreshes it
+// only every four hours, and the pages switch Wi-Fi off while they run, so
+// each page asks for a fresh check (at most every ten minutes) before that.
+//
+static bool ntpQuery(const char *host, int64_t *offsetUs)
+{
+  WiFiUDP udp;
+  IPAddress ip;
+  if(!WiFi.hostByName(host, ip)) return(false);
+  if(!udp.begin(0)) return(false);
+  uint8_t pkt[48] = { 0x23 };              // LI 0, version 4, client
+  struct timeval t1, t4;
+  gettimeofday(&t1, nullptr);
+  bool ok = false;
+  if(udp.beginPacket(ip, 123) && udp.write(pkt, sizeof(pkt)) == sizeof(pkt) && udp.endPacket())
+  {
+    uint32_t start = millis();
+    while(millis() - start < 1500)
+    {
+      if(udp.parsePacket() >= 48)
+      {
+        gettimeofday(&t4, nullptr);
+        udp.read(pkt, sizeof(pkt));
+        if((pkt[1] == 0) || (pkt[1] > 15)) break;    // Kiss-o'-death or bad stratum
+        auto ts = [&](int o) -> int64_t {
+          uint32_t sec = ((uint32_t)pkt[o] << 24) | ((uint32_t)pkt[o+1] << 16) | ((uint32_t)pkt[o+2] << 8) | pkt[o+3];
+          uint32_t frac = ((uint32_t)pkt[o+4] << 24) | ((uint32_t)pkt[o+5] << 16) | ((uint32_t)pkt[o+6] << 8) | pkt[o+7];
+          return((int64_t)(sec - 2208988800UL) * 1000000 + (((uint64_t)frac * 1000000) >> 32));
+        };
+        int64_t T1 = (int64_t)t1.tv_sec * 1000000 + t1.tv_usec;
+        int64_t T4 = (int64_t)t4.tv_sec * 1000000 + t4.tv_usec;
+        int64_t T2 = ts(32), T3 = ts(40);
+        if(T2 > 1700000000LL * 1000000 && T4 - T1 < 1000000)
+        {
+          *offsetUs = ((T2 - T1) + (T3 - T4)) / 2;
+          ok = true;
+        }
+        break;
+      }
+      delay(10);
+    }
+  }
+  udp.stop();
+  return(ok);
+}
+
+static void quickNtpSync()
+{
+  if(getWiFiStatus() < 2) return;
+  static const char *const hosts[] = { "atsmini.pool.ntp.org", "time.cloudflare.com" };
+  for(const char *h : hosts)
+  {
+    int64_t off;
+    if(!ntpQuery(h, &off)) continue;
+    // Small differences stay: a step backwards would upset the slot timing
+    if(off > 50000 || off < -50000)
+    {
+      struct timeval tv;
+      gettimeofday(&tv, nullptr);
+      int64_t us = (int64_t)tv.tv_sec * 1000000 + tv.tv_usec + off;
+      tv.tv_sec = (time_t)(us / 1000000);
+      tv.tv_usec = (suseconds_t)(us % 1000000);
+      settimeofday(&tv, nullptr);
+    }
+    lastQuickFixMs = (int32_t)(off / 1000);
+    lastTimeSyncMs = millis();
+    quickTimeDone = true;
+    return;
+  }
+}
+
+// Decoder pages call this as they open. True if a check was started (the
+// page then waits for netJobsBusy() to clear before switching Wi-Fi off).
+bool netQuickTimeCheck()
+{
+  if(getWiFiStatus() < 2) return(false);
+  uint32_t last = lastTimeSyncMs;
+  if(last && millis() - last < 10UL * 60UL * 1000UL) return(false);
+  netJobStart(NET_JOB_NTP);
+  return(true);
+}
+
+// Age of the last good time sync in seconds (UINT32_MAX: never), and the last
+// correction, for the decoder pages
+uint32_t netTimeSyncAge()
+{
+  uint32_t last = lastTimeSyncMs;
+  return(last ? (millis() - last) / 1000 : UINT32_MAX);
+}
+int32_t netLastClockFixMs() { return(lastQuickFixMs); }
+
 
 static void netJobWork(void *)
 {
@@ -127,6 +250,7 @@ static void netJobWork(void *)
         httpTimeEpoch = epoch;
         httpTimeResult = ok ? 1 : 0;
       }
+      if(jobs & NET_JOB_NTP) quickNtpSync();
       if(jobs & NET_JOB_PROP) propagationFetch();
       if(jobs & NET_JOB_REL)
       {
@@ -143,6 +267,14 @@ static void netJobWork(void *)
 // A web request is running or waiting. Wi-Fi must not be switched off under
 // it: that crashes the network stack (test build 11 rebooted on the FT8 page).
 bool netJobsBusy() { return(netJobBusy || netJobs != 0); }
+
+
+// RESONIK R6: the propagation page asks for data in the background
+void netRequestPropagation()
+{
+  if(getWiFiStatus() >= 2) netJobStart(NET_JOB_PROP);
+  else propagationFetch();   // Only records "no Wi-Fi"; returns at once
+}
 
 static void netJobStart(uint8_t jobs)
 {
@@ -174,7 +306,6 @@ static uint8_t probeNetwork = 0;
 //
 // Access Point (AP) mode settings
 //
-static const char *apSSID    = RECEIVER_NAME;
 static const char *apPWD     = 0;       // No password
 static const int   apChannel = 10;      // WiFi channel number (1..13)
 static const bool  apHideMe  = false;   // TRUE: disable SSID broadcast
@@ -225,10 +356,19 @@ bool netTickTime()
     now = millis();
   }
 
+  if(quickTimeDone.exchange(false))
+  {
+    // R6: the quick check set (or confirmed) the time; no other jobs follow it
+    ntpHasTime = true;
+    clockTimeSynchronized();
+    changed = true;
+  }
+
   if(timeSynchronized.exchange(false))
   {
     // SNTP has already set system time. Only the main task touches receiver state.
     ntpHasTime = true;
+    lastTimeSyncMs = millis();
     clockTimeSynchronized();
     changed = true;
     // RESONIK: while online, also fetch propagation data (in the background;
@@ -449,7 +589,7 @@ void netInit(uint8_t netMode)
   if(netMode != NET_SYNC)
   {
     webInit();
-    MDNS.begin("atsmini");
+    MDNS.begin(receiverHostname(receiverName));
     MDNS.addService("http", "tcp", 80);
   }
 
@@ -465,7 +605,7 @@ void netInit(uint8_t netMode)
     wifiStartScan();
   }
   else
-    statusShow("Use Access Point " RECEIVER_NAME, "IP : 10.1.1.1 or atsmini.local");
+    statusShow(("Use Access Point " + receiverName).c_str(), ("IP : 10.1.1.1 or " + receiverHostname(receiverName) + ".local").c_str());
 }
 
 bool ntpIsAvailable()
@@ -501,7 +641,7 @@ static void wifiInitAP()
   IPAddress subnet(255, 255, 255, 0);
 
   // Start as access point (AP)
-  WiFi.softAP(apSSID, apPWD, apChannel, apHideMe, apClients);
+  WiFi.softAP(receiverName.c_str(), apPWD, apChannel, apHideMe, apClients);
   WiFi.softAPConfig(ip, gateway, subnet);
 }
 
@@ -577,6 +717,8 @@ static void wifiTryNext()
 
 static void wifiConnected(uint32_t now)
 {
+  // R6: show the address and a QR code (not for a time-only sync)
+  if(activeNetMode != NET_SYNC) wifiPopupShow();
   WiFi.scanDelete();
   WiFi.setAutoReconnect(true);
   timeSynchronized.store(false);
@@ -596,7 +738,7 @@ static void wifiConnected(uint32_t now)
     statusShow("Synchronizing time...", nullptr, 0);
   else
     statusShow(("Connected to WiFi network (" + WiFi.SSID() + ")").c_str(),
-               ("IP : " + WiFi.localIP().toString() + " or atsmini.local").c_str());
+               (WiFi.localIP().toString() + " or " + receiverHostname(receiverName) + ".local").c_str());
 }
 
 static void wifiConnectionFailed()
@@ -611,7 +753,7 @@ static void wifiConnectionFailed()
     WiFi.scanDelete();
   }
   if(activeNetMode == NET_AP_CONNECT)
-    statusShow("No WiFi connection", "Use Access Point " RECEIVER_NAME " at 10.1.1.1");
+    statusShow("No WiFi connection", ("AP: " + receiverName + " at 10.1.1.1").c_str());
   else
     statusShow("No WiFi connection");
 }

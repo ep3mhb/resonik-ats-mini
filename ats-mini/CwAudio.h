@@ -5,6 +5,7 @@
 // the V4B board wires to the ESP32. See CwAudio.cpp.
 
 #include <stdint.h>
+#include <Arduino.h>
 
 // R4: receiver volume while the CW page or web Listen uses the audio, so the
 // level at GPIO11 does not depend on the user's volume (FT8 uses its own 50)
@@ -42,5 +43,9 @@ uint32_t audioWebBacklog(uint32_t pos);                 // Samples written but n
 uint16_t audioInputLevel();
 uint32_t audioTimingRestarts();                      // Times the sampler fell behind (samples lost)
 uint32_t audioAdcErrors();                           // Failed ADC reads                          // Mean deviation on GPIO11, ADC counts
+
+int cwTone();
+void cwSetTone(int hz);        // R6: tone placed by hand (Web Control)
+bool cwWebSpec(String &j);     // R6: passband spectrum for the browser waterfall
 
 #endif // CW_AUDIO_H

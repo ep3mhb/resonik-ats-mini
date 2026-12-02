@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Build the roadmap PDFs (A4) from docs/roadmap/roadmap.html: pages 1-2 are
-the English roadmap, 3-4 the Persian one and 5-6 the Arabic one, printed as
+"""Build the roadmap PDFs (A4) from docs/roadmap/roadmap.html: pages 1-3 are
+the English roadmap, 4-6 the Persian one and 7-9 the Arabic one, printed as
 three separate files. English is the source; Persian and Arabic follow it.
 
 Usage: build_roadmap.py [out_dir]   (default: website/)
@@ -43,8 +43,8 @@ def main():
             page.wait_for_load_state("networkidle")
             page.evaluate("document.fonts.ready")
             out_dir.mkdir(parents=True, exist_ok=True)
-            for name, pages in (("resonik-roadmap.pdf", "1-2"), ("resonik-roadmap-fa.pdf", "3-4"),
-                                ("resonik-roadmap-ar.pdf", "5-6")):
+            for name, pages in (("resonik-roadmap.pdf", "1-3"), ("resonik-roadmap-fa.pdf", "4-6"),
+                                ("resonik-roadmap-ar.pdf", "7-9")):
                 page.pdf(path=str(out_dir / name), format="A4", print_background=True,
                          prefer_css_page_size=True, page_ranges=pages)
                 print(out_dir / name)

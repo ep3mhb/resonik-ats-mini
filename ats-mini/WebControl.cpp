@@ -26,6 +26,23 @@
 #include "PageControl.h"
 #include "Memories.h"
 #include "Beacons.h"
+#include "Locator.h"
+#include "EIBI.h"
+#include <esp_heap_caps.h>
+
+// R6: a JSON string, quoted and escaped
+static void wjEsc(String &j, const char *s)
+{
+  j += '"';
+  for( ; *s ; s++)
+  {
+    unsigned char c = *s;
+    if(c == '"' || c == '\\') { j += '\\'; j += (char)c; }
+    else if(c < 0x20) j += ' ';
+    else j += (char)c;
+  }
+  j += '"';
+}
 #include "BatteryTime.h"
 #include <ESPAsyncWebServer.h>
 #include "Ft8.h"
@@ -165,6 +182,49 @@ static void webOnEvent(AsyncWebSocket *, AsyncWebSocketClient *client, AwsEventT
       client->text(j);
       return;
     }
+    // R6: "!dctr <Hz>": tone placed by hand on the waterfall (CW or Digital)
+    if(len >= 7 && !memcmp(data, "!dctr ", 6))
+    {
+      char text[12];
+      size_t n = len - 6 < sizeof(text) - 1 ? len - 6 : sizeof(text) - 1;
+      memcpy(text, data + 6, n);
+      text[n] = 0;
+      int hz = atoi(text);
+      if(currentCmd == CMD_CWDEC) cwSetTone(hz);
+      else if(currentCmd == CMD_DIGI) digiSetCentre(hz);
+      return;
+    }
+    // R6: "!prop": propagation data and Kp forecast
+    if(len >= 5 && !memcmp(data, "!prop", 5))
+    {
+      String j;
+      propagationJson(j);
+      client->text(j);
+      return;
+    }
+    // R6: "!onair": the EiBi stations on air now, LW to 30 MHz
+    if(len >= 6 && !memcmp(data, "!onair", 6))
+    {
+      const int max = 600;
+      StationSchedule *list = (StationSchedule *)heap_caps_malloc(max * sizeof(StationSchedule), MALLOC_CAP_SPIRAM);
+      String j;
+      j.reserve(64 * 1024);
+      j = "{\"oa\":[";
+      int n = list ? eibiOnAir(100, 30000, list, max) : 0;
+      for(int i = 0 ; i < n ; i++)
+      {
+        const StationSchedule &e = list[i];
+        char t[24];
+        snprintf(t, sizeof(t), "%02d%02d-%02d%02d", e.start_h, e.start_m, e.end_h, e.end_m);
+        if(i) j += ',';
+        j += '['; j += e.freq; j += ','; wjEsc(j, e.name); j += ','; wjEsc(j, e.lang); j += ',';
+        wjEsc(j, e.itu); j += ','; wjEsc(j, e.target); j += ','; wjEsc(j, t); j += ']';
+      }
+      j += "],\"oaok\":"; j += eibiAvailable() ? (clockAvailable() ? 1 : 2) : 0; j += '}';
+      if(list) heap_caps_free(list);
+      client->text(j);
+      return;
+    }
     if(len >= 5 && !memcmp(data, "!dec", 4))
     {
       decWanted = data[4] == '1';
@@ -220,6 +280,16 @@ static void webOnEvent(AsyncWebSocket *, AsyncWebSocketClient *client, AwsEventT
       return;
     }
     if(len >= 4 && !memcmp(data, "!def", 4)) { defWanted = true; memWanted = true; return; }
+    // R6: "!qth LL58qd" sets the radio's locator ("!qth " clears it)
+    if(len >= 5 && !memcmp(data, "!qth ", 5))
+    {
+      char text[8];
+      size_t n = len - 5 < sizeof(text) - 1 ? len - 5 : sizeof(text) - 1;
+      memcpy(text, data + 5, n);
+      text[n] = 0;
+      locatorSetFromWeb(text);
+      return;
+    }
     if(len >= 5 && !memcmp(data, "!mute", 5))
     {
       // "!mute0" normal, "!mute4" 4 steps quieter, "!mute8" ... ("!mute1" = 8, as before)
@@ -689,6 +759,7 @@ static void webSendPanel(bool force)
   // time zone in minutes: the page shows UTC and local time (Mohammad, 21 Nov)
   j += ",\"ck\":"; j += clockAvailable() ? (int)((time(NULL) % 86400) / 60) : -1;
   j += ",\"tz\":"; j += (int)getCurrentUTCOffset() * 15;
+  j += ",\"qth\":\""; j += qthLocator; j += '"';   // R6: the radio keeps the locator
   j += ",\"dp\":"; j += dp;
   j += ",\"dc\":"; j += dp == 1 ? ft8WebChannel() : dp == 3 ? digiWebMode() : 0;
   j += '}';
@@ -1001,7 +1072,7 @@ bool webControlTick()
       for(int i = 0; i < ft8ChannelCount(); i++)
       {
         if(i) dl += ',';
-        dl += "[\""; dl += ft8ChannelName(i); dl += "\","; dl += ft8ChannelIsFt4(i) ? 1 : 0; dl += ']';
+        dl += "[\""; dl += ft8ChannelName(i); dl += "\","; dl += ft8ChannelKind(i); dl += ']';
       }
       dl += "],\"dg\":[";
       for(int i = 0; i < digiModeCount(); i++) { if(i) dl += ','; dl += '"'; dl += digiModeName(i); dl += '"'; }
@@ -1049,13 +1120,23 @@ bool webControlTick()
     }
     else if(currentCmd == CMD_CWDEC)
     {
+      // R6: the passband spectrum twice a second, for the waterfall
+      static uint32_t lastSp = 0;
+      if(now - lastSp >= 500 && ws.availableForWriteAll())
+      {
+        lastSp = now;
+        String sp;
+        if(cwWebSpec(sp)) ws.textAll(sp);
+      }
       char t[100];
       int wpm;
       cwWebText(t, sizeof(t), &wpm);
       if(cwLast != t)
       {
         cwLast = t;
-        j = "{\"dg\":{\"m\":\"CW\",\"c\":";
+        j = "{\"dg\":{\"m\":\"CW\",\"tn\":";
+        j += cwTone();
+        j += ",\"c\":";
         j += wpm;
         j += ",\"t\":\"";
         for(const char *c = t; *c; c++) if(*c >= 32 && *c != '"' && *c != '\\') j += *c;

@@ -32,6 +32,8 @@
 #include "CwAudio.h"
 #include "Ft8.h"
 #include "Ft8Rx.h"
+#include "Resonik.h"
+#include "Locator.h"
 
 #include <sys/time.h>
 #include <esp_heap_caps.h>
@@ -54,7 +56,7 @@ static volatile uint32_t generation = 0;  // Bumped on every start and band chan
 static uint32_t cpuSaved = 0;
 static int channel = 2;                   // 40 m until a band says otherwise
 static int wantChannel = -1;              // R5: channel asked for from Web Control
-static volatile bool wantFt4 = false;     // Protocol of the channel; the worker switches
+static volatile int wantKind = 0;         // Protocol of the channel (0 FT8, 1 FT4, 2 FT2); the worker switches
 static volatile int wantRate = Ft8Rx::FS;  // R5: sample rate (Decoder Audio setting); the worker switches
 
 // Timing without a clock: our timer plus an offset found from the signals
@@ -75,7 +77,7 @@ static uint32_t capDoneRate = 0, capDoneRestarts = 0;
 static int capDoneDecoded = -1;
 static int64_t rateUs = 0;
 static uint32_t rateWritten = 0, rateNow = 0, restartsAtEdge = 0;
-static bool capDoneFt4 = false;
+static int capDoneKind = 0;
 
 static void capPush(const int16_t *s, uint32_t n)
 {
@@ -103,7 +105,7 @@ static void capEdge(int64_t slotStartMs, bool whole)
     capDoneStartMs = capStartMs;
     capDoneRate = rateNow;
     capDoneRestarts = audioTimingRestarts() - restartsAtEdge;
-    capDoneFt4 = ft8.ft4();
+    capDoneKind = ft8.kind();
     capDoneDecoded = -1;
     capFill ^= 1;
     capHave = true;
@@ -124,7 +126,7 @@ bool ft8CaptureGet(const int16_t **data, uint32_t *n, char *info, size_t infoSiz
   struct tm tm;
   gmtime_r(&t, &tm);
   snprintf(info, infoSize, "%s slot %02d%02d%02d UTC%s, %lu samples, measured %lu Hz, %lu restarts, %d decoded",
-    capDoneFt4 ? "FT4" : "FT8", tm.tm_hour, tm.tm_min, tm.tm_sec, clockAvailable() ? "" : " (no clock)",
+    capDoneKind == 2 ? "FT2" : capDoneKind ? "FT4" : "FT8", tm.tm_hour, tm.tm_min, tm.tm_sec, clockAvailable() ? "" : " (no clock)",
     (unsigned long)*n, (unsigned long)capDoneRate, (unsigned long)capDoneRestarts, capDoneDecoded);
   return(true);
 }
@@ -134,14 +136,20 @@ static inline void capEdge(int64_t, bool) {}
 bool ft8CaptureGet(const int16_t **, uint32_t *, char *, size_t) { return(false); }
 #endif
 
-// Milliseconds on the time line the slots are cut from
+// Milliseconds on the time line the slots are cut from. R6: with a clock the
+// decoded signals still fine-tune it (offsetMs), as WSJT-X users watch DT.
+static bool slotUsesClock = false;     // Chosen when the page opens
+static uint8_t emptySlots = 0;         // Slots in a row with nothing decoded
+static volatile int16_t lastDtMs = 0;  // Median DT - 0.5 s of the last decoded slot
+static volatile bool haveDt = false;
+
 static int64_t slotClockMs()
 {
-  if(clockAvailable())
+  if(slotUsesClock)
   {
     struct timeval tv;
     gettimeofday(&tv, nullptr);
-    return((int64_t)tv.tv_sec * 1000 + tv.tv_usec / 1000);
+    return((int64_t)tv.tv_sec * 1000 + tv.tv_usec / 1000 + slotSync.offsetMs);
   }
   return((int64_t)millis() + slotSync.offsetMs);
 }
@@ -149,11 +157,40 @@ static int64_t slotClockMs()
 // After a slot without a clock: line up with the stations heard, or move on
 static void syncAfterSlot(const Ft8Rx::Msg *found, int n)
 {
-  if(clockAvailable()) { slotSync.state = Ft8Sync::UTC; return; }
-  if(slotSync.state == Ft8Sync::UTC) slotSync.state = Ft8Sync::SEARCH;
-  if(slotSync.afterSlot<Ft8Rx::Msg, Ft8Rx::edgeCorrectionMs>(found, n, ft8.ft4()))
+  if(n > 0)
+  {
+    lastDtMs = (int16_t)Ft8Rx::edgeCorrectionMs(found, n);
+    haveDt = true;
+    emptySlots = 0;
+  }
+  else if(emptySlots < 255) emptySlots++;
+
+  if(slotSync.state == Ft8Sync::UTC)
+  {
+    // R6: the clock is only a starting point. Signals heard pull the slot
+    // edges onto the band (half the error each slot, ignoring under 0.1 s), so
+    // a clock that is off by a second or two still decodes.
+    if(n > 0)
+    {
+      int32_t fix = lastDtMs / 2;
+      if(fix > -100 && fix < 100) fix = 0;
+      if(fix) { slotSync.offsetMs -= fix; generation++; }
+      return;
+    }
+    // Eight slots without a single decode while the clock is trusted: the
+    // clock may be far off, so search the band as without a clock (the band
+    // may also just be quiet; the search costs nothing then)
+    if(emptySlots >= 8) { slotSync.state = Ft8Sync::SEARCH; emptySlots = 0; }
+    else return;
+  }
+  if(slotSync.afterSlot<Ft8Rx::Msg, Ft8Rx::edgeCorrectionMs>(found, n, ft8.kind()))
     generation++;                         // Start again on the moved edge
 }
+
+// R6: for the page and the browser: the slot edge correction in ms, the last
+// median DT error, and whether the slots follow the clock
+int32_t ft8ClockOffsetMs() { return(slotSync.offsetMs); }
+bool ft8LastDt(int16_t *ms) { if(haveDt) *ms = lastDtMs; return(haveDt); }
 
 // Shared with the worker (under lock)
 typedef struct
@@ -278,7 +315,7 @@ static void work(void *)
 
     uint32_t written = audioFt8Written();
 
-    if(gen != generation && (ft8.ft4() != wantFt4 || ft8.rate() != wantRate) && !ft8.begin(wantFt4, wantRate))
+    if(gen != generation && (ft8.kind() != wantKind || ft8.rate() != wantRate) && !ft8.begin(wantKind, wantRate))
     {
       // Out of memory switching protocol: try again shortly
       vTaskDelay(pdMS_TO_TICKS(200));
@@ -363,9 +400,9 @@ static bool start()
   int ch = wantChannel >= 0 ? wantChannel : ft8ChannelOfCurrent();
   wantChannel = -1;
   if(ch >= 0) channel = ch;
-  wantFt4 = ft8ChannelIsFt4(channel);
+  wantKind = ft8ChannelKind(channel);
   wantRate = decoderSampleRate();
-  if(!ring || !ft8.begin(wantFt4, wantRate))
+  if(!ring || !ft8.begin(wantKind, wantRate))
   {
     statusShow("FT8", "Not enough memory");
     return(false);
@@ -383,7 +420,12 @@ static bool start()
   wfHead = wfCount = 0;
   lastDecoded = -1;
   xSemaphoreGive(lock);
-  slotSync.state = clockAvailable() ? Ft8Sync::UTC : Ft8Sync::SEARCH;
+  slotUsesClock = clockAvailable();
+  slotSync.state = slotUsesClock ? Ft8Sync::UTC : Ft8Sync::SEARCH;
+  slotSync.offsetMs = 0;
+  emptySlots = 0;
+  haveDt = false;
+  netQuickTimeCheck();   // R6: fresh time before the page switches Wi-Fi off
 
   audioFt8Ring(ring, RING_SAMPLES, wantRate);
   openedAt = millis();
@@ -411,17 +453,20 @@ void ft8PageOpen()
 }
 
 // The page goes to another FT8 or FT4 channel
+static void hopReset();
+
 static void goChannel(int ch)
 {
+  hopReset();
   channel = ch;
-  bool wasFt4 = wantFt4;
-  wantFt4 = ft8ChannelIsFt4(channel);
+  int wasKind = wantKind;
+  wantKind = ft8ChannelKind(channel);
   ft8SelectChannel(channel);
   audioForFt8();
   // Without a clock the edges found hold on every band: FT8 edges (every
   // 15 s) are FT4 edges too, but FT4 edges (every 7.5 s) may be half an FT8
   // slot off, so going from FT4 to FT8 looks for them again
-  if(slotSync.state == Ft8Sync::LOCKED && wasFt4 && !wantFt4) slotSync.state = Ft8Sync::SEARCH;
+  if(slotSync.state == Ft8Sync::LOCKED && wasKind > wantKind) slotSync.state = Ft8Sync::SEARCH;
   // The list and the waterfall belong to the band that was left
   xSemaphoreTake(lock, portMAX_DELAY);
   wfHead = wfCount = 0;
@@ -458,7 +503,7 @@ bool ft8WebBatch(uint32_t *seen, String &j)
   xSemaphoreTake(lock, portMAX_DELAY);
   *seen = batchSerial;
   j = "{\"dec\":{\"m\":\"";
-  j += wantFt4 ? "FT4" : "FT8";
+  j += wantKind == 2 ? "FT2" : wantKind ? "FT4" : "FT8";
   j += "\",\"k\":";
   j += wantRate / 2000;
   j += ",\"slot\":";
@@ -499,6 +544,74 @@ void ft8Clear()
   xSemaphoreGive(lock);
 }
 
+//
+// R6: Hop. With FT8 Hop on, a channel that decodes fewer than three messages
+// in eight slots (two minutes of FT8, one of FT4) gives way to the next one of
+// the same kind whose band is not rated Poor by hamqsl.com for day or night
+// at your locator (or by the clock without a locator). The radio stays where
+// stations are heard.
+//
+uint8_t ft8HopIdx = 0;                     // Setting: 0 Off, 1 On
+static uint8_t hopCounts[8];
+static int hopSlots = 0;
+
+static int hopGroup(int ch)
+{
+  uint32_t f = ft8ChannelFreq(ch);
+  return(f < 8000000 ? 0 : f < 15000000 ? 1 : f < 22000000 ? 2 : 3);   // hamqsl groups
+}
+
+static bool hopOpen(int ch)
+{
+  const PropData *p = propagationData();
+  if(!p->valid) return(true);
+  bool day;
+  float lat, lon;
+  time_t now = time(NULL);
+  if(clockAvailable() && locToLatLon(qthLocator, &lat, &lon)) day = sunElevation(lat, lon, (uint32_t)now) > -6;
+  else
+  {
+    struct tm tm;
+    time_t loc = now + getCurrentUTCOffset() * 15 * 60;
+    gmtime_r(&loc, &tm);
+    day = tm.tm_hour >= 7 && tm.tm_hour < 18;
+  }
+  PropCond c = day ? p->day[hopGroup(ch)] : p->night[hopGroup(ch)];
+  return(c != PROP_POOR);
+}
+
+static void hopReset() { hopSlots = 0; memset(hopCounts, 0, sizeof(hopCounts)); }
+
+static bool hopTick()
+{
+  static uint32_t seen = 0;
+  if(!ft8HopIdx) { seen = batchSerial; return(false); }
+  if(seen == batchSerial) return(false);
+  seen = batchSerial;
+  int n = lastDecoded < 0 ? 0 : lastDecoded;
+  hopCounts[hopSlots % 8] = n > 255 ? 255 : n;
+  hopSlots++;
+  if(hopSlots < 8) return(false);
+  int total = 0;
+  for(int i = 0 ; i < 8 ; i++) total += hopCounts[i];
+  if(total >= 3) return(false);
+  // Next channel of the same kind (FT8 or FT4) on an open band
+  int count = ft8ChannelCount(), next = channel;
+  int kind = ft8ChannelKind(channel);
+  for(int k = 1 ; k < count ; k++)
+  {
+    int c = (channel + k) % count;
+    if(ft8ChannelKind(c) != kind) continue;
+    if(!hopOpen(c)) continue;
+    next = c;
+    break;
+  }
+  hopReset();
+  if(next == channel) return(false);
+  goChannel(next);
+  return(true);
+}
+
 bool ft8Tick()
 {
   bool want = currentCmd == CMD_FT8 && !sleepOn();
@@ -515,6 +628,9 @@ bool ft8Tick()
     return(true);
   }
   if(!pageActive) return(false);
+
+  // R6: band hopping
+  if(hopTick()) return(true);
 
   // R5: Decoder Audio changed (from Web Control) while the page is open:
   // start afresh at the new rate, as on a band change
@@ -610,8 +726,8 @@ void drawFt8Page()
   char buf[40];
   struct timeval tv;
   gettimeofday(&tv, nullptr);
-  const bool ft4 = wantFt4;
-  const int slotMs = ft4 ? 7500 : 15000;
+  const bool ft4 = wantKind != 0;
+  const int slotMs = wantKind == 2 ? 3750 : ft4 ? 7500 : 15000;
   int64_t ms = slotClockMs();
   int msIn = (int)(ms % slotMs);
   uint32_t slotNow = (uint32_t)(ms / slotMs);
@@ -623,21 +739,39 @@ void drawFt8Page()
   spr.setTextDatum(ML_DATUM);
   spr.setTextColor(0xFFFF);
   spr.setTextColor(ft4 ? FT_YELLOW : 0xFFFF);
-  spr.drawString(ft4 ? "FT4" : "FT8", 10, 14, uiFont(false));
+  spr.drawString(wantKind == 2 ? "FT2" : ft4 ? "FT4" : "FT8", 10, 14, uiFont(false));
   spr.setTextColor(FT_MUTED);
   spr.drawString(ft8ChannelName(channel), 48, 14, uiFont(true));
+  if(ft8HopIdx)
+  {
+    // R6: hopping between the bands that are open
+    spr.setTextColor(FT_GREEN);
+    spr.drawString("HOP", 48, 23, &lgfx::fonts::Font0);
+  }
   snprintf(buf, sizeof(buf), "%lu.%03lu", (unsigned long)(currentFrequency / 1000000), (unsigned long)(currentFrequency / 1000 % 1000));
   spr.setTextColor(FT_YELLOW);
   if(ft4) spr.setTextColor(0xFFFF);
   spr.drawString(buf, 88, 15, &lgfx::fonts::FreeSansBold12pt7b);
   spr.setTextDatum(MR_DATUM);
-  if(clockAvailable())
+  if(slotUsesClock && slotSync.state == Ft8Sync::UTC)
   {
+    // R6: UTC, or how far the band has pulled the clock (yellow over 0.5 s)
     struct tm tm;
     time_t t = tv.tv_sec;
     gmtime_r(&t, &tm);
-    snprintf(buf, sizeof(buf), "%02d:%02d:%02d UTC", tm.tm_hour, tm.tm_min, tm.tm_sec);
-    spr.setTextColor(0xFFFF);
+    int32_t off = slotSync.offsetMs;
+    if(off >= 150 || off <= -150)
+      snprintf(buf, sizeof(buf), "%02d:%02d:%02d %+.1fs", tm.tm_hour, tm.tm_min, tm.tm_sec, off / 1000.0f);
+    else
+      snprintf(buf, sizeof(buf), "%02d:%02d:%02d UTC", tm.tm_hour, tm.tm_min, tm.tm_sec);
+    spr.setTextColor(off >= 500 || off <= -500 ? FT_YELLOW : 0xFFFF);
+  }
+  else if(slotUsesClock)
+  {
+    // R6: nothing decoded for a while with the clock: searching the band
+    bool locked = slotSync.state == Ft8Sync::LOCKED;
+    snprintf(buf, sizeof(buf), locked ? "Synced to band" : "Clock off? syncing");
+    spr.setTextColor(locked ? FT_GREEN : FT_YELLOW);
   }
   else
   {
@@ -694,7 +828,7 @@ void drawFt8Page()
     const char *l1, *l2 = nullptr;
     snprintf(buf, sizeof(buf), "First slot in %d s", (slotMs - msIn + 999) / 1000);
     if(audioInputLevel() < 2) { l1 = "No audio on the decoder input"; l2 = "V4B board needed; unplug headphones"; }
-    else if(!clockAvailable() && slotSync.state != Ft8Sync::LOCKED) { l1 = "Finding the slot timing"; l2 = "No clock: lining up with the stations heard"; }
+    else if(slotSync.state == Ft8Sync::SEARCH) { l1 = "Finding the slot timing"; l2 = slotUsesClock ? "Lining up with the stations heard" : "No clock: lining up with the stations heard"; }
     else if(decoded < 0) { l1 = "Listening"; l2 = collecting ? "Decoding at the end of this slot" : buf; }
     else { l1 = "Nothing decoded yet"; l2 = "Check the antenna, or try another band"; }
     spr.setTextDatum(MC_DATUM);

@@ -19,6 +19,8 @@
 #include "WifiSetup.h"
 #include "UpdateNotice.h"
 #include "FreqPad.h"
+#include "Locator.h"
+#include "OnAir.h"
 #include "DigiPage.h"
 #include "BandView.h"
 
@@ -87,9 +89,10 @@ Band bands[] =
 int getTotalBands() { return(ITEM_COUNT(bands)); }
 Band *getCurrentBand() { return(&bands[bandIdx]); }
 
-static int findBand(uint32_t freq, uint8_t mode, int preferredBand)
+static int findBand(uint32_t freq, uint8_t mode, int preferredBand, int8_t preferredMode)
 {
   if(preferredBand >= 0 && preferredBand < getTotalBands() &&
+     (preferredMode < 0 || bands[preferredBand].defaultMode == preferredMode) &&
      isFreqInBand(&bands[preferredBand], freq)) return preferredBand;
 
   int best = -1;
@@ -98,6 +101,7 @@ static int findBand(uint32_t freq, uint8_t mode, int preferredBand)
   for(int i = 0; i < getTotalBands(); i++)
   {
     const Band &band = bands[i];
+    if(preferredMode >= 0 && band.defaultMode != preferredMode) continue;
     if(!isFreqInBand(&band, freq)) continue;
     const uint32_t width = band.maximumFreq - band.minimumFreq;
     // Equal widths prefer the default mode; otherwise keep table order.
@@ -134,7 +138,8 @@ static int findBand(uint32_t freq, uint8_t mode, int preferredBand)
 #define MENU_FREQPAD     16  // RESONIK R5
 #define MENU_BANDVIEW    17  // RESONIK R5
 #define MENU_AUTOSTORE   18  // RESONIK R5
-#define MENU_SETTINGS    19
+#define MENU_ONAIR       19  // RESONIK R6
+#define MENU_SETTINGS    20
 
 int8_t menuIdx = MENU_VOLUME;
 
@@ -159,6 +164,7 @@ static const char *menu[] =
   "Freq Entry",
   "Band View",
   "Auto-Store",
+  "On Air",
   "Settings",
 };
 
@@ -206,10 +212,16 @@ static const char *menu[] =
 #define MENU_DIGI         37  // RESONIK R5
 #define MENU_DECAUDIO     38  // RESONIK R5
 #define MENU_BLEPOWER     39  // RESONIK R5
-#define MENU_ABOUT        40
+#define MENU_QTH          40  // RESONIK R6
+#define MENU_AMP_CLASS    41  // Upstream v2.48
+#define MENU_FT8HOP       42  // RESONIK R6
+#define MENU_ABOUT        43
 // RESONIK R4: Wi-Fi mode, Wi-Fi Power and joining a network are one item,
 // "Wi-Fi" (MENU_WIFIMODE), which opens the Wi-Fi page (WifiSetup.cpp)
 
+
+static const char *const ampClassDesc[] = { "AB", "D" };   // Upstream v2.48
+static const char *const ft8HopDesc[] = { "Off", "On" };     // R6
 
 static uint8_t updateFwIdx = 0;
 static const char *const updateFwActions[] = {"Check", "Update"};
@@ -258,6 +270,9 @@ static const char *settings[] =
   "Digital",
   "Dec. Audio",
   "BT Power",
+  "Locator",
+  "Amp Class",
+  "FT8 Hop",
   "About",
 };
 
@@ -297,6 +312,7 @@ static const TileEntry tileAudio[] =
   { TI_VOLUME, MENU_VOLUME }, { TI_AGC, MENU_AGC_ATT }, { TI_ATT, TILE_SET | MENU_AUTOATT },
   { TI_AVC, MENU_AVC }, { TI_STEREO, TILE_SET | MENU_FM_STEREO },
   { TI_SOFTMUTE, MENU_SOFTMUTE }, { TI_SQUELCH, MENU_SQUELCH },
+  { TI_VOLUME, TILE_SET | MENU_AMP_CLASS },
 };
 static const TileEntry tileMemory[] =
 {
@@ -305,11 +321,11 @@ static const TileEntry tileMemory[] =
 };
 static const TileEntry tileHam[] =
 {
-  { TI_BANDPLAN, TILE_SET | MENU_BANDPLAN }, { TI_BEACON, MENU_BEACONS },
+  { TI_BANDPLAN, TILE_SET | MENU_BANDPLAN }, { TI_BEACON, MENU_BEACONS }, { TI_PROP, MENU_ONAIR },
   { TI_FORK, TILE_SET | MENU_CALIBRATION }, { TI_CWDEC, TILE_SET | MENU_CWDEC },
-  { TI_CWSTRIP, TILE_SET | MENU_CWSTRIP }, { TI_FT8, TILE_SET | MENU_FT8 },
+  { TI_CWSTRIP, TILE_SET | MENU_CWSTRIP }, { TI_FT8, TILE_SET | MENU_FT8 }, { TI_SCANNER, TILE_SET | MENU_FT8HOP },
   { TI_LOG, TILE_SET | MENU_DIGI }, { TI_PERF, TILE_SET | MENU_DECAUDIO },
-  { TI_DOWNLOAD, TILE_SET | MENU_LOADEIBI },
+  { TI_DOWNLOAD, TILE_SET | MENU_LOADEIBI }, { TI_GLOBE, TILE_SET | MENU_QTH },
   { TI_GLOBE, TILE_SET | MENU_BPAREA }, { TI_PROP, TILE_SET | MENU_PROPAG },
 };
 static const TileEntry tileDisplay[] =
@@ -508,7 +524,7 @@ const char *const fmStereoDesc[] = { "Auto", "Mono" };
 
 int getTotalFMStereoModes() { return(ITEM_COUNT(fmStereoDesc)); }
 
-bool audioClamp = true;
+bool audioClamp = AUDIO_MUTE >= 0;
 
 uint8_t dspPatchesIdx = DSP_PATCHES_DEFAULT;
 
@@ -703,7 +719,7 @@ int getTotalUILayouts() { return(ITEM_COUNT(uiLayoutDesc)); }
 
 uint8_t usbModeIdx = USB_OFF;
 const char *const usbModeDesc[] =
-{ "Off", "Ad hoc", "CAT TS-480" };
+{ "Off", "Ad hoc", "CAT TS-2000", "FM-DX" };
 
 int getTotalUSBModes() { return(ITEM_COUNT(usbModeDesc)); }
 
@@ -713,7 +729,7 @@ int getTotalUSBModes() { return(ITEM_COUNT(usbModeDesc)); }
 
 uint8_t tcpModeIdx = TCP_OFF;
 const char *const tcpModeDesc[] =
-{ "Off", "Ad hoc", "CAT TS-480" };
+{ "Off", "Ad hoc", "CAT TS-2000", "FM-DX" };
 
 int getTotalTCPModes() { return(ITEM_COUNT(tcpModeDesc)); }
 
@@ -724,7 +740,7 @@ int getTotalTCPModes() { return(ITEM_COUNT(tcpModeDesc)); }
 uint8_t bleModeIdx = BLE_OFF;
 static uint8_t bleModeMenuIdx = BLE_OFF;
 const char *const bleModeDesc[] =
-{ "Off", "Ad hoc", "CAT TS-480", "HID", "Unpair All" };
+{ "Off", "Ad hoc", "CAT TS-2000", "FM-DX", "HID", "Unpair All" };
 
 int getTotalBluetoothModes() { return(ITEM_COUNT(bleModeDesc)); }
 
@@ -851,32 +867,32 @@ static uint8_t getMaxFreqInputPos()
 
 static const Bandwidth fmBandwidths[] =
 {
-  { 0, "Auto" }, // Automatic - default
-  { 1, "110k" }, // Force wide (110 kHz) channel filter.
-  { 2, "84k"  },
-  { 3, "60k"  },
-  { 4, "40k"  }
+  { 0, "Auto", 0 }, // Automatic - default
+  { 1, "110k", 110000 }, // Force wide (110 kHz) channel filter.
+  { 2, "84k", 84000 },
+  { 3, "60k", 60000 },
+  { 4, "40k", 40000 }
 };
 
 static const Bandwidth ssbBandwidths[] =
 {
-  { 4, "0.5k" },
-  { 5, "1.0k" },
-  { 0, "1.2k" },
-  { 1, "2.2k" },
-  { 2, "3.0k" },
-  { 3, "4.0k" }
+  { 4, "0.5k", 500 },
+  { 5, "1.0k", 1000 },
+  { 0, "1.2k", 1200 },
+  { 1, "2.2k", 2200 },
+  { 2, "3.0k", 3000 },
+  { 3, "4.0k", 4000 }
 };
 
 static const Bandwidth amBandwidths[] =
 {
-  { 4, "1.0k" },
-  { 5, "1.8k" },
-  { 3, "2.0k" },
-  { 6, "2.5k" },
-  { 2, "3.0k" },
-  { 1, "4.0k" },
-  { 0, "6.0k" }
+  { 4, "1.0k", 1000 },
+  { 5, "1.8k", 1800 },
+  { 3, "2.0k", 2000 },
+  { 6, "2.5k", 2500 },
+  { 2, "3.0k", 3000 },
+  { 1, "4.0k", 4000 },
+  { 0, "6.0k", 6000 }
 };
 
 static const Bandwidth *bandwidths[5] =
@@ -924,6 +940,11 @@ int cwPitch()
   }
 }
 
+const Bandwidth *getDefaultBandwidth()
+{
+  return(&bandwidths[currentMode][defaultBwIdx[currentMode]]);
+}
+
 static void setBandwidth()
 {
   uint8_t idx = getCurrentBandwidth()->idx;
@@ -946,6 +967,88 @@ static void setBandwidth()
       rx.setSSBSidebandCutoffFilter(idx==0 || idx==4 || idx==5? 0 : 1);
       break;
   }
+}
+
+static int findBandwidth(uint8_t mode, uint32_t hz)
+{
+  for(int i = 0; i <= getLastBandwidth(mode); i++)
+    if(bandwidths[mode][i].hz == hz) return i;
+  return -1;
+}
+
+// R6: apply the current band's filter again after its index was changed
+// directly (the beacon filter in Resonik.cpp)
+void bandwidthReapply() { setBandwidth(); }
+
+bool setBandwidthHz(uint32_t hz)
+{
+  const int idx = findBandwidth(currentMode, hz);
+  if(idx < 0) return false;
+  if(idx != getCurrentBandwidthIdx())
+  {
+    bands[bandIdx].bandwidthIdx = idx;
+    setBandwidth();
+    prefsRequestSave(SAVE_CUR_BAND);
+  }
+  return true;
+}
+
+static void showScanMessage()
+{
+  clearStationInfo();
+  rssi = snr = 0;
+  drawScreen();
+  drawMessage("Scanning...");
+}
+
+static bool resolveScanSettings(uint32_t from, uint32_t to, uint32_t step, uint32_t bandwidth,
+                                int &scanBand, int &bandwidthIdx)
+{
+  if(!step || from > to) return false;
+  scanBand = -1;
+  for(int i = 0; i < getTotalBands(); i++)
+  {
+    if(bands[i].defaultMode != FM && bands[i].defaultMode != AM) continue;
+    if(!isFreqInBand(&bands[i], from) || !isFreqInBand(&bands[i], to)) continue;
+    scanBand = i;
+    break;
+  }
+  if(scanBand < 0) return false;
+  const uint8_t mode = bands[scanBand].defaultMode;
+  const uint32_t resolution = mode == FM ? 10000 : 1000;
+  if(from % resolution || step % resolution) return false;
+  if(!bandwidth) bandwidth = bandwidths[mode][defaultBwIdx[mode]].hz;
+  bandwidthIdx = findBandwidth(mode, bandwidth);
+  return bandwidthIdx >= 0;
+}
+
+bool scanBandRange(uint32_t from, uint32_t to, uint32_t step, uint32_t bandwidth,
+                   ScanSample sample, void *context)
+{
+  int scanBand, bandwidthIdx;
+  if(!sample || !resolveScanSettings(from, to, step, bandwidth, scanBand, bandwidthIdx)) return false;
+  const uint8_t mode = bands[scanBand].defaultMode;
+
+  showScanMessage();
+  const int savedBandIdx = bandIdx;
+  const Band savedBand = bands[scanBand];
+  const uint32_t savedFrequency = currentFrequency;
+  const bool savedMute = muteOn(MUTE_MAIN);
+  // Keep audio muted through both band selections and the sweep.
+  muteOn(MUTE_MAIN, true);
+  bands[scanBand].bandMode = mode;
+  bands[scanBand].currentFreq = from;
+  bands[scanBand].currentStepIdx = defaultStepIdx[mode];
+  bands[scanBand].bandwidthIdx = bandwidthIdx;
+  selectBand(scanBand, false);
+  seekStop = false;
+  const bool complete = scanSweep(from, to, step, sample, context);
+
+  bands[scanBand] = savedBand;
+  bands[savedBandIdx].currentFreq = savedFrequency;
+  selectBand(savedBandIdx, false);
+  muteOn(MUTE_MAIN, savedMute);
+  return complete;
 }
 
 // Seek mode. Pass true to toggle, false to return the current one
@@ -1113,11 +1216,7 @@ static void clickScan(bool shortPress)
 {
   if(shortPress)
   {
-    // Clear stale parameters
-    clearStationInfo();
-    rssi = snr = 0;
-    drawScreen();
-    drawMessage("Scanning...");
+    showScanMessage();
     scanRun(currentFrequency, currentMode == FM ? 100000 : 10000);
   }
   else currentCmd = CMD_NONE;
@@ -1464,17 +1563,27 @@ bool selectVfo(uint8_t index)
   return true;
 }
 
-bool setVfoFrequency(uint8_t index, uint32_t freq)
+bool applyFrequency(uint32_t freq)
 {
-  if(index > 1) return false;
+  if(!updateFrequency(freq, false)) return false;
+  clearStationInfo();
+  identifyFrequency(currentFrequency);
+  return true;
+}
+
+bool setVfoFrequency(uint8_t index, uint32_t freq, int8_t preferredMode)
+{
+  if(index > 1 || preferredMode < -1 || preferredMode >= getTotalModes()) return false;
   const VfoState previous = getVfo(index);
   VfoState vfo = previous;
-  const int band = findBand(freq, vfo.mode, vfo.band);
+  const int band = findBand(freq, vfo.mode, vfo.band, preferredMode);
   if(band < 0) return false;
   vfo.band = band;
-  if((vfo.mode == FM) != (bands[vfo.band].bandType == FM_BAND_TYPE))
-  {
+  if(preferredMode >= 0) vfo.mode = preferredMode;
+  else if((vfo.mode == FM) != (bands[vfo.band].bandType == FM_BAND_TYPE))
     vfo.mode = bands[vfo.band].defaultMode;
+  if(vfo.mode != previous.mode)
+  {
     vfo.stepIdx = defaultStepIdx[vfo.mode];
     vfo.bandwidthIdx = defaultBwIdx[vfo.mode];
   }
@@ -1491,11 +1600,9 @@ bool setVfoFrequency(uint8_t index, uint32_t freq)
     prefsRequestSave(SAVE_CUR_BAND);
     return true;
   }
-  if(vfo.band == bandIdx)
+  if(vfo.band == bandIdx && vfo.mode == currentMode)
   {
-    if(!updateFrequency(vfo.freq, false)) return false;
-    clearStationInfo();
-    identifyFrequency(currentFrequency);
+    if(!applyFrequency(vfo.freq)) return false;
     vfos[index] = captureVfo();
     prefsRequestSave(SAVE_CUR_BAND);
     return true;
@@ -1827,6 +1934,7 @@ static void clickMenuItem(int cmd, bool shortPress)
     case MENU_FREQPAD:  freqPadOpen();              break;
     case MENU_BANDVIEW: bandViewOpen();             break;
     case MENU_AUTOSTORE: currentCmd = CMD_NONE; autoStoreRun(); break;
+    case MENU_ONAIR:    onAirOpen();                break;
     case MENU_SQUELCH:  currentCmd = CMD_SQUELCH;   break;
     case MENU_VOLUME:   currentCmd = CMD_VOLUME;    break;
     case MENU_VFO:      clickVfo(shortPress);       break;
@@ -1911,7 +2019,10 @@ static void clickSettings(int cmd, bool shortPress)
     case MENU_UPDNOTICE:  currentCmd = CMD_UPDSET;    break;
     case MENU_BATTDISP:   currentCmd = CMD_BATTDISP;  break;
     case MENU_DIGI:       digiPageOpen();             break;
+    case MENU_QTH:        locatorOpen();              break;
     case MENU_DECAUDIO:   currentCmd = CMD_DECAUDIO;  break;
+    case MENU_AMP_CLASS:  currentCmd = CMD_AMP_CLASS; break;
+    case MENU_FT8HOP:     currentCmd = CMD_FT8HOP;    break;
     case MENU_BLEPOWER:   currentCmd = CMD_BLEPOWER;  break;
     case MENU_BANDPLAN:   currentCmd = CMD_BANDPLAN;  break;
     case MENU_BPAREA:     currentCmd = CMD_BPAREA;    break;
@@ -1922,14 +2033,9 @@ static void clickSettings(int cmd, bool shortPress)
     case MENU_FT8:        ft8PageOpen();              break;
     case MENU_CWSTRIP:    currentCmd = CMD_CWSTRIP;   break;
     case MENU_PROPAG:
-      if(getWiFiStatus() >= 2)
-      {
-        statusShow("Propagation", "Loading...", 0);
-        drawScreen();
-        if(!propagationFetch()) statusShow("Propagation", "No answer from hamqsl.com");
-        else statusShow("");
-      }
+      // R6: fetched in the background; the page shows progress and errors
       currentCmd = CMD_PROPAG;
+      propagationOpen();
       break;
     case MENU_UPDATEFW:
       updateFwIdx = 0;
@@ -2000,6 +2106,8 @@ bool doSideBar(uint16_t cmd, int16_t enc, int16_t enca)
       break;
     case CMD_UPDNOTICE:  updNoticeTurn(scrollDirection * enc); break;
     case CMD_FREQPAD:    freqPadTurn(scrollDirection * enc); break;
+    case CMD_LOCATOR:    locatorTurn(scrollDirection * enc); break;
+    case CMD_ONAIR:      onAirTurn(scrollDirection * enc); break;
     case CMD_BANDVIEW:   bandViewTurn(scrollDirection * enc); break;
     case CMD_WIZARD:     wizardTurn(scrollDirection * enc); break;
     case CMD_BATTDISP:
@@ -2009,6 +2117,12 @@ bool doSideBar(uint16_t cmd, int16_t enc, int16_t enca)
     case CMD_DECAUDIO:
       decAudioIdx = wrap_range(decAudioIdx, scrollDirection * enc, 0, 1);
       prefsRequestSave(SAVE_SETTINGS);
+      break;
+    case CMD_AMP_CLASS:
+      if(enc && setAmpClassD(!ampClassD)) prefsRequestSave(SAVE_SETTINGS);
+      break;
+    case CMD_FT8HOP:
+      if(enc) { ft8HopIdx = !ft8HopIdx; prefsRequestSave(SAVE_SETTINGS); }
       break;
     case CMD_BPAREA:
       bandPlanArea = wrap_range(bandPlanArea, scrollDirection * enc, 0, BP_AREA_COUNT - 1);
@@ -2077,18 +2191,26 @@ bool clickHandler(uint16_t cmd, bool shortPress)
   {
     case CMD_MENU:     clickMenu(menuIdx, shortPress);break;
     case CMD_CWDEC:
-      // CW decoder page: click clears the text, a short press leaves
+      // CW decoder page: R6: click steps through the filters (the note
+      // finder then searches the new passband), a short press leaves
       if(shortPress) currentCmd = CMD_NONE;
-      else cwPageClear();
+      else doBandwidth(1);
       break;
     case CMD_WIFISETUP:
       wifiSetupClick(shortPress);
       break;
     case CMD_UPDNOTICE:  updNoticeClick(shortPress); break;
     case CMD_FREQPAD:    freqPadClick(shortPress); break;
+    case CMD_LOCATOR:    locatorClick(shortPress); break;
+    case CMD_ONAIR:      onAirClick(shortPress); break;
     case CMD_DIGI:       digiClick(shortPress); break;
     case CMD_BANDVIEW:   bandViewClick(shortPress); break;
     case CMD_WIZARD:     wizardClick(shortPress); break;
+    case CMD_PROPAG:
+      // R6: click fetches again, a short press leaves
+      if(shortPress) currentCmd = CMD_NONE;
+      else propagationClick();
+      break;
     case CMD_FT8:
       // FT8 page: click clears the list, a short press leaves
       if(shortPress) currentCmd = CMD_NONE;
@@ -2184,7 +2306,7 @@ void selectBand(uint8_t idx, bool drawLoadingPatch)
   diagStep(12);
   // Silence clicks during reconfiguration using the configured hardware mute method.
   // https://github.com/esp32-si4732/ats-mini/discussions/103
-  muteOn(MUTE_TEMP, true, !audioClamp);
+  muteOn(MUTE_TEMP, true);
 
   // Set band and mode
   bandIdx = newIdx;
@@ -2208,7 +2330,7 @@ void selectBand(uint8_t idx, bool drawLoadingPatch)
   // Set default digit position based on the current step
   resetFreqInputPos();
 
-  muteOn(MUTE_TEMP, false, !audioClamp);
+  muteOn(MUTE_TEMP, false);
 
   // Band plan: entering a phone segment is measured from here
   bandPlanLastSeg = bandPlanFindArea(currentFrequency, bandPlanArea);
@@ -3165,6 +3287,8 @@ void drawSideBar(uint16_t cmd, int x, int y, int sx)
     case CMD_UPDSET:     drawOptionList(settings[MENU_UPDNOTICE], updNoticeDesc, 2, updNoticeIdx, x, y, sx); break;
     case CMD_BATTDISP:   drawOptionList(settings[MENU_BATTDISP], battDispDesc, 4, battDispIdx, x, y, sx); break;
     case CMD_DECAUDIO:   drawOptionList(settings[MENU_DECAUDIO], decAudioDesc, 2, decAudioIdx, x, y, sx); break;
+    case CMD_AMP_CLASS:  drawOptionList(settings[MENU_AMP_CLASS], ampClassDesc, 2, ampClassD ? 1 : 0, x, y, sx); break;
+    case CMD_FT8HOP:     drawOptionList(settings[MENU_FT8HOP], ft8HopDesc, 2, ft8HopIdx, x, y, sx); break;
     case CMD_BPAREA:     drawOptionList(settings[MENU_BPAREA], bandPlanAreaDesc, BP_AREA_COUNT, bandPlanArea, x, y, sx); break;
     case CMD_KNOB:       drawOptionList(settings[MENU_KNOB], knobDesc, 2, encoderHalfStep ? 1 : 0, x, y, sx); break;
     case CMD_FREQLOCK:   drawOptionList(settings[MENU_FREQLOCK], freqLockDesc, 2, freqLock, x, y, sx); break;
@@ -3216,10 +3340,27 @@ static int bandwidthIndexOf(const char *desc)
   return(-1);
 }
 
+// R6: the short-wave broadcast bands (kHz) next to and between the amateur
+// bands: leaving an amateur segment into one of them in SSB or CW gives AM
+// (Mohammad, 2 Dec: 40 m tuned up into the 41 m broadcasters stayed in LSB)
+static bool inBroadcastBand(uint32_t hz)
+{
+  static const uint16_t r[][2] =
+  {
+    { 2300, 2495 }, { 3200, 3400 }, { 3900, 4000 }, { 4750, 5060 }, { 5900, 6200 },
+    { 7200, 7450 }, { 9400, 9900 }, { 11600, 12100 }, { 13570, 13870 }, { 15100, 15800 },
+    { 17480, 17900 }, { 18900, 19020 }, { 21450, 21850 }, { 25670, 26100 },
+  };
+  uint32_t k = hz / 1000;
+  for(unsigned i = 0 ; i < sizeof(r) / sizeof(r[0]) ; i++) if(k >= r[i][0] && k < r[i][1]) return(true);
+  return(false);
+}
+
 bool bandPlanAutoSideband()
 {
   const BandPlanSegment *seg = bandPlanFindArea(currentFrequency, bandPlanArea);
   bool entered = seg && seg != bandPlanLastSeg;
+  bool left = !seg && bandPlanLastSeg;
   // Came in from outside the amateur bands (AM is switched only then)
   bool fromOutside = entered && !bandPlanLastSeg;
   bandPlanLastSeg = seg;
@@ -3227,6 +3368,23 @@ bool bandPlanAutoSideband()
   // R5: the Digital page needs USB with its filter wherever it is tuned:
   // turning into a CW or phone segment must not change the mode under it
   if(currentCmd == CMD_DIGI) return(false);
+  // R6: out of the amateur band into the broadcasters: AM, 4.0k, 5 kHz steps
+  if(bandPlanIdx == BANDPLAN_AUTO_SSB && left && currentCmd == CMD_NONE &&
+     (currentMode == LSB || currentMode == USB || currentMode == CW) && inBroadcastBand(currentFrequency))
+  {
+    Band &band = bands[bandIdx];
+    int bw = -1, st = -1;
+    for(int i = 0 ; i <= getLastBandwidth(AM) ; i++) if(!strcmp(bandwidths[AM][i].desc, "4.0k")) bw = i;
+    for(int i = 0 ; i <= getLastStep(AM) ; i++) if(steps[AM][i].step == 5000) st = i;
+    band.bandMode = AM;
+    band.currentFreq = currentFrequency;
+    if(bw >= 0) band.bandwidthIdx = bw;
+    if(st >= 0) band.currentStepIdx = st;
+    selectBand(bandIdx, false);
+    statusShow("Band plan", "Broadcast AM 4.0k");
+    prefsRequestSave(SAVE_CUR_BAND);
+    return(true);
+  }
   if(bandPlanIdx != BANDPLAN_AUTO_SSB || !entered) return(false);
   if(seg->use == BP_BLOCKED)
   {
@@ -3244,7 +3402,7 @@ bool bandPlanAutoSideband()
   switch(seg->use)
   {
     case BP_CW:     mode = CW;  bw = "0.5k"; stepHz = 100;  break;
-    case BP_BEACON: mode = CW;  bw = "1.0k"; stepHz = 100;  break;
+    case BP_BEACON: mode = CW;  bw = "0.5k"; stepHz = 100;  break;   // R6: 0.5k, as the beacon filter
     case BP_NARROW: mode = USB; bw = "3.0k"; stepHz = 1000; break;
     case BP_ALL:    mode = bandPlanPhoneIsLSB(currentFrequency) ? LSB : USB; bw = "2.2k"; stepHz = 1000; break;
     default:        return(false);
@@ -3277,7 +3435,7 @@ bool bandPlanAutoSideband()
 // page saves the whole band table on opening and puts it back on leaving, so
 // the radio returns exactly to where it was.
 //
-static const struct { const char *band; uint32_t freq; bool ft4; } ft8Channels[] =
+static const struct { const char *band; uint32_t freq; uint8_t kind; } ft8Channels[] =
 {
   { "160M", 1840000 }, { "80M", 3573000 }, { "40M", 7074000 }, { "30M", 10136000 },
   { "20M", 14074000 }, { "17M", 18100000 }, { "15M", 21074000 }, { "12M", 24915000 },
@@ -3286,11 +3444,17 @@ static const struct { const char *band; uint32_t freq; bool ft4; } ft8Channels[]
   { "80M", 3575000, true }, { "40M", 7047500, true }, { "30M", 10140000, true },
   { "20M", 14080000, true }, { "17M", 18104000, true }, { "15M", 21140000, true },
   { "12M", 24919000, true }, { "10M", 28180000, true },
+  // FT2 (R6): FT4 at twice the speed, 3.75 s slots
+  { "160M", 1846000, 2 }, { "80M", 3581000, 2 }, { "40M", 7052000, 2 }, { "30M", 10144000, 2 },
+  { "20M", 14084000, 2 }, { "17M", 18108000, 2 }, { "15M", 21144000, 2 }, { "12M", 24923000, 2 },
+  { "10M", 28184000, 2 },
 };
 
 int ft8ChannelCount() { return(ITEM_COUNT(ft8Channels)); }
 const char *ft8ChannelName(int ch) { return(ft8Channels[ch].band); }
-bool ft8ChannelIsFt4(int ch) { return(ft8Channels[ch].ft4); }
+bool ft8ChannelIsFt4(int ch) { return(ft8Channels[ch].kind != 0); }
+int ft8ChannelKind(int ch) { return(ft8Channels[ch].kind); }
+uint32_t ft8ChannelFreq(int ch) { return(ft8Channels[ch].freq); }
 
 static int bandIndexOf(const char *name)
 {
@@ -3301,7 +3465,7 @@ static int bandIndexOf(const char *name)
 int ft8ChannelOfCurrent()
 {
   for(int i = 0 ; i < (int)ITEM_COUNT(ft8Channels) ; i++)
-    if(!ft8Channels[i].ft4 && !strcmp(ft8Channels[i].band, bands[bandIdx].bandName)) return(i);
+    if(!ft8Channels[i].kind && !strcmp(ft8Channels[i].band, bands[bandIdx].bandName)) return(i);
   return(-1);
 }
 
@@ -3408,6 +3572,8 @@ static const char *tileValueLabel(uint16_t cmd, int i)
     case CMD_UPDSET:    return(updNoticeDesc[i]);
     case CMD_BATTDISP:  return(battDispDesc[i]);
     case CMD_DECAUDIO:  return(decAudioDesc[i]);
+    case CMD_AMP_CLASS: return(ampClassDesc[i]);
+    case CMD_FT8HOP:    return(ft8HopDesc[i]);
     case CMD_KNOB:      return(knobDesc[i]);
     case CMD_FREQLOCK:  return(freqLockDesc[i]);
     case CMD_WIFIPOWER: return(wifiPowerDesc[i]);
@@ -3458,6 +3624,8 @@ static bool tileValueGet(uint16_t cmd, TileValue &v)
     case CMD_UPDSET:    v.count = 2; v.idx = updNoticeIdx; return(true);
     case CMD_BATTDISP:  v.count = 4; v.idx = battDispIdx; return(true);
     case CMD_DECAUDIO:  v.count = 2; v.idx = decAudioIdx; return(true);
+    case CMD_AMP_CLASS: v.count = 2; v.idx = ampClassD ? 1 : 0; return(true);
+    case CMD_FT8HOP:    v.count = 2; v.idx = ft8HopIdx; return(true);
     case CMD_BPAREA:    v.count = BP_AREA_COUNT; v.idx = bandPlanArea; return(true);
     case CMD_KNOB:      v.count = 2; v.idx = encoderHalfStep ? 1 : 0; return(true);
     case CMD_FREQLOCK:  v.count = 2; v.idx = freqLock; return(true);
@@ -3718,6 +3886,8 @@ void webMenuDef(String &j)
   wjItem(j, CMD_BANDPLAN, "Receiver", "Band plan", "l"); j += ",\"o\":"; wjList(j, bandPlanDesc, ITEM_COUNT(bandPlanDesc)); j += '}';
   wjItem(j, CMD_BPAREA, "Receiver", "Plan area", "l"); j += ",\"o\":"; wjList(j, bandPlanAreaDesc, BP_AREA_COUNT); j += '}';
   wjItem(j, CMD_CWSTRIP, "Receiver", "CW decoder strip", "b"); j += '}';
+  wjItem(j, CMD_AMP_CLASS, "Receiver", "Speaker amplifier. AB: cleanest sound. D: uses less current, may add noise on weak stations", "l"); j += ",\"o\":"; wjList(j, ampClassDesc, 2); j += '}';
+  wjItem(j, CMD_FT8HOP, "Receiver", "FT8/FT4 page: after two quiet minutes, go to the next band that is open now", "l"); j += ",\"o\":"; wjList(j, ft8HopDesc, 2); j += '}';
   wjItem(j, CMD_DECAUDIO, "Receiver", "Decoder audio for FT8, FT4 and Digital. 3 kHz: fast, leave it there. 6 kHz: twice the input and the work, slower page; only if decoding seems weak", "l"); j += ",\"o\":"; wjList(j, decAudioDesc, 2); j += '}';
   wjItem(j, CMD_LOGGER, "Receiver", "Signal logger", "l"); j += ",\"o\":"; wjList(j, loggerDesc, LOG_CLEAR); j += '}';
   // Display
@@ -3778,6 +3948,8 @@ void webMenuVals(String &j)
   kv(CMD_UPDSET, updNoticeIdx);
   kv(CMD_BATTDISP, battDispIdx);
   kv(CMD_DECAUDIO, decAudioIdx);
+  kv(CMD_AMP_CLASS, ampClassD ? 1 : 0);
+  kv(CMD_FT8HOP, ft8HopIdx);
   kv(CMD_LOGGER, loggerIdx < LOG_CLEAR ? loggerIdx : 0);
   kv(CMD_BRT, currentBrt);
   kv(CMD_THEME, themeIdx);
@@ -3875,6 +4047,8 @@ bool webMenuSet(uint16_t cmd, int32_t v)
     case CMD_UPDSET:     updNoticeIdx = v ? 1 : 0; prefsRequestSave(SAVE_SETTINGS); break;
     case CMD_BATTDISP:   if(v < 0 || v > 3) return(false); battDispIdx = v; prefsRequestSave(SAVE_SETTINGS); break;
     case CMD_DECAUDIO:   if(v < 0 || v > 1) return(false); decAudioIdx = v; prefsRequestSave(SAVE_SETTINGS); break;
+    case CMD_AMP_CLASS:  if(v < 0 || v > 1) return(false); if(setAmpClassD(v == 1)) prefsRequestSave(SAVE_SETTINGS); break;
+    case CMD_FT8HOP:     if(v < 0 || v > 1) return(false); ft8HopIdx = v; prefsRequestSave(SAVE_SETTINGS); break;
     case CMD_LOGGER:     if(v < 0 || v >= LOG_CLEAR) return(false); loggerIdx = v; prefsRequestSave(SAVE_SETTINGS); break;
     case CMD_BRT:        doBrt((constrain(v, 10, 255) - (int)currentBrt) / 5); break;
     case CMD_THEME:      if(v < 0 || v >= getTotalThemes()) return(false); doTheme(v - themeIdx); break;
@@ -3960,8 +4134,10 @@ bool webMemoryAction(char action, int slot)
 uint8_t wizardDone = 0;
 static int wizStep = 0;
 static int wizWifi = 0;
+static int wizLoc = 0;
 static const char *const wizWifiDesc[] = { "Set up Wi-Fi now", "Later" };
-#define WIZ_STEPS 4
+static const char *const wizLocDesc[] = { "Set my locator now", "Later" };
+#define WIZ_STEPS 5
 
 static void wizFinish()
 {
@@ -3987,7 +4163,8 @@ void wizardTurn(int enc)
     case 0: doUTCOffset(enc); break;
     case 1: if(enc) { setEncoderHalfStep(!encoderHalfStep); prefsRequestSave(SAVE_SETTINGS); } break;
     case 2: bandPlanArea = wrap_range(bandPlanArea, enc, 0, BP_AREA_COUNT - 1); prefsRequestSave(SAVE_SETTINGS); break;
-    case 3: wizWifi = wrap_range(wizWifi, enc, 0, 1); break;
+    case 3: wizLoc = wrap_range(wizLoc, enc, 0, 1); break;
+    case 4: wizWifi = wrap_range(wizWifi, enc, 0, 1); break;
   }
 }
 
@@ -3996,13 +4173,15 @@ void wizardClick(bool shortPress)
   if(shortPress) { wizFinish(); return; }
   if(++wizStep < WIZ_STEPS) return;
   wizFinish();
-  if(wizWifi == 0) wifiSetupOpen();
+  // R6: the locator page first, then Wi-Fi if both were asked for
+  if(wizLoc == 0) locatorOpen(wizWifi == 0);
+  else if(wizWifi == 0) wifiSetupOpen();
 }
 
 void drawWizard()
 {
   static const char *const question[WIZ_STEPS] =
-    { "Your time zone", "Knob: clicks per turn", "Band plan for your licence", "Wi-Fi" };
+    { "Your time zone", "Knob: clicks per turn", "Band plan for your licence", "Your locator (for maps)", "Wi-Fi" };
   const char *const *labels;
   int count, idx;
   switch(wizStep)
@@ -4015,6 +4194,7 @@ void drawWizard()
     }
     case 1:  labels = knobDesc; count = 2; idx = encoderHalfStep ? 1 : 0; break;
     case 2:  labels = bandPlanAreaDesc; count = BP_AREA_COUNT; idx = bandPlanArea; break;
+    case 3:  labels = wizLocDesc; count = 2; idx = wizLoc; break;
     default: labels = wizWifiDesc; count = 2; idx = wizWifi; break;
   }
   char line[40];

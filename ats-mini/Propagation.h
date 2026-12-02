@@ -9,7 +9,10 @@
 #include <stdlib.h>
 #include <ctype.h>
 
-#define PROP_URL "https://www.hamqsl.com/solarxml.php"
+#define PROP_URL      "https://www.hamqsl.com/solarxml.php"
+#define PROP_URL_PLAIN "http://www.hamqsl.com/solarxml.php"   // Fallback when TLS fails
+#define KP_URL        "https://services.swpc.noaa.gov/products/noaa-planetary-k-index-forecast.json"
+#define KP_SLOTS      24   // Three days of three-hour Kp periods
 
 enum PropCond : uint8_t { PROP_UNKNOWN = 0, PROP_POOR, PROP_FAIR, PROP_GOOD };
 
@@ -26,9 +29,24 @@ typedef struct
   char     xray[8];        // e.g. "B5.6"
   char     updated[24];    // As published, e.g. "07 Nov 2026 0745 GMT"
   char     geomag[16];     // e.g. "Quiet"
+  char     noise[12];      // Band noise, e.g. "S1-S2"
+  char     muf[10];        // Maximum usable frequency, if published
+  int16_t  wind;           // Solar wind speed km/s (0 = unknown)
   PropCond day[4];
   PropCond night[4];
 } PropData;
+
+// NOAA SWPC planetary Kp forecast: the next 24 three-hour periods (R6)
+typedef struct
+{
+  bool    valid;
+  uint8_t count;              // Periods filled (up to KP_SLOTS)
+  uint8_t kp10[KP_SLOTS];     // Kp x 10 (0..90)
+  char    firstDay[11];       // "YYYY-MM-DD" of the first period
+  uint8_t firstHour;          // UTC hour of the first period (0, 3, ... 21)
+  uint8_t dayMax10[3];        // Highest Kp x 10 for each of the next 3 UTC days
+  char    dayDate[3][11];     // Those days, "YYYY-MM-DD"
+} KpForecast;
 
 // Copy the text of <tag>...</tag> (first occurrence) into out; trims spaces
 static inline bool propTag(const char *xml, const char *tag, char *out, size_t size)
@@ -73,6 +91,9 @@ static inline bool propParse(const char *xml, PropData *d)
   propTag(xml, "xray", d->xray, sizeof(d->xray));
   propTag(xml, "updated", d->updated, sizeof(d->updated));
   propTag(xml, "geomagfield", d->geomag, sizeof(d->geomag));
+  propTag(xml, "signalnoise", d->noise, sizeof(d->noise));
+  if(propTag(xml, "muf", d->muf, sizeof(d->muf)) && !isdigit((unsigned char)d->muf[0])) d->muf[0] = '\0';
+  if(propTag(xml, "solarwind", buf, sizeof(buf))) d->wind = (int16_t)atoi(buf);
 
   // <band name="80m-40m" time="day">Good</band> inside <calculatedconditions>
   const char *cc = strstr(xml, "<calculatedconditions>");
@@ -100,6 +121,59 @@ static inline bool propParse(const char *xml, PropData *d)
   }
   d->valid = true;
   return(true);
+}
+
+// Parse NOAA's Kp forecast. Accepts the current array of objects
+//   [{"time_tag":"2026-12-01T00:00:00","kp":1.67,"observed":"predicted",...},...]
+// and the older array of arrays with a header row
+//   [["time_tag","kp","observed","noaa_scale"],["2026-12-01 00:00:00","1.67","predicted",null],...]
+// Uses the "estimated" and "predicted" periods, in order, from the first one on.
+static inline bool kpParse(const char *json, KpForecast *k)
+{
+  memset(k, 0, sizeof(*k));
+  const char *p = json;
+  int dayIdx = -1;
+  while(k->count < KP_SLOTS)
+  {
+    // Next record: a date "YYYY-MM-DD" in quotes
+    const char *q = strchr(p, '"');
+    if(!q) break;
+    const char *s = q + 1;
+    bool isDate = isdigit((unsigned char)s[0]) && isdigit((unsigned char)s[3]) && s[4] == '-' && s[7] == '-' &&
+                  (s[10] == 'T' || s[10] == ' ');
+    if(!isDate) { p = q + 1; continue; }
+    // The record ends at the next '}' or ']'
+    const char *end = s;
+    while(*end && *end != '}' && *end != ']') end++;
+    if(!*end) break;
+    // Kp: first number after the date, quoted or not
+    const char *n = s + 19;
+    while(n < end && !(isdigit((unsigned char)*n))) n++;
+    if(n >= end) { p = end; continue; }
+    double kp = atof(n);
+    bool future = false;
+    for(const char *w = n ; w + 9 <= end ; w++)
+      if(!strncmp(w, "predicted", 9) || !strncmp(w, "estimated", 9)) { future = true; break; }
+    if(future && kp >= 0 && kp <= 9.5)
+    {
+      uint8_t v = (uint8_t)(kp * 10 + 0.5);
+      if(!k->count)
+      {
+        memcpy(k->firstDay, s, 10); k->firstDay[10] = '\0';
+        k->firstHour = (uint8_t)atoi(s + 11);
+      }
+      k->kp10[k->count++] = v;
+      if(dayIdx < 3 && (dayIdx < 0 || strncmp(k->dayDate[dayIdx], s, 10)))
+      {
+        if(dayIdx < 2) { dayIdx++; memcpy(k->dayDate[dayIdx], s, 10); k->dayDate[dayIdx][10] = '\0'; }
+        else dayIdx = 3;   // A fourth day: stop the day summaries
+      }
+      if(dayIdx < 3 && v > k->dayMax10[dayIdx]) k->dayMax10[dayIdx] = v;
+    }
+    p = end;
+  }
+  k->valid = k->count > 0;
+  return(k->valid);
 }
 
 #endif // PROPAGATION_H

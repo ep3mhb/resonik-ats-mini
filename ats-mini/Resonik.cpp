@@ -164,9 +164,39 @@ void beaconFollow(int8_t idx, uint16_t holdMs)
   else if(beaconHomeSet) beaconReturnAt = (millis() + holdMs) | 1;
 }
 
+// R6: on a beacon frequency in CW the receiver uses the 0.5k filter, which
+// lets in a sixth of the noise of 3.0k and so shows a weak beacon several dB
+// higher (Mohammad, 2 Dec: beacons grey with BW 3.0k). The band's own filter
+// comes back when the radio leaves the beacon frequency or CW. Choosing
+// another filter meanwhile keeps that choice. The narrow filter is not saved.
+static int8_t beaconNarrowBand = -1;     // Band whose filter was narrowed
+static int8_t beaconNarrowSaved = -1;    // Its filter index before
+static bool beaconNarrowTick()
+{
+  bool on = currentMode == CW && ibpBandAt(currentFrequency) >= 0;
+  if(beaconNarrowBand >= 0)
+  {
+    Band &nb = bands[beaconNarrowBand];
+    if(nb.bandwidthIdx != 0) { beaconNarrowBand = -1; return(false); }   // The user chose a filter
+    if(on && bandIdx == beaconNarrowBand) return(false);
+    nb.bandwidthIdx = beaconNarrowSaved;
+    bool here = bandIdx == beaconNarrowBand;
+    beaconNarrowBand = -1;
+    if(here) { bandwidthReapply(); return(true); }
+    return(false);
+  }
+  if(!on || bands[bandIdx].bandwidthIdx == 0) return(false);   // Already 0.5k
+  beaconNarrowBand = bandIdx;
+  beaconNarrowSaved = bands[bandIdx].bandwidthIdx;
+  bands[bandIdx].bandwidthIdx = 0;                              // 0.5k (ssbBandwidths[0])
+  bandwidthReapply();
+  return(true);
+}
+
 // Called from the main loop. Returns true when the screen should be redrawn.
 bool beaconTick()
 {
+  if(beaconNarrowTick()) return(true);
   // R5: following was stopped: back to where the radio was before it
   if(beaconReturnAt && beaconFollowIdx < 0 && (int32_t)(millis() - beaconReturnAt) >= 0)
   {
@@ -546,123 +576,6 @@ bool loggerTick()
   f.close();
   diagStep(51);
   return(false);
-}
-
-//
-// Propagation data (hamqsl.com, by N0NBH)
-//
-extern const uint8_t caBundleStart[] asm("_binary_x509_crt_bundle_start");
-extern const uint8_t caBundleEnd[] asm("_binary_x509_crt_bundle_end");
-
-static PropData propData = {};
-static uint32_t propFetched = 0;   // millis() of the last successful fetch
-
-const PropData *propagationData() { return(&propData); }
-
-bool propagationFetch()
-{
-  if(getWiFiStatus() < 2) return(false);
-  // At most every 15 minutes; the feed itself updates every hour or so
-  if(propData.valid && millis() - propFetched < 15UL * 60UL * 1000UL) return(true);
-
-  NetworkClientSecure client;
-  client.setCACertBundle(caBundleStart, caBundleEnd - caBundleStart);
-  HTTPClient http;
-  http.setTimeout(6000);
-  http.setConnectTimeout(6000);
-  if(!http.begin(client, PROP_URL)) return(false);
-  http.setUserAgent(getUserAgent());
-  int code = http.GET();
-  bool ok = false;
-  if(code == HTTP_CODE_OK)
-  {
-    String body = http.getString();
-    PropData d;
-    if(propParse(body.c_str(), &d))
-    {
-      propData = d;
-      propFetched = millis();
-      ok = true;
-    }
-  }
-  http.end();
-  return(ok);
-}
-
-static uint16_t propColor(PropCond c)
-{
-  switch(c)
-  {
-    case PROP_GOOD: return(0x07E0);
-    case PROP_FAIR: return(0xFFE0);
-    case PROP_POOR: return(0xF800);
-    default:        return(TH.text_muted);
-  }
-}
-
-static const char *propText(PropCond c)
-{
-  switch(c)
-  {
-    case PROP_GOOD: return("Good");
-    case PROP_FAIR: return("Fair");
-    case PROP_POOR: return("Poor");
-    default:        return("-");
-  }
-}
-
-void drawPropagation()
-{
-  const PropData &d = propData;
-  char text[48];
-
-  spr.setTextDatum(TL_DATUM);
-  spr.setTextColor(TH.text);
-  spr.drawString("Propagation", 4, 4, FONT_SMALL);
-  spr.setTextColor(TH.text_muted);
-  spr.setTextDatum(TR_DATUM);
-  spr.drawString(d.valid ? d.updated : "", 316, 4, FONT_SMALL);
-  spr.drawLine(0, 22, 319, 22, TH.text_muted);
-
-  if(!d.valid)
-  {
-    spr.setTextDatum(MC_DATUM);
-    spr.setTextColor(TH.text);
-    spr.drawString("No data yet.", 160, 70, FONT_SMALL);
-    spr.drawString("Needs the internet: Wi-Fi", 160, 92, FONT_SMALL);
-    spr.drawString("set to Connect or Sync Only.", 160, 110, FONT_SMALL);
-    spr.pushSprite(0, 0);
-    return;
-  }
-
-  spr.setTextDatum(TL_DATUM);
-  spr.setTextColor(TH.text);
-  snprintf(text, sizeof(text), "SFI %d   SSN %d   A %d   K %d", d.sfi, d.ssn, d.aIndex, d.kIndex);
-  spr.drawString(text, 4, 28, FONT_SMALL);
-  spr.setTextColor(TH.text_muted);
-  snprintf(text, sizeof(text), "X-ray %s  Geomag %s", d.xray, d.geomag);
-  spr.drawString(text, 4, 46, FONT_SMALL);
-
-  // Band table: day and night conditions
-  spr.setTextColor(TH.text_muted);
-  spr.drawString("Band", 20, 70, FONT_SMALL);
-  spr.drawString("Day", 150, 70, FONT_SMALL);
-  spr.drawString("Night", 230, 70, FONT_SMALL);
-  for(int i = 0 ; i < 4 ; i++)
-  {
-    int y = 88 + i * 18;
-    spr.setTextColor(TH.text);
-    spr.drawString(propBandNames[i], 20, y, FONT_SMALL);
-    spr.setTextColor(propColor(d.day[i]));
-    spr.drawString(propText(d.day[i]), 150, y, FONT_SMALL);
-    spr.setTextColor(propColor(d.night[i]));
-    spr.drawString(propText(d.night[i]), 230, y, FONT_SMALL);
-  }
-
-  spr.setTextColor(TH.text_muted);
-  spr.setTextDatum(BR_DATUM);
-  spr.drawString("hamqsl.com (N0NBH)", 316, 168, FONT_SMALL);
-  spr.pushSprite(0, 0);
 }
 
 //

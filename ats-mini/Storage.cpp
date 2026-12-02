@@ -1,5 +1,8 @@
 #include "Common.h"
 #include "Storage.h"
+#include "Locator.h"
+#include "EIBI.h"
+#include "Ft8.h"
 #include "BandPlan.h"
 #include "CwAudio.h"
 #include "Themes.h"
@@ -16,6 +19,23 @@
 
 // Preferences saved here
 Preferences prefs;
+
+String prefsReceiverName()
+{
+  Preferences network;
+  char name[RECEIVER_NAME_MAX + 1] = {};
+  if(network.begin("network", true, STORAGE_PARTITION) && network.isKey("receivername"))
+    network.getString("receivername", name, sizeof(name));
+  return receiverNameValid(name)? String(name) : String();
+}
+
+bool prefsSaveReceiverName(const String &name)
+{
+  Preferences network;
+  if(!network.begin("network", false, STORAGE_PARTITION)) return false;
+  if(name.isEmpty()) return !network.isKey("receivername") || network.remove("receivername");
+  return network.putString("receivername", name) == name.length();
+}
 
 static uint32_t itIsTimeToSave = 0;       // Preferences to save, or 0 for none
 static bool savingPrefsFlag    = false;   // TRUE: Saving preferences
@@ -208,6 +228,7 @@ void prefsSave(uint32_t items)
     prefs.putUChar("AmSoftMute",  AmSoftMuteIdx);  // AM soft mute
     prefs.putUChar("SsbSoftMute", SsbSoftMuteIdx); // SSB soft mute
     prefs.putUShort("Sleep",      currentSleep);   // Sleep delay
+    prefs.putFloat("BatteryFactor", batteryFactor);
     prefs.putUShort("OffTimer", offTimerMinutes);
     prefs.putUChar("Theme",       themeIdx);       // Color theme
     prefs.putUChar("RDSMode",     rdsModeIdx);     // RDS mode
@@ -224,6 +245,7 @@ void prefsSave(uint32_t items)
     prefs.putUChar("SquelchCW",   currentSquelch[CW]); // Squelch, CW (RESONIK)
     prefs.putUChar("FmRegion",    FmRegionIdx);    // FM region
     prefs.putUChar("FmStereo",    fmStereoIdx);    // FM stereo mode
+    if(!ampClassFixedD) prefs.putBool("AmpClassD", ampClassD);
     prefs.putBool("AudioClamp",   audioClamp);     // Hardware audio clamp present
     prefs.putBool("AutoAntCap", autoAntennaCapacitor);
     prefs.putUChar("DSPPatchset", dspPatchesIdx);  // DSP patches
@@ -236,15 +258,17 @@ void prefsSave(uint32_t items)
     prefs.putUInt("UpdSkip",      updSkipVersion); // Release the user skipped (RESONIK R5)
     prefs.putUChar("BattDisp",    battDispIdx);    // Battery text (RESONIK R5)
     prefs.putUChar("Wizard",      wizardDone);     // Setup wizard done (RESONIK R5)
+    prefs.putString("Qth",        qthLocator);     // My locator (RESONIK R6)
+    prefs.putUChar("Ft8Hop",      ft8HopIdx);      // FT8 Hop (RESONIK R6)
     prefs.putUChar("DecAudio",    decAudioIdx);    // Decoder Audio: 0 3 kHz, 1 6 kHz (RESONIK R5)
     prefs.putUChar("FreqLock",    freqLock);       // Frequency lock (RESONIK R3)
     prefs.putUChar("BcnNames",    beaconNames);    // Beacon names on beacon frequencies (RESONIK R4)
     prefs.putChar("WiFiPower", wifiPowerDbm.load());   // Wi-Fi transmit power, dBm (RESONIK R3 "WifiPower" before)
-    prefs.putChar("BLEPower", blePowerDbm.load());     // Bluetooth LE transmit power, dBm
+    prefs.putChar("BLEPower", blePowerDbm);     // Bluetooth LE transmit power, dBm
     prefs.putUChar("Perf",        perfIdx);        // Processor speed (RESONIK R3)
     prefs.putUChar("MenuStyle2",  menuStyleIdx);   // Menu style (RESONIK); new key so the tile default reaches radios updated from r1
     prefs.putUChar("Logger",      loggerIdx < LOG_CLEAR ? loggerIdx : 0); // Signal logger (RESONIK)
-    prefs.putUChar("BLEMode2",    bleModeIdx);     // Bluetooth mode; new key, see prefsLoad() (RESONIK R5)
+    prefs.putUChar("BLEMode3",    bleModeIdx);     // Bluetooth mode; new key, see prefsLoad() (RESONIK R6)
     prefs.putUChar("USBMode",     usbModeIdx);     // USB mode
     prefs.putUChar("TCPMode",     tcpModeIdx);     // TCP mode
 
@@ -312,6 +336,8 @@ bool prefsLoad(uint32_t items)
     AmSoftMuteIdx  = prefs.getUChar("AmSoftMute", AmSoftMuteIdx);   // AM soft mute
     SsbSoftMuteIdx = prefs.getUChar("SsbSoftMute", SsbSoftMuteIdx); // SSB soft mute
     currentSleep   = prefs.getUShort("Sleep", currentSleep);    // Sleep delay
+    float factor = prefs.getFloat("BatteryFactor", DEFAULT_BATTERY_FACTOR);
+    batteryFactor = isfinite(factor) && factor > 0 ? factor : DEFAULT_BATTERY_FACTOR;
     offTimerMinutes = prefs.getUShort("OffTimer", 0);
     themeIdx       = prefs.getUChar("Theme", themeIdx);         // Color theme
     rdsModeIdx     = prefs.getUChar("RDSMode", rdsModeIdx);     // RDS mode
@@ -337,7 +363,8 @@ bool prefsLoad(uint32_t items)
     currentSquelch[CW]  = prefs.getUChar("SquelchCW", currentSquelch[USB]);
     FmRegionIdx    = prefs.getUChar("FmRegion", FmRegionIdx);   // FM region
     fmStereoIdx    = prefs.getUChar("FmStereo", fmStereoIdx);   // FM stereo mode
-    audioClamp     = prefs.getBool("AudioClamp", true);        // Hardware audio clamp present
+    if(!ampClassFixedD) ampClassD = prefs.getBool("AmpClassD", false);
+    audioClamp     = prefs.getBool("AudioClamp", AUDIO_MUTE >= 0);        // Hardware audio clamp present
     autoAntennaCapacitor = prefs.getBool("AutoAntCap", false);
     dspPatchesIdx  = prefs.getUChar("DSPPatchset", DSP_PATCHES_DEFAULT); // Uploaded patch set
     uiLayoutIdx    = prefs.getUChar("UILayout", uiLayoutIdx);   // UI Layout
@@ -353,6 +380,11 @@ bool prefsLoad(uint32_t items)
     decAudioIdx    = prefs.getUChar("DecAudio", decAudioIdx) ? 1 : 0;   // Default 3 kHz (R5)
     // Radios that already had settings before R5 never see the wizard
     wizardDone     = prefs.isKey("Wizard") ? prefs.getUChar("Wizard", 1) : 1;
+    {
+      String q = prefs.getString("Qth", "");                 // My locator (RESONIK R6)
+      if(locValid(q.c_str())) { strncpy(qthLocator, q.c_str(), 6); qthLocator[6] = 0; }
+    }
+    ft8HopIdx      = prefs.getUChar("Ft8Hop", 0) ? 1 : 0;     // FT8 Hop (RESONIK R6)
     freqLock       = prefs.getUChar("FreqLock", freqLock) ? 1 : 0;
     beaconNames    = prefs.getUChar("BcnNames", beaconNames) ? 1 : 0;
     // Wi-Fi and Bluetooth power in dBm (the original's settings, v2.47). A
@@ -374,8 +406,14 @@ bool prefsLoad(uint32_t items)
     // Bluetooth mode. RESONIK R5: upstream put CAT TS-480 before HID in the
     // list, which moved HID from 2 to 3. The new numbers have their own key;
     // a radio (or a backup) from before reads the old key, and keeps HID.
-    if(prefs.isKey("BLEMode2"))
-      bleModeIdx = prefs.getUChar("BLEMode2", bleModeIdx);
+    // R6: upstream v2.47 put FM-DX before HID (3 to 4): "BLEMode3".
+    if(prefs.isKey("BLEMode3"))
+      bleModeIdx = prefs.getUChar("BLEMode3", bleModeIdx);
+    else if(prefs.isKey("BLEMode2"))
+    {
+      uint8_t old = prefs.getUChar("BLEMode2", bleModeIdx);
+      bleModeIdx = old == 3 ? BLE_HID : old <= BLE_KENWOOD ? old : BLE_OFF;
+    }
     else
     {
       uint8_t old = prefs.getUChar("BLEMode", bleModeIdx);
@@ -479,6 +517,7 @@ bool diskInit(bool force)
   prefs.putUChar("Version", VER_STORAGE);
   prefs.end();
 
+  eibiMigrate();   // R6: the EiBi file gains the country of each station
   return(true);
 }
 

@@ -46,9 +46,17 @@ bool loggerTick();
 void loggerClear();
 size_t loggerSize();
 
-// Propagation (hamqsl.com)
-bool propagationFetch();
+// Propagation (hamqsl.com and NOAA Kp forecast; PropPage.cpp, R6)
+enum PropError : uint8_t { PROP_OK = 0, PROP_E_WIFI, PROP_E_DNS, PROP_E_CLOCK, PROP_E_TLS, PROP_E_TIMEOUT, PROP_E_HTTP, PROP_E_DATA };
+bool propagationFetch();          // Network task only
+void propagationRequest(bool force);
+bool propagationBusy();
+bool propagationTick();
+void propagationOpen();
+void propagationClick();
 const PropData *propagationData();
 void drawPropagation();
+void propagationJson(String &j);   // R6: for Web Control
+void netRequestPropagation();     // Network.cpp
 
 #endif // RESONIK_H

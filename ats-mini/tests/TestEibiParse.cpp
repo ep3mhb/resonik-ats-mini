@@ -24,7 +24,7 @@ int main()
   assert(eibiParseCsvLine("6005.5;0700-0900;Sa;D;Radio Mi Amigo Int.;E;WEu;kw;1;;\r", e));
   assert(e.freq == 6005 && e.start_h == 7 && e.end_m == 0 && e.days == 0x20 && !strcmp(e.target, "WEu"));
   assert(eibiParseCsvLine("9665;1800-1900;Mo-Fr;IRN;VIRI Voice of Islamic Republic of Iran;FA;ME;;1;;", e));
-  assert(strlen(e.name) == 31 && !strcmp(e.lang, "FA"));
+  assert(strlen(e.name) == 31 && !strcmp(e.lang, "FA") && !strcmp(e.itu, "IRN"));
   assert(!eibiParseCsvLine("5000;0000-2400;;CHN;Chinese Jammer;-CW;;;;;", e));
   assert(!eibiParseCsvLine("abc;def", e));
 

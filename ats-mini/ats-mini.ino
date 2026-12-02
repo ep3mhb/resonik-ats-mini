@@ -30,6 +30,8 @@
 #include "Backup.h"
 #include "DigiPage.h"
 #include "BandView.h"
+#include "Locator.h"
+#include "OnAir.h"
 #include <stdlib.h>
 #include <time.h>
 
@@ -140,17 +142,16 @@ void setup()
   pinMode(ENCODER_PIN_A, INPUT_PULLUP);
   pinMode(ENCODER_PIN_B, INPUT_PULLUP);
 
-  // Initially disable the audio amplifier until the SI4732 has been setup,
-  // if the target board exposes a separate amplifier enable pin.
-  if(PIN_AMP_EN >= 0)
-  {
-    pinMode(PIN_AMP_EN, OUTPUT);
-    digitalWrite(PIN_AMP_EN, LOW);
-  }
+  // Keep the amplifier off during radio initialization.
+  pinMode(PIN_AMP_EN, OUTPUT);
+  digitalWrite(PIN_AMP_EN, !AMP_ENABLE_LEVEL);
 
   // Firmware owns the mute pin so library power-up cannot release it
-  pinMode(AUDIO_MUTE, OUTPUT);
-  digitalWrite(AUDIO_MUTE, LOW); // Keep inactive until the hardware setting is loaded.
+  if(AUDIO_MUTE >= 0)
+  {
+    pinMode(AUDIO_MUTE, OUTPUT);
+    digitalWrite(AUDIO_MUTE, LOW); // Keep inactive until the hardware setting is loaded.
+  }
 
   // Enable SI4732 VDD
   pinMode(PIN_POWER_ON, OUTPUT);
@@ -245,7 +246,7 @@ void setup()
     while(digitalRead(ENCODER_PUSH_BUTTON)==LOW) delay(100);
   }
 
-  digitalWrite(AUDIO_MUTE, audioClamp ? HIGH : LOW);
+  if(AUDIO_MUTE >= 0) digitalWrite(AUDIO_MUTE, audioClamp ? HIGH : LOW);
 
   // Processor speed from the Performance setting (RESONIK R3)
   perfApply();
@@ -259,9 +260,8 @@ void setup()
   // If loading bands fails, save default bands
   if(!prefsLoad(SAVE_BANDS|SAVE_VERIFY)) prefsSave(SAVE_BANDS);
 
-  // Audio Amplifier Enable. G8PTN: Added
-  // After the SI4732 has been setup, enable the audio amplifier
-  if(PIN_AMP_EN >= 0) digitalWrite(PIN_AMP_EN, HIGH);
+  // Boards with a separate clamp pin can enable the amplifier before tuning.
+  if(AUDIO_MUTE >= 0) enableAmp();
 
   patchesInit();
 
@@ -296,6 +296,9 @@ void setup()
   // ICACHE_RAM_ATTR void rotaryEncoder(); see rotaryEncoder implementation below.
   attachInterrupt(digitalPinToInterrupt(ENCODER_PIN_A), rotaryEncoder, CHANGE);
   attachInterrupt(digitalPinToInterrupt(ENCODER_PIN_B), rotaryEncoder, CHANGE);
+
+  receiverName = prefsReceiverName();
+  if(receiverName.isEmpty()) receiverName = RECEIVER_NAME;
 
   // Connect WiFi, if necessary
   netInit(wifiModeIdx);
@@ -666,14 +669,46 @@ void seekShowProgress(uint32_t hz)
   currentFrequency = keep;
 }
 
+// Hardware station seek, independent of the menu's schedule-seek setting.
+bool seekStation(bool up)
+{
+  if(currentMode != FM && currentMode != AM) return false;
+  muteOn(MUTE_TEMP, true);
+  clearStationInfo();
+  rssi = snr = 0;
+
+  // Pending input cancels the seek and is consumed without executing its command.
+  seekStop = false;
+  if(!consumeAbortPending())
+  {
+    const uint32_t savedFrequency = currentFrequency;
+    rx.seekStationProgress(showFrequencySeek, consumeAbortPending, up ? 1 : 0);
+    uint32_t target = freqToHz(rx.getCurrentFrequency(), currentMode);
+    // RESONIK: a seek that ends outside the band would wrap to the far edge:
+    // stay put instead (upstream issue #165, fix from the mattafaak fork)
+    if(!isFreqInBand(getCurrentBand(), target)) target = savedFrequency;
+    // Cancellation can precede the final hardware frequency; confirm it before reporting.
+    currentFrequency = savedFrequency;
+    updateFrequency(target, true);
+  }
+
+  clearStationInfo();
+  identifyFrequency(currentFrequency);
+  muteOn(MUTE_TEMP, false);
+  return true;
+}
+
 //
 // Handle encoder rotation in seek mode
 //
 bool doSeek(int16_t enc, int16_t enca)
 {
+  const bool scheduleSeek = seekMode() == SEEK_SCHEDULE;
+  if(!scheduleSeek && !isSSB()) return seekStation(enc > 0);
+
   // Silence seek audio using the configured hardware mute method.
-  muteOn(MUTE_TEMP, true, !audioClamp);
-  if(seekMode() == SEEK_DEFAULT)
+  muteOn(MUTE_TEMP, true);
+  if(!scheduleSeek)
   {
     if(isSSB())
     {
@@ -707,7 +742,7 @@ bool doSeek(int16_t enc, int16_t enca)
       }
     }
   }
-  else if(seekMode() == SEEK_SCHEDULE && enc)
+  else if(enc)
   {
     uint8_t hour, minute;
     // Clock is valid because the above seekMode() call checks that
@@ -726,7 +761,7 @@ bool doSeek(int16_t enc, int16_t enca)
   // Check for named frequencies
   identifyFrequency(currentFrequency);
   // Will need a redraw
-  muteOn(MUTE_TEMP, false, !audioClamp);
+  muteOn(MUTE_TEMP, false);
   return(true);
 }
 
@@ -880,6 +915,11 @@ bool handleRotation(int16_t enc, int16_t accelerated, bool pressed)
       case CMD_DIGI:
         // RESONIK R5: push and turn reads the decoded text back
         changed = digiTurn(enc, true);
+        break;
+      case CMD_CWDEC:
+        // RESONIK R6: push and turn tunes in 10 Hz steps
+        changed = updateFrequency(currentFrequency + (int64_t)enc * 10, true);
+        prefsRequestSave(SAVE_CUR_BAND);
         break;
     }
   }
@@ -1101,6 +1141,15 @@ void loop()
   if(encCount && button.isPressed) physicalPushAndRotate = true;
   if(!button.isPressed) physicalPushAndRotate = false;
 
+  // R6: a turn or click closes the "Wi-Fi connected" box first
+  if(wifiPopupActive() && currentCmd == CMD_NONE && (encCount || button.wasClicked || button.wasShortPressed))
+  {
+    wifiPopupCancel();
+    encCount = encCountAccel = 0;
+    button.wasClicked = button.wasShortPressed = false;
+    needRedraw = true;
+  }
+
   if(encCount)
     { DIAG_T0; needRedraw |= handleRotation(encCount, encCountAccel, button.isPressed); DIAG_T1("knob"); }
   else if(!physicalPushAndRotate && button.isLongPressed)
@@ -1122,7 +1171,7 @@ void loop()
   // Disable commands control
   if((currentTime - elapsedCommand) > ELAPSED_COMMAND)
   {
-    if(currentCmd != CMD_NONE && currentCmd != CMD_SEEK && currentCmd != CMD_SCAN && currentCmd != CMD_MEMORY && currentCmd != CMD_CWDEC && currentCmd != CMD_FT8 && currentCmd != CMD_WIFISETUP && currentCmd != CMD_UPDNOTICE && currentCmd != CMD_FREQPAD && currentCmd != CMD_DIGI && currentCmd != CMD_BANDVIEW && currentCmd != CMD_WIZARD)
+    if(currentCmd != CMD_NONE && currentCmd != CMD_SEEK && currentCmd != CMD_SCAN && currentCmd != CMD_MEMORY && currentCmd != CMD_CWDEC && currentCmd != CMD_FT8 && currentCmd != CMD_WIFISETUP && currentCmd != CMD_UPDNOTICE && currentCmd != CMD_FREQPAD && currentCmd != CMD_DIGI && currentCmd != CMD_BANDVIEW && currentCmd != CMD_WIZARD && currentCmd != CMD_PROPAG && currentCmd != CMD_LOCATOR && currentCmd != CMD_ONAIR)
     {
       tileReturnCancel();
       currentCmd = CMD_NONE;
@@ -1176,6 +1225,10 @@ void loop()
   backupTick();                    // RESONIK R5: restore a backup (restarts)
   needRedraw |= digiTick();        // RESONIK R5: digital modes page
   needRedraw |= bandViewTick();    // RESONIK R5: Band View sweeps
+  needRedraw |= propagationTick(); // RESONIK R6: propagation page updates
+  needRedraw |= locatorTick();     // RESONIK R6: locator set from Web Control
+  needRedraw |= wifiPopupTick();   // RESONIK R6: Wi-Fi connected box
+  needRedraw |= onAirTick();       // RESONIK R6: On Air list, every minute
   needRedraw |= wizardTick();      // RESONIK R5: setup wizard at first start
 
   // Update clock display

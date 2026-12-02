@@ -24,6 +24,18 @@ struct StationSchedule
   char     lang[4];     // Language code, e.g. "E", "A", "F"
   char     target[5];   // Target area, e.g. "ME", "WEu"
   char     name[32];    // Station name
+  char     itu[4];      // R6: broadcaster's country (ITU code, e.g. "IRN", "G", "D")
+};
+
+// R5 record (without the country), for converting a schedule loaded before R6
+struct StationScheduleR5
+{
+  uint16_t freq;
+  int8_t   start_h, start_m, end_h, end_m;
+  uint8_t  days;
+  char     lang[4];
+  char     target[5];
+  char     name[32];
 };
 
 // Days field: "" (daily), "Mo-Fr", "Sa", "Sa,Su", "1245" or "1-5" (1 = Monday).
@@ -114,6 +126,7 @@ static inline bool eibiParseCsvLine(const char *line, StationSchedule &e)
   if(!e.name[0] || strstr(e.name, "Jammer")) return(false);
   eibiCopyField(e.lang, sizeof(e.lang), f[5], l[5]);
   eibiCopyField(e.target, sizeof(e.target), f[6], l[6]);
+  eibiCopyField(e.itu, sizeof(e.itu), f[3], l[3]);
   return(true);
 }
 

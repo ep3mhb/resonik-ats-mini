@@ -70,9 +70,9 @@ static const struct { const char *name; uint32_t dial; } navCh[] =
 #define NAV_COUNT    ((int)(sizeof(navCh) / sizeof(navCh[0])))
 static int nav = 0;
 
-enum DigiMode { DM_RTTY, DM_DWD, DM_NAVTEX, DM_PSK31, DM_WEFAX, DM_COUNT };
-static const char *const modeName[DM_COUNT] = { "RTTY", "RTTY DWD", "NAVTEX", "PSK31", "WEFAX" };
-static const char *const modeInfo[DM_COUNT] = { "45.45 Bd 170 Hz", "50 Bd 450 Hz", "100 Bd 170 Hz", "31.25 Bd BPSK", "120 lpm, dial -1.9 kHz" };
+enum DigiMode { DM_RTTY, DM_DWD, DM_NAVTEX, DM_PSK31, DM_WEFAX, DM_SSTV, DM_COUNT };
+static const char *const modeName[DM_COUNT] = { "RTTY", "RTTY DWD", "NAVTEX", "PSK31", "WEFAX", "SSTV" };
+static const char *const modeInfo[DM_COUNT] = { "45.45 Bd 170 Hz", "50 Bd 450 Hz", "100 Bd 170 Hz", "31.25 Bd BPSK", "120 lpm, dial -1.9 kHz", "Martin, Scottie, Robot 36" };
 
 static int16_t *ring = nullptr;
 static SemaphoreHandle_t lock = nullptr;
@@ -92,10 +92,24 @@ static Digi::Navtex *navtex = nullptr;
 static Digi::Psk31 *psk = nullptr;
 static Digi::Wefax *fax = nullptr;
 static uint32_t faxSent = 0;          // Lines sent to the browser
+// R6: SSTV
+static Digi::Sstv *sstv = nullptr;
+static uint16_t *sstvImg = nullptr;    // 320 x 256 RGB565, PSRAM
+static int16_t *sstvFr = nullptr;      // Frequency ring, PSRAM
+#define SSTV_FR 8192
+static uint32_t sstvSent = 0;          // Lines sent to the browser
+static int sstvSentLine = 0;
+// Picture modes: no tone search, the decoder hears 1100..2300 Hz as it is
+static inline bool pictureMode(int m) { return(m == DM_WEFAX || m == DM_SSTV); }
 static char shownText[Digi::TEXT_MAX + 1];
 static uint8_t spec[SPEC_W];          // Spectrum, 0..255
 static volatile float centre = 1500;  // Signal found, Hz
 static volatile bool found = false;
+// R6: a tone placed by hand on the browser waterfall. The search then stays
+// within 80 Hz of it for a minute, so another station does not take over.
+static volatile float manualHz = 0;
+static volatile uint32_t manualUntil = 0;
+static float manualAt = 0;
 static volatile uint32_t changes = 0;
 
 // R5: the sound the decoder heard since the last change of mode or channel,
@@ -152,6 +166,7 @@ static void beginDecoder(int m, float c)
     case DM_DWD:    rtty->begin(FS, 50, 450, c); break;
     case DM_NAVTEX: navtex->begin(FS, c); break;
     case DM_WEFAX:  fax->begin(FS); psk->begin(FS, c); faxSent = 0; break;
+    case DM_SSTV:   sstv->begin(FS, sstvImg, sstvFr, SSTV_FR); psk->begin(FS, c); sstvSent = 0; sstvSentLine = 0; break;
     default:        psk->begin(FS, c); break;
   }
 }
@@ -258,12 +273,22 @@ static void work(void *)
       }
       sinceFft += n;
       bool open = quiet < 6;         // Six spectra: about a second
+      // R6: after a retune (settled for two seconds), a new head line with
+      // the frequency, so the text shows where each part was received
+      static uint32_t headFreq = 0, seenFreq = 0, seenAt = 0, headGen = 0;
+      uint32_t f = currentFrequency;
+      if(headGen != gen) { headGen = gen; headFreq = f; }
+      if(f != seenFreq) { seenFreq = f; seenAt = millis(); }
+      bool newHead = wm != DM_NAVTEX && f != headFreq && millis() - seenAt > 2000;
+      if(newHead) headFreq = f;
       xSemaphoreTake(lock, portMAX_DELAY);
+      if(newHead) logHead();
       switch(wm)
       {
         case DM_RTTY: case DM_DWD: if(open) rtty->push(buf, n); break;
         case DM_NAVTEX: navtex->push(buf, n); break;
         case DM_WEFAX: { uint32_t was = fax->total(); fax->push(buf, n); if(fax->total() != was) changes++; break; }
+        case DM_SSTV:  { uint32_t was = sstv->finished(); sstv->push(buf, n); if(sstv->finished() != was) changes++; break; }
         default: if(open) psk->push(buf, n); break;
       }
       Digi::Text *t = activeText(wm);
@@ -305,7 +330,25 @@ static void work(void *)
         int k0 = (int)(SPEC_LO / hzPerBin), k1 = (int)(SPEC_HI / hzPerBin);
         for(int k = k0; k <= k1; k++) floorP += avgPower[k];
         floorP /= (k1 - k0 + 1);
-        if(m == DM_WEFAX)
+        // R6: placed by hand: start there, and search only near it
+        if(manualHz > 0)
+        {
+          manualAt = manualHz;
+          manualHz = 0;
+          est = manualAt; far = 0; lastCentre = manualAt; centre = manualAt;
+          xSemaphoreTake(lock, portMAX_DELAY);
+          setCentre(wm, manualAt);
+          xSemaphoreGive(lock);
+        }
+        if(manualAt > 0 && (int32_t)(manualUntil - millis()) > 0 && !pictureMode(wm))
+        {
+          float span = (wm == DM_DWD ? 225 : wm == DM_PSK31 ? 0 : 85) + 80;
+          int a = (int)((manualAt - span) / hzPerBin), b = (int)((manualAt + span) / hzPerBin);
+          if(a > k0) k0 = a;
+          if(b < k1) k1 = b;
+        }
+        else manualAt = 0;
+        if(pictureMode(m))
         {
           bestScore = 0;   // Fixed at 1900 Hz: no search
         }
@@ -325,8 +368,8 @@ static void work(void *)
             if(sc > bestScore) { bestScore = sc; bestHz = k * hzPerBin; }
           }
         }
-        bool sig = m == DM_WEFAX ? true : bestScore > floorP * 12;
-        if(m == DM_WEFAX) bestHz = 1900;
+        bool sig = pictureMode(m) ? true : bestScore > floorP * 12;
+        if(pictureMode(m)) bestHz = 1900;
         found = sig;
         if(sig) quiet = 0;
         else if(quiet < 1000) quiet++;
@@ -385,7 +428,7 @@ static void audioOff()
 // of leaving the radio on medium wave, and the page never works on FM, where
 // these signals do not exist (Mohammad, 22 Nov). Start values: where each mode
 // is heard most often (chapter 26 of the manual).
-static uint32_t modeFreq[DM_COUNT] = { 14080000, 10099300, 0, 14070000, 8038100 };
+static uint32_t modeFreq[DM_COUNT] = { 14080000, 10099300, 0, 14070000, 8038100, 14230000 };
 
 // The browser started the page on a frequency of its list (digiWebOpen)
 static bool openAtModeFreq = false;
@@ -412,6 +455,9 @@ static bool start()
   if(!lock) lock = xSemaphoreCreateMutex();
   if(!ring) ring = (int16_t *)heap_caps_malloc(RING * sizeof(int16_t), MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);
   if(!fax) fax = new (heap_caps_malloc(sizeof(Digi::Wefax), MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT)) Digi::Wefax();
+  if(!sstv) sstv = new (heap_caps_malloc(sizeof(Digi::Sstv), MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT)) Digi::Sstv();
+  if(!sstvImg) sstvImg = (uint16_t *)heap_caps_malloc(Digi::Sstv::W * Digi::Sstv::HMAX * 2, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);
+  if(!sstvFr) sstvFr = (int16_t *)heap_caps_malloc(SSTV_FR * 2, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);
   if(!rtty) rtty = new (heap_caps_malloc(sizeof(Digi::Rtty), MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT)) Digi::Rtty();
   if(!navtex) navtex = new (heap_caps_malloc(sizeof(Digi::Navtex), MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT)) Digi::Navtex();
   if(!psk) psk = new (heap_caps_malloc(sizeof(Digi::Psk31), MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT)) Digi::Psk31();
@@ -423,7 +469,7 @@ static bool start()
   if(!snap) snap = (char *)heap_caps_malloc(LOG_SIZE + 1, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);
   if(!lineAt) lineAt = (uint32_t *)heap_caps_malloc((LINES_MAX + 1) * sizeof(uint32_t), MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);
   if(!cap) cap = (int16_t *)heap_caps_malloc(CAP_N * sizeof(int16_t), MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);   // None: no Save audio
-  if(!ring || !rtty || !navtex || !psk || !fax || !textLog.buf || !snap || !lineAt)
+  if(!ring || !rtty || !navtex || !psk || !fax || !sstv || !sstvImg || !sstvFr || !textLog.buf || !snap || !lineAt)
   {
     statusShow("Digital", "Not enough memory");
     return(false);
@@ -438,7 +484,7 @@ static bool start()
   cpuSaved = getCpuFrequencyMhz();
   if(cpuSaved < 240) setCpuFrequencyMhz(240);
   workMode = mode;
-  centre = mode == DM_PSK31 ? 1000 : mode == DM_WEFAX ? 1900 : 1500;
+  centre = mode == DM_PSK31 ? 1000 : pictureMode(mode) ? 1900 : 1500;
   inRate = decoderSampleRate();
   audioFt8Ring(ring, RING, inRate);
   openedAt = millis();
@@ -461,7 +507,16 @@ static void stop()
   audioOff();
 }
 
-void digiPageOpen() { currentCmd = CMD_DIGI; }
+// R6: the browser placed the tone (the centre of the two RTTY/NAVTEX tones, or
+// the PSK31 carrier) at hz
+void digiSetCentre(float hz)
+{
+  if(hz < SPEC_LO || hz > SPEC_HI) return;
+  manualUntil = millis() + 60000;
+  manualHz = hz;
+}
+
+void digiPageOpen() { currentCmd = CMD_DIGI; netQuickTimeCheck(); }   // R6: fresh time for the log
 
 // RESONIK R5: mode, signal, text and spectrum for the browser
 bool digiWebState(uint32_t *seen, String &j)
@@ -511,6 +566,34 @@ bool digiWebState(uint32_t *seen, String &j)
       }
       xSemaphoreGive(lock);
       j += ']';
+    }
+  }
+  // R6: SSTV: the lines not yet sent, 320 pixels as hex RGB565, at most 3
+  if(mode == DM_SSTV && sstv)
+  {
+    uint32_t fin = sstv->finished();
+    int have = sstv->lines();
+    if(have < sstvSentLine) sstvSentLine = 0;      // A new picture
+    if(fin != sstvSent || have != sstvSentLine)
+    {
+      sstvSent = fin;
+      j += ",\"sv\":{\"m\":\""; j += sstv->modeName(); j += "\",\"h\":"; j += sstv->height();
+      j += ",\"r\":"; j += sstv->receiving() ? 1 : 0; j += ",\"l\":[";
+      static const char hx[] = "0123456789abcdef";
+      int from = sstvSentLine, to = have;
+      if(to - from > 3) to = from + 3;
+      for(int y = from; y < to; y++)
+      {
+        if(y > from) j += ',';
+        j += "["; j += y; j += ",\"";
+        const uint16_t *r = sstv->row(y);
+        char buf[Digi::Sstv::W * 4 + 1];
+        for(int x = 0; x < Digi::Sstv::W; x++) { uint16_t v = r[x]; buf[x * 4] = hx[v >> 12]; buf[x * 4 + 1] = hx[(v >> 8) & 15]; buf[x * 4 + 2] = hx[(v >> 4) & 15]; buf[x * 4 + 3] = hx[v & 15]; }
+        buf[Digi::Sstv::W * 4] = 0;
+        j += buf; j += "\"]";
+      }
+      sstvSentLine = to;
+      j += "]}";
     }
   }
   j += "}";
@@ -563,7 +646,7 @@ bool digiTurn(int16_t enc, bool pressed)
       goMode(mode);
       return(true);
     }
-    if(mode == DM_WEFAX) return(false);
+    if(pictureMode(mode)) return(false);
     reading = true;
     reindex = true;                  // The view is built when it is next drawn
     turned = enc;
@@ -585,7 +668,7 @@ static void goMode(int m, uint32_t hz)
   diagStep(2);
   audioOn();
   workMode = mode;
-  centre = mode == DM_PSK31 ? 1000 : mode == DM_WEFAX ? 1900 : 1500;
+  centre = mode == DM_PSK31 ? 1000 : pictureMode(mode) ? 1900 : 1500;
   generation++;
   diagStep(3);
 }
@@ -843,6 +926,32 @@ void drawDigiPage()
   spr.setTextDatum(TR_DATUM);
   spr.setTextColor(DG_RGB(0x6F97A5));
   spr.drawString(modeInfo[mode], sx + SPEC_W - 3, sy + 2, uiFont(true));
+
+  // R6: SSTV: the picture, scaled to 120 x 96, and what is being received
+  if(mode == DM_SSTV && sstv && lock)
+  {
+    int h = sstv->height(), have = sstv->lines();
+    const int pw = 120, phh = 96, px0 = 12, py0 = 66;
+    spr.drawRect(px0 - 1, py0 - 1, pw + 2, phh + 2, DG_RGB(0x0E4A5E));
+    for(int y = 0; y < phh; y++)
+    {
+      int sy = y * h / phh;
+      if(sy >= have) break;
+      const uint16_t *row = sstv->row(sy);
+      for(int x = 0; x < pw; x++) spr.drawPixel(px0 + x, py0 + y, row[x * Digi::Sstv::W / pw]);
+    }
+    spr.setTextDatum(TL_DATUM);
+    spr.setTextColor(DG_RGB(0xFFD167));
+    spr.drawString(sstv->receiving() ? sstv->modeName() : have ? "Last picture" : "Waiting for VIS", 144, 70, uiFont(false));
+    spr.setTextColor(DG_RGB(0x8FB3C0));
+    char t[32];
+    if(have) { snprintf(t, sizeof(t), "%s  %d/%d lines", sstv->receiving() ? "" : sstv->modeName(), have, h); spr.drawString(t, 144, 92, uiFont(true)); }
+    spr.drawString("14.230 20m  21.340 15m", 144, 116, uiFont(true));
+    spr.drawString("Larger in Web Control", 144, 134, uiFont(true));
+    spr.setTextDatum(BC_DATUM);
+    spr.drawString("Turn: tune  Click: mode  Press: leave", 160, 169, uiFont(true));
+    return;
+  }
 
   // WEFAX: the picture, newest line at the bottom
   if(mode == DM_WEFAX && fax && lock)

@@ -27,12 +27,12 @@ static double gauss()
 }
 
 // One 15 s slot of ADC samples (7.5 s for FT4)
-static std::vector<int16_t> slot(const std::vector<Tx> &txs, double noiseCounts, int dcOffset, bool ft4 = false)
+static std::vector<int16_t> slot(const std::vector<Tx> &txs, double noiseCounts, int dcOffset, bool ft4 = false, bool ft2 = false)
 {
   const int fs = Ft8Rx::FS;
-  const int n = ft4 ? fs * 15 / 2 : fs * 15;
+  const int n = ft2 ? fs * 15 / 4 : ft4 ? fs * 15 / 2 : fs * 15;
   const int nn = ft4 ? FT4_NN : FT8_NN;
-  const double spacing = ft4 ? 12000.0 / 576 : 6.25;
+  const double spacing = ft2 ? 12000.0 / 288 : ft4 ? 12000.0 / 576 : 6.25;
   std::vector<double> a(n, 0.0);
   for(const Tx &t : txs)
   {
@@ -47,7 +47,7 @@ static std::vector<int16_t> slot(const std::vector<Tx> &txs, double noiseCounts,
     double phase = 0;
     // Symbol s spans real time [start + s*T, start + (s+1)*T); sample i is
     // taken at real time i / adcRate
-    double symT = ft4 ? 0.048 : 0.16;
+    double symT = ft2 ? 0.024 : ft4 ? 0.048 : 0.16;
     for(int i = 0 ; i < n ; i++)
     {
       double tt = i / adcRate - t.start;
@@ -68,7 +68,7 @@ static std::vector<int16_t> slot(const std::vector<Tx> &txs, double noiseCounts,
 
 static int run(Ft8Rx &rx, const std::vector<Tx> &txs, double noise, Ft8Rx::Msg *msgs)
 {
-  std::vector<int16_t> s = slot(txs, noise, 1900, rx.ft4());
+  std::vector<int16_t> s = slot(txs, noise, 1900, rx.ft4(), rx.ft2());
   rx.reset();
   // Fed in small pieces, as the sampler hands them over
   for(size_t i = 0 ; i < s.size() ; i += 240) rx.push(&s[i], (int)std::min<size_t>(240, s.size() - i));
@@ -155,7 +155,7 @@ int main()
   assert(find(m, n, "CQ EP2MHB LL58"));
 
   // FT4: 7.5 s slots, 105 symbols of 48 ms, 20.8 Hz tone spacing
-  assert(rx.begin(true));
+  assert(rx.begin(1));
   assert(rx.ft4() && rx.slotMs() == 7500);
   printf("  FT4: %d bins, %d blocks\n", rx.bins(), rx.maxBlocks());
   std::vector<Tx> ft4busy =
@@ -196,7 +196,7 @@ int main()
   for(int proto = 0 ; proto < 2 ; proto++)
   {
     bool ft4 = proto == 1;
-    assert(rx.begin(ft4));
+    assert(rx.begin(ft4 ? 1 : 0));
     const int slotMs = rx.slotMs();
     const int32_t timerOff = ft4 ? 3100 : 7300;  // our time = band time + timerOff
     Ft8Sync sync;
@@ -232,7 +232,7 @@ int main()
   }
 
   // Back to FT8 works
-  assert(rx.begin(false));
+  assert(rx.begin(0));
   assert(!rx.ft4() && rx.maxBlocks() == 93);
   n = run(rx, { { "CQ EP2MHB LL58", 1000, -5, 0.5f } }, 40, m);
   assert(find(m, n, "CQ EP2MHB LL58"));
@@ -253,6 +253,19 @@ int main()
     if(rate == Ft8Rx::FS) assert(got >= 9);
   }
   adcRate = Ft8Rx::FS;
+
+  // FT2 (R6): FT4 at twice the speed, 3.75 s slots, 24 ms symbols
+  assert(rx.begin(2));
+  assert(rx.ft2() && rx.ft4() && rx.slotMs() == 3750);
+  printf("  FT2: %d bins, %d blocks\n", rx.bins(), rx.maxBlocks());
+  n = run(rx, { { "CQ EP2MHB LL58", 1000, -3, 0.5f }, { "K1ABC A61AB R-08", 1900, 0, 0.6f } }, 40, m);
+  for(int i = 0 ; i < n ; i++) printf("  FT2 %+3d dB %4u Hz dt %+.2f  %s\n", m[i].snr, m[i].freq, m[i].dt, m[i].text);
+  assert(find(m, n, "CQ EP2MHB LL58") && find(m, n, "K1ABC A61AB R-08"));
+  for(int snr : { -5, -8, -11 })
+  {
+    n = run(rx, { { "CQ DX EP2MHB LL58", 1300, (float)snr, 0.5f } }, 40, m);
+    printf("  FT2 %d dB: %s\n", snr, find(m, n, "CQ DX EP2MHB LL58") ? "decoded" : "missed");
+  }
 
   rx.end();
   printf("TestFt8: all tests passed\n");

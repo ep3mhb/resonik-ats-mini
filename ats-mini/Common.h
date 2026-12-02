@@ -32,8 +32,8 @@ static constexpr const lgfx::IFont* FONT_DIGITS  = &lgfx::fonts::Font7;  // 48px
 #define AUTHORS_LINE5  "RESONIK edition: EP2MHB (M. Bahrololoum)"
 #define AUTHORS_LINE6  "Fork work: epiHATR, jokubasver, mattafaak"
 
-#define VER_APP        246  // Upstream ats-mini version this edition is based on
-#define VER_RESONIK      5  // RESONIK release number on top of VER_APP (v2.46-r5)
+#define VER_APP        248  // Upstream ats-mini version this edition is based on
+#define VER_RESONIK      6  // RESONIK release number on top of VER_APP (v2.48-r6)
 #define VER_FULL       (VER_APP * 100 + VER_RESONIK)  // Used for OTA version comparison
 #define VER_PRERELEASE   0  // 1 in beta/rc builds (set by the build workflow): the release with the same number is newer (GitHub #3)
 #define VER_BUILD        ""  // The commit a build was made from, seven characters (set by the build workflow); empty when built by hand
@@ -78,8 +78,9 @@ static constexpr const lgfx::IFont* FONT_DIGITS  = &lgfx::fonts::Font7;  // 48px
 #define RESET_PIN     16            // GPIO16   SI4732/5 Reset
 #define ESP32_I2C_SCL  8            // GPIO8    SI4732/5 Clock
 #define ESP32_I2C_SDA 18            // GPIO18   SI4732/5 Data
-#define AUDIO_MUTE    17            // GPIO17   Hardware L/R mute, controlled by firmware (1 = Mute)
-#define PIN_AMP_EN    -1            // T-Embed shield has no separate amp enable pin
+#define AUDIO_MUTE    -1            // No separate audio clamp
+#define PIN_AMP_EN    17            // GPIO17   Amplifier control (0 = Enable)
+#define AMP_ENABLE_LEVEL LOW
 
 // Display PINs
 #define PIN_LCD_BL    15            // GPIO15   LCD backlight (PWM brightness control)
@@ -99,6 +100,7 @@ static constexpr const lgfx::IFont* FONT_DIGITS  = &lgfx::fonts::Font7;  // 48px
 #define ESP32_I2C_SDA 18            // GPIO18   SI4732/5 Data
 #define AUDIO_MUTE     3            // GPIO3    Hardware L/R mute, controlled by firmware (1 = Mute)
 #define PIN_AMP_EN    10            // GPIO10   Hardware Audio Amplifer enable (1 = Enable)
+#define AMP_ENABLE_LEVEL HIGH
 
 // Display PINs
 #define PIN_LCD_BL    38            // GPIO38   LCD backlight (PWM brightness control)
@@ -130,18 +132,21 @@ static constexpr const lgfx::IFont* FONT_DIGITS  = &lgfx::fonts::Font7;  // 48px
 #define BLE_OFF        0 // Bluetooth is disabled
 #define BLE_ADHOC      1 // Ad hoc BLE serial protocol
 #define BLE_KENWOOD    2 // Kenwood CAT over BLE serial
-#define BLE_HID        3 // BLE HID central
-#define BLE_UNPAIR_ALL 4 // Clear all BLE bonds, then disable Bluetooth
+#define BLE_FMDX       3 // FM-DX protocol over BLE serial
+#define BLE_HID        4 // BLE HID central
+#define BLE_UNPAIR_ALL 5 // Clear all BLE bonds, then disable Bluetooth
 
 // USB modes
 #define USB_OFF        0 // USB is disabled
 #define USB_ADHOC      1 // Ad hoc serial protocol
 #define USB_KENWOOD    2 // Kenwood CAT protocol (was USB_CAT in RESONIK R1 to R4: same number)
+#define USB_FMDX       3 // FM-DX protocol
 
 // TCP modes
 #define TCP_OFF        0 // TCP control is disabled
 #define TCP_ADHOC      1 // Ad hoc protocol over TCP
 #define TCP_KENWOOD    2 // Kenwood CAT over TCP
+#define TCP_FMDX       3 // FM-DX protocol over TCP
 
 //
 // Data Types
@@ -254,20 +259,32 @@ void setEncoderHalfStep(bool enabled);
 uint16_t getReceiverFrequency(uint32_t freq);
 int getCurrentBFO();
 bool updateFrequency(int64_t newFreq, bool wrap = true);
-bool doSeek(int16_t enc);
+bool doSeek(int16_t enc, int16_t enca);
 uint32_t ssbSeek(int dir, void (*progress)(uint32_t hz), uint8_t *seen, int *count, uint8_t *threshold, uint8_t *why);
+// FM/AM hardware seek; return whether the display needs updating.
+bool seekStation(bool up);
 bool clickFreq(bool shortPress);
 uint8_t doAbout(int16_t enc);
 bool consumeAbortPending();
 
-// Battery.c
-float batteryMonitor();
+// Battery.cpp
+constexpr float DEFAULT_BATTERY_FACTOR = 1.702f; // Millivolts per ADC count
+extern float batteryFactor;
+float batteryMonitor(float factor = batteryFactor);
+float batteryCalibrationFactor(float measuredVolts);
 float batteryLastVolts();
 int batteryMinutesLeft();
 bool webConsumeAbortPending();
 bool drawBattery(int x, int y);
 
 // Scan.c (frequencies and steps in Hz)
+using ScanSample = bool (*)(uint32_t freq, uint8_t rssi, uint8_t snr, void *context);
+// Synchronous sweep within the current band/mode/bandwidth. Callback receives
+// actual tuned Hz and native RSSI/SNR; it must not retune or change radio settings.
+// Return false from the callback to stop the sweep.
+// Caller owns muting, BFO setup, seekStop reset and tuning restoration.
+// False means invalid range, cancellation or tune failure.
+bool scanSweep(uint32_t from, uint32_t to, uint32_t step, ScanSample sample, void *context);
 void scanRun(uint32_t centerFreq, uint32_t step);
 float scanGetRSSI(uint32_t freq);
 // RESONIK R5 (Scan.cpp): step-by-step sweeps for Band View, peaks for Auto-Store
@@ -302,7 +319,7 @@ extern const size_t wifiPowerCount;
 extern const BlePowerOption blePowerOptions[];
 extern const size_t blePowerCount;
 extern std::atomic<int8_t> wifiPowerDbm;
-extern std::atomic<int8_t> blePowerDbm;
+extern int8_t blePowerDbm;
 
 bool wifiPowerValid(int power);
 bool blePowerValid(int power);
@@ -319,9 +336,16 @@ void bleApplyPower();
 // Network.cpp
 int8_t getWiFiStatus();
 bool netJobsBusy();
+bool netQuickTimeCheck();       // RESONIK R6: fresh clock for the decoder pages
+uint32_t netTimeSyncAge();
+int32_t netLastClockFixMs();
 bool webControlActive();      // RESONIK R4: a Web Control page is connected
 void webControlNote(const char *line1, const char *line2 = nullptr);  // R5: a line for the page's note
 char *getWiFiIPAddress();
+static constexpr size_t RECEIVER_NAME_MAX = 16;
+extern String receiverName;
+String receiverHostname(String name);
+bool receiverNameValid(const String &name);
 void netInit(uint8_t netMode);
 void netStop();
 bool ntpIsAvailable();

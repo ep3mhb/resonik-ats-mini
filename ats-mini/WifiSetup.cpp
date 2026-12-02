@@ -59,6 +59,8 @@ static int hubValue = 0;
 struct WsNet { char ssid[33]; int8_t rssi; uint8_t ch; uint8_t auth; };
 #define WS_MAX_NETS 16
 static WsNet nets[WS_MAX_NETS];
+static bool savedFlag[WS_MAX_NETS];   // R6: in the saved networks
+static bool isSaved(const char *name);
 static int netCount = 0;
 static int listSel = 0;            // 0 = Scan again, 1.. = networks
 static bool startedRadio = false;  // Wi-Fi was off: switched on for the scan
@@ -138,8 +140,40 @@ static void collectScan(int n)
     for(int b = a + 1; b < netCount; b++)
       if(nets[b].rssi > nets[a].rssi) { WsNet t = nets[a]; nets[a] = nets[b]; nets[b] = t; }
   WiFi.scanDelete();
+  for(int a = 0; a < netCount; a++) savedFlag[a] = isSaved(nets[a].ssid);
   ws = Ws::List;
   listSel = netCount ? 1 : 0;
+}
+
+// R6 (issue #5): a network already saved connects with its saved password,
+// without the keyboard. If that fails, the keyboard opens for it the next
+// time it is chosen (until a password is typed for it or the radio restarts).
+static bool savedTried = false;      // This attempt used the saved password
+static char savedBad[33] = "";       // Network whose saved password failed
+
+static bool savedPassword(const char *name, char *out, size_t size, bool *found)
+{
+  *found = false;
+  prefs.begin("network", true, STORAGE_PARTITION);
+  for(int i = 0; i < 3; i++)
+  {
+    char k[16];
+    snprintf(k, sizeof(k), "wifissid%d", i + 1);
+    if(prefs.getString(k, "") != name) continue;
+    snprintf(k, sizeof(k), "wifipass%d", i + 1);
+    strlcpy(out, prefs.getString(k, "").c_str(), size);
+    *found = true;
+    break;
+  }
+  prefs.end();
+  return(*found);
+}
+
+static bool isSaved(const char *name)
+{
+  char p[64];
+  bool found;
+  return(savedPassword(name, p, sizeof(p), &found));
 }
 
 // Save as network 1 (moving the others down; the same name is replaced)
@@ -221,7 +255,7 @@ static void typeKey(int k)
     case K_SPACE: if(passLen < sizeof(pass) - 1) { pass[passLen++] = ' '; pass[passLen] = 0; } break;
     case K_DEL:   if(passLen) pass[--passLen] = 0; break;
     case K_SHOW:  showPass = !showPass; break;
-    case K_OK:    if(passLen >= 8) saveAndConnect(); break;   // WPA needs 8 or more
+    case K_OK:    if(passLen >= 8) { savedTried = false; if(!strcmp(savedBad, ssid)) savedBad[0] = 0; saveAndConnect(); } break;   // WPA needs 8 or more
   }
 }
 
@@ -276,8 +310,20 @@ void wifiSetupClick(bool shortPress)
       if(listSel == 0) { startScan(); break; }
       strlcpy(ssid, nets[listSel - 1].ssid, sizeof(ssid));
       pass[0] = 0; passLen = 0; showPass = false; keyPage = 0; keySel = 11;
+      savedTried = false;
       if(nets[listSel - 1].auth == WIFI_AUTH_OPEN) saveAndConnect();
-      else ws = Ws::Keys;
+      else
+      {
+        // R6: a saved network connects with its saved password first
+        bool found;
+        if(strcmp(savedBad, ssid) && savedPassword(ssid, pass, sizeof(pass), &found) && strlen(pass) >= 8)
+        {
+          passLen = strlen(pass);
+          savedTried = true;
+          saveAndConnect();
+        }
+        else { pass[0] = 0; passLen = 0; ws = Ws::Keys; }
+      }
       break;
     case Ws::Keys:
       if(shortPress) { ws = Ws::List; break; }       // Back to the list
@@ -291,6 +337,12 @@ void wifiSetupClick(bool shortPress)
       break;
     case Ws::Failed:
       if(shortPress) toHub();
+      else if(savedTried)
+      {
+        // The saved password did not work: type it
+        pass[0] = 0; passLen = 0; keySel = 11; savedTried = false;
+        ws = Ws::Keys;
+      }
       else { ws = Ws::Keys; keySel = K_OK; }          // Try the password again
       break;
   }
@@ -318,7 +370,12 @@ bool wifiSetupTick()
   if(ws == Ws::Connect)
   {
     if(WiFi.status() == WL_CONNECTED && getWiFiIPAddress()[0]) { ws = Ws::Done; return(true); }
-    if(now - stateTime > 25000) { ws = Ws::Failed; return(true); }
+    if(now - stateTime > 25000)
+    {
+      ws = Ws::Failed;
+      if(savedTried) strlcpy(savedBad, ssid, sizeof(savedBad));
+      return(true);
+    }
     static uint32_t dots = 0;
     if(now - dots > 300) { dots = now; return(true); }
   }
@@ -331,8 +388,8 @@ const char *wifiInfoLine()
   static char line[64];
   int8_t st = getWiFiStatus();
   wifi_mode_t m = WiFi.getMode();
-  if(st == 2) snprintf(line, sizeof(line), "IP %s  or atsmini.local", getWiFiIPAddress());
-  else if(m == WIFI_AP || m == WIFI_AP_STA) snprintf(line, sizeof(line), "Access point %s: 10.1.1.1", RECEIVER_NAME);
+  if(st == 2) snprintf(line, sizeof(line), "IP %s  or %s.local", getWiFiIPAddress(), receiverHostname(receiverName).c_str());
+  else if(m == WIFI_AP || m == WIFI_AP_STA) snprintf(line, sizeof(line), "Access point %s: 10.1.1.1", receiverName.c_str());
   else if(m == WIFI_MODE_NULL) strlcpy(line, "Wi-Fi off", sizeof(line));
   else strlcpy(line, "Not connected", sizeof(line));
   return(line);
@@ -397,8 +454,8 @@ static void drawList()
     char name[24];
     strlcpy(name, w.ssid, sizeof(name));
     spr.drawString(name, 38, y + rh / 2, uiFont(true));
-    char info[24];
-    snprintf(info, sizeof(info), "%s  ch%u  %d", authName(w.auth), w.ch, w.rssi);
+    char info[32];
+    snprintf(info, sizeof(info), "%s%s  ch%u  %d", savedFlag[i - 1] ? "Saved  " : "", authName(w.auth), w.ch, w.rssi);
     spr.setTextDatum(MR_DATUM);
     spr.setTextColor(hl ? WS_HLTEXT : (w.auth == WIFI_AUTH_OPEN ? WS_YELLOW : WS_MUTED));
     spr.drawString(info, 308, y + rh / 2, uiFont(true));
@@ -477,13 +534,13 @@ static void drawHub()
   {
     spr.setTextColor(WS_GREEN);
     spr.drawString(getWiFiIPAddress(), 160, 42, uiFont(false));
-    snprintf(l2, sizeof(l2), "on %s, or atsmini.local", WiFi.SSID().c_str());
+    snprintf(l2, sizeof(l2), "on %s, or %s.local", WiFi.SSID().c_str(), receiverHostname(receiverName).c_str());
   }
   else if(m == WIFI_AP || m == WIFI_AP_STA)
   {
     spr.setTextColor(WS_TEXT);
     spr.drawString("10.1.1.1", 160, 42, uiFont(false));
-    snprintf(l2, sizeof(l2), "after joining Wi-Fi %s", RECEIVER_NAME);
+    snprintf(l2, sizeof(l2), "after joining Wi-Fi %s", receiverName.c_str());
   }
   else
   {
@@ -554,21 +611,29 @@ void drawWifiSetup()
       spr.drawString(line, 160, 72, uiFont(false));
       spr.setTextColor(WS_MUTED);
       spr.drawString(ssid, 160, 96, uiFont(true));
+      if(savedTried) spr.drawString("with the saved password", 160, 114, uiFont(true));
       footer("Press: leave (it keeps trying)");
       break;
     }
     case Ws::Done:
     {
       header("Connected", ssid);
+      // R6: the address, and a QR code a phone can scan for Web Control
       spr.setTextDatum(MC_DATUM);
       spr.setTextColor(WS_GREEN);
-      spr.drawString(getWiFiIPAddress(), 160, 66, &lgfx::fonts::FreeSansBold18pt7b);
+      // Everything left of the QR code (x 212): a long address gets a smaller font
+      const lgfx::IFont *f = &lgfx::fonts::FreeSansBold12pt7b;
+      if(spr.textWidth(getWiFiIPAddress(), f) > 196) f = &lgfx::fonts::FreeSansBold9pt7b;
+      spr.drawString(getWiFiIPAddress(), 104, 62, f);
       spr.setTextColor(WS_TEXT);
-      spr.drawString("Open this address in a browser", 160, 98, uiFont(true));
+      spr.drawString("Scan the code, or open", 104, 94, uiFont(true));
       spr.setTextColor(WS_MUTED);
+      snprintf(line, sizeof(line), "%s/control", getWiFiIPAddress());
+      spr.drawString(line, 104, 114, uiFont(true));
+      snprintf(line, sizeof(line), "or %s.local", receiverHostname(receiverName).c_str());
+      spr.drawString(line, 104, 132, uiFont(true));
       snprintf(line, sizeof(line), "http://%s/control", getWiFiIPAddress());
-      spr.drawString(line, 160, 118, uiFont(true));
-      spr.drawString("or http://atsmini.local", 160, 136, uiFont(true));
+      drawQrUrl(212, 34, 100, line);
       footer("Click: back to Wi-Fi");
       break;
     }
@@ -578,9 +643,82 @@ void drawWifiSetup()
       spr.setTextColor(WS_RED);
       spr.drawString("Could not connect", 160, 70, uiFont(false));
       spr.setTextColor(WS_MUTED);
-      spr.drawString("Wrong password, or the network is too weak", 160, 96, uiFont(true));
-      footer("Click: retype password   Press: leave");
+      spr.drawString(savedTried ? "The saved password did not work," : "Wrong password, or the network is too weak", 160, 96, uiFont(true));
+      if(savedTried) spr.drawString("or the network is too weak", 160, 114, uiFont(true));
+      footer(savedTried ? "Click: type the password   Press: leave" : "Click: retype password   Press: leave");
       break;
   }
   spr.pushSprite(0, 0);
+}
+
+//
+// RESONIK R6: when the radio joins a network, a box over the main screen for
+// ten seconds: network, address and a QR code that opens Web Control on a
+// phone. Any turn or click closes it.
+//
+static uint32_t popupUntil = 0;
+static char popupIp[16] = "";
+
+void wifiPopupShow() { popupUntil = millis() + 10000; popupIp[0] = 0; }
+bool wifiPopupActive() { return(popupUntil && (int32_t)(popupUntil - millis()) > 0); }
+void wifiPopupCancel() { popupUntil = 0; }
+
+bool wifiPopupTick()
+{
+  static bool was = false;
+  bool on = wifiPopupActive();
+  bool change = on != was;
+  was = on;
+  if(!on) { if(popupUntil) popupUntil = 0; return(change); }
+  const char *ip = getWiFiIPAddress();
+  if(strcmp(ip, popupIp)) { strlcpy(popupIp, ip, sizeof(popupIp)); change = true; }
+  return(change);
+}
+
+// QR code on a white square (dark modules need a light quiet zone)
+void drawQrUrl(int x, int y, int size, const char *url)
+{
+  spr.fillRect(x, y, size, size, TFT_WHITE);
+  spr.qrcode(url, x + 4, y + 4, size - 8, 3);
+}
+
+void wifiPopupDraw()
+{
+  if(!wifiPopupActive() || currentCmd != CMD_NONE) return;
+  paletteSet();
+  const int x = 14, y = 16, w = 292, h = 138;
+  spr.fillRoundRect(x, y, w, h, 8, WS_NAVY);
+  spr.drawRoundRect(x, y, w, h, 8, WS_BLUE);
+  spr.setTextDatum(TL_DATUM);
+  spr.setTextColor(WS_GREEN);
+  spr.drawString("Wi-Fi connected", x + 10, y + 10, uiFont(false));
+  spr.setTextColor(WS_MUTED);
+  char name[22];
+  strlcpy(name, WiFi.SSID().c_str(), sizeof(name));
+  // Shorten a long network name so it ends before the QR code
+  for(int n = strlen(name); n > 3 && spr.textWidth(name, uiFont(true)) > w - 122 - 18; n--)
+    strcpy(name + n - 3, "...");
+  spr.drawString(name, x + 10, y + 34, uiFont(true));
+  if(popupIp[0])
+  {
+    // The address must stay left of the QR code (it starts 122 px from the
+    // right edge): a long address such as 192.168.100.123 takes a smaller font
+    const int room = w - 122 - 10 - 8;
+    const lgfx::IFont *f = &lgfx::fonts::FreeSansBold12pt7b;
+    if(spr.textWidth(popupIp, f) > room) f = &lgfx::fonts::FreeSansBold9pt7b;
+    if(spr.textWidth(popupIp, f) > room) f = uiFont(false);
+    spr.setTextColor(WS_TEXT);
+    spr.drawString(popupIp, x + 10, y + 58, f);
+    spr.setTextColor(WS_MUTED);
+    spr.drawString("Scan to open", x + 10, y + 88, uiFont(true));
+    spr.drawString("Web Control", x + 10, y + 106, uiFont(true));
+    char url[48];
+    snprintf(url, sizeof(url), "http://%s/control", popupIp);
+    drawQrUrl(x + w - 122, y + 8, 114, url);
+  }
+  else
+  {
+    spr.setTextColor(WS_TEXT);
+    spr.drawString("Getting an address...", x + 10, y + 60, uiFont(true));
+  }
 }

@@ -10,13 +10,27 @@ An improved firmware for the **ATS Mini** pocket receiver (ESP32-S3 + SI4732): L
 It is built on the open-source [ats-mini](https://github.com/esp32-si4732/ats-mini) firmware and keeps everything it does,
 adding features for shortwave listeners and radio amateurs.
 
-> **Latest release: [v2.46-r5](https://github.com/ep3mhb/resonik-ats-mini/releases/latest)** (R5, 24 November 2026).
+> **Latest release: [v2.48-r6](https://github.com/ep3mhb/resonik-ats-mini/releases/latest)** (R6, 2 December 2026).
 
 Website, browser installer and manual: **<https://resonik.mikroutik.com>**
 
 What is coming in each release: [roadmap (PDF)](website/resonik-roadmap.pdf) · [نقشه‌ی راه فارسی (PDF)](website/resonik-roadmap-fa.pdf) · [خارطة الطريق بالعربية (PDF)](website/resonik-roadmap-ar.pdf), source in `docs/roadmap/`.
 
-## What v2.46-r5 adds
+## What v2.48-r6 adds
+
+- **On Air** (Menu → Ham & SWL → On Air): the broadcasters on the air now, from the EiBi schedule, click to tune; in Web
+  Control an **On air** tab with flags, filters, distance and direction from your locator
+- **Locator** on the radio (and in the setup wizard), shared with Web Control
+- **Propagation** that keeps its data and says why an update failed, with a three-day **Kp forecast**; in Web Control
+  night shading, sunrise and sunset and the best bands now from your locator
+- **SSTV** pictures (Martin, Scottie, Robot 36), **FT2**, **FT8 Hop** to the open bands, and an FT8 clock that corrects itself
+- **CW decoder** finds the note by itself; click changes the filter, push and turn fine-tunes; frequency marks in the text
+- **Web Control:** place the tone on the waterfall, a signal graph, pop-out windows
+- **Wi-Fi:** a QR code that opens Web Control; saved networks connect without the password ([#5](https://github.com/ep3mhb/resonik-ats-mini/issues/5))
+- From ats-mini 2.47/2.48: **FM-DX**, **Amp Class**, battery calibration, the receiver's name, **CAT TS-2000**
+- Manuals (English, Persian, Arabic): the R6 chapters
+
+## Also included (from v2.46-r5)
 
 - **Digital page** (Menu → Ham & SWL → Digital): RTTY (amateur and DWD weather), NAVTEX on eleven channels, PSK31 and
   WEFAX weather charts, decoded on the radio; the whole text is kept, to read back on the radio or save (needs the V4B board)
@@ -77,7 +91,7 @@ What is coming in each release: [roadmap (PDF)](website/resonik-roadmap.pdf) · 
 - Automatic attenuation when strong stations overload the receiver
 - The clock survives switching off: automatic time sync at power-on, with a web-time fallback for networks that block NTP
 
-Coming next in R6: a propagation map, EiBi stations on the air now, SSTV pictures, the FT2 decoder and more (see the roadmap).
+Coming next in R7: decoding in the browser from the phone's or computer's audio, a full-screen FT8 map on the radio, WSPR and more (see the roadmap).
 
 ## Which file do I need?
 
@@ -95,7 +109,7 @@ The `lilygo-t-embed` variant is only for the LILYGO T-Embed SI4732.
 - **In the browser:** <https://resonik.mikroutik.com>, Install button (Chrome or Edge on a computer).
 - **From a RESONIK version:** Menu → System → Update FW (on r1: Settings → Update FW).
 - **From the official ats-mini firmware:** by USB, once; after that, Settings → Update FW works.
-- **By USB:** download `resonik-ats-mini-v2.46-r5-ospi.zip` (or `-qspi`) from the release, unzip, and flash with
+- **By USB:** download `resonik-ats-mini-v2.48-r6-ospi.zip` (or `-qspi`) from the release, unzip, and flash with
   esptool-js / esptool as described in the upstream [flashing guide](https://esp32-si4732.github.io/ats-mini/flash.html):
   `ats-mini.ino.bootloader.bin` at 0x0, `ats-mini.ino.partitions.bin` at 0x8000, `boot_app0.bin` at 0xe000 and
   `ats-mini.ino.bin` at 0x10000. Your settings are kept.
