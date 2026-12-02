@@ -11,7 +11,7 @@ RESONIK edition, Phase 6: maps, propagation and images. On Air (the broadcasters
 
 ### Added
 
-- **Web Control → On air**: a **Load EiBi on the radio** button downloads the season's schedule to the radio from the browser, the same as Menu → Ham & SWL → Load EiBi; the list fills in by itself when it is done.
+- **Web Control → On air**: a **Load EiBi** button (top right) downloads the season's schedule to the radio from the browser, the same as Menu → Ham & SWL → Load EiBi; the list fills in by itself when it is done.
 - **FT2** on the FT8/FT4 page and in Web Control → Decodes: the new fast mode (FT4 at twice the speed: 3.75 s slots, 24 ms symbols), on its usual frequencies (160 m 1.846 to 10 m 28.184 MHz, 20 m 14.084 MHz). Turn the knob past the FT4 channels to reach the FT2 ones. FT2 needs an accurate clock: set it over Wi-Fi. Experimental: checked with test signals, not yet with real FT2 stations. 
 - **FT8 Hop** (Menu → Ham & SWL → FT8 Hop, and Web Control → Settings): on the FT8/FT4 page, a band with fewer than three messages in eight slots gives way to the next band (FT8 to FT8, FT4 to FT4) that is not rated Poor for day or night at your locator. The page shows HOP under the band while it is on. 
 - **Frequency marks in decoded text**: after you retune on the CW or Digital page (and the frequency stays for two seconds), the text gets a mark with the new frequency (CW: `=14050.0=`; RTTY and PSK31: a new head line), so you can tell which station sent what. This also shows in Web Control and in Save text. 
@@ -47,7 +47,7 @@ RESONIK edition, Phase 6: maps, propagation and images. On Air (the broadcasters
 
 ### Fixed
 
-- **CW decoder**: opened on FM or on an AM station (also from Web Control), the page now goes to CW, with the 0.5k filter, on the frequency it was last used on (at first 14.050 MHz), and leaving it puts the radio back where it was. It used to stay on FM and decode nothing.
+- **CW decoder**: opened on FM or on an AM station (also from Web Control), the page now goes to CW, with the 0.5k filter, on the last CW frequency it was used on (at first 14.050 MHz), and leaving it puts the radio back where it was. It used to stay on FM and decode nothing.
 - **FT8/FT4 timing with a clock that is off**: the stations heard now fine-tune the slot timing even when the radio has a clock, so a clock a second or two off still decodes; the header shows the correction next to the time (yellow over 0.5 s). After eight slots without a decode the page lines up with the band as it does without a clock. With Wi-Fi connected, opening the FT8/FT4, CW or Digital page first checks the time over the internet (at most every ten minutes). 
 - **Wi-Fi → Join a network**: a network already saved on the radio connects with its saved password, without the keyboard, and is marked **Saved** in the list. If the saved password does not work, the page says so and the keyboard opens to type it. Reported in [#5](https://github.com/ep3mhb/resonik-ats-mini/issues/5). 
 - A long station name from the EiBi schedule that does not fit on the main screen now ends in "..." instead of being cut off at the screen edge. 

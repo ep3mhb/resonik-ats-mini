@@ -497,8 +497,8 @@ bool cwAudioTick()
     rx.setVolume(volume);
     cwLevel = false;
     // R6: the CW frequency for the next time, and back to where the radio was
-    if(currentMode == CW || currentMode == LSB || currentMode == USB)
-      if(currentFrequency >= 1800000 && currentFrequency <= 30000000) cwPageFreq = currentFrequency;
+    // Only a CW frequency is kept (Mohammad, 2 Dec: 14.074 from FT8 came back)
+    if(currentMode == CW && currentFrequency >= 1800000 && currentFrequency <= 30000000) cwPageFreq = currentFrequency;
     if(cwPageMoved) { cwPageMoved = false; ft8RestoreRadio(); }
   }
   // R6: never on FM while the page is open (a frequency set from the browser)
