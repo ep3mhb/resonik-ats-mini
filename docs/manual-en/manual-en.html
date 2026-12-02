@@ -728,6 +728,23 @@ table.subj td { font-size: 8.6pt; padding: 1.2mm 2mm; width: 25%; }
   <h3>Your locator</h3>
   <p><span class="ui">Menu → Ham &amp; SWL → Locator</span> holds your Maidenhead locator, four or six characters, such as <b>LL75</b> or <b>LL75rf</b>. <b>Turn</b> to change a character and <b>click</b> for the next one; a short press leaves. The setup wizard asks for it as its fifth step. Web Control shares it: its <b>My locator</b> box shows and changes the radio's locator.</p>
   <p>The locator gives the distances and directions in On air, the NAVTEX timetable and the FT8 map, the sunrise, sunset and best bands of the Propagation card, and the day or night that FT8 Hop goes by. Four characters are enough for all of them.</p>
+  <h3>What a locator is, and how to find yours</h3>
+  <p>A <b>Maidenhead locator</b> (also called a grid locator or grid square) is the short code radio amateurs use to say where a station is. It divides the world into a grid of rectangles; each pair of characters picks a smaller rectangle inside the one before:</p>
+  <table>
+    <tr><th>Characters</th><th>Example</th><th>Size</th><th>What it names</th></tr>
+    <tr><td>2 letters (field)</td><td><b>LL</b></td><td>20° × 10°, about 2000 × 1100 km</td><td>The Gulf and much of Arabia</td></tr>
+    <tr><td>+ 2 digits (square)</td><td><b>LL75</b></td><td>2° × 1°, about 200 × 110 km</td><td>Dubai and around</td></tr>
+    <tr><td>+ 2 letters (subsquare)</td><td><b>LL75rf</b></td><td>5′ × 2.5′, about 9 × 4.5 km</td><td>A part of the city</td></tr>
+  </table>
+  <p>FT8, FT4 and FT2 stations send their locator in their calls, for example <b>CQ SV5BYP KM46</b>: that is how the Decodes tab puts them on the map and shows the distance and direction from you without looking anything up. A station that sends no locator is placed at its country's capital, and its distance starts with <b>~</b>.</p>
+  <p><b>Finding your own locator.</b> These free web pages work it out from your address, a point on a map or your phone's position:</p>
+  <ul>
+    <li><b>F5LEN locator tool</b>, f5len.org/tools/locator: type an address or move the map; the grid lines are drawn on it.</li>
+    <li><b>K2DSL grid square map</b>, levinecentral.com/ham/grid_square.php: type an address or a call sign, or a locator (such as KM46 from an FT8 call) to see where it is.</li>
+    <li><b>What's My Locator</b> (search for it): opened on a phone, it uses the phone's position and shows six characters at once.</li>
+    <li><b>QRZ.com GridMapper</b>: also shows the stations around you (free QRZ login).</li>
+  </ul>
+  <p>Four characters (LL75) are enough for everything in RESONIK; six give distances a few kilometres closer.</p>
   <h3>On Air: who is on the air now</h3>
   <div class="side">
     <div>
