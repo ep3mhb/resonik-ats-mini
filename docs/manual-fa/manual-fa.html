@@ -20,6 +20,7 @@ h2 .num { color: var(--blue); margin-left: 2mm; }
 .tag.r3 { background: #108AB1; }
 .tag.r4 { background: #C77700; }
 .tag.r5 { background: #0A8F6B; }
+.tag.r6 { background: #6B3FA0; }
 figure img.web { width: 118mm; border-radius: 2mm; box-shadow: 0 0 0 0.4mm #555; }
 figure img.phone { width: 58mm; border-radius: 3mm; border: 1.5mm solid #111; box-shadow: 0 0 0 0.4mm #555; }
 h2 .tag { font-size: 9pt; padding: 0 2mm; margin-right: 2mm; }
@@ -97,6 +98,7 @@ table.subj td { font-size: 8.6pt; padding: 1.2mm 2mm; width: 25%; }
 .toc small.r3 { color: #108AB1; }
 .toc small.r4 { color: #C77700; }
 .toc small.r5 { color: #0A8F6B; }
+.toc small.r6 { color: #6B3FA0; }
 .small { font-size: 9pt; color: var(--muted); }
 </style>
 </head>
@@ -149,12 +151,15 @@ table.subj td { font-size: 8.6pt; padding: 1.2mm 2mm; width: 25%; }
     <li><span class="n">۲۵</span>دیکودها در مرورگر<small class="r5">R5</small></li>
     <li><span class="n">۲۶</span>سیگنال‌هایی برای امتحان دیکودرها<small class="r5">R5</small></li>
     <li><span class="n">۲۷</span>اعلام نسخه‌ی جدید، پشتیبان و <bdi>Status</bdi><small class="r5">R5</small></li>
-    <li><span class="n">۲۸</span>ارسال بازخورد و رفع اشکال</li>
+    <li><span class="n">۲۸</span>لوکیتور شما، <bdi>On Air</bdi> و شرایط انتشار<small class="r6">R6</small></li>
+    <li><span class="n">۲۹</span>تصاویر <bdi>SSTV</bdi> و <bdi>FT2</bdi><small class="r6">R6</small></li>
+    <li><span class="n">۳۰</span>تغییرات دیگر <bdi>R6</bdi><small class="r6">R6</small></li>
+    <li><span class="n">۳۱</span>ارسال بازخورد و رفع اشکال</li>
     <li><span class="n">الف</span>آموزش مدهای دیجیتال<small class="r5">R5</small></li>
-    <li><span class="n">۲۹</span>سازندگان و مجوز</li>
+    <li><span class="n">۳۲</span>سازندگان و مجوز</li>
   </ol>
   <div class="note">این راهنما برای فریم‌ور <bdi>{{VERSION}}</bdi> نوشته شده و با هر نسخه‌ی جدید به‌روز می‌شود. نسخه‌ی تازه همیشه در <bdi>resonik.mikroutik.com</bdi> است. نسخه‌ی فریم‌ور رادیو را در <span class="ui"><bdi>Menu</bdi> ← <bdi>System</bdi> ← <bdi>About</bdi></span> ببینید.</div>
-  <p class="small">بخش‌هایی که با <b style="color:var(--pink)">R2</b> مشخص شده‌اند از نسخه‌ی <bdi>2.45-r2</bdi> ، بخش‌های <b style="color:#108AB1">R3</b> از نسخه‌ی <bdi>2.45-r3</bdi> بخش‌های <b style="color:#C77700">R4</b> از نسخه‌ی <bdi>2.45-r4</bdi> و بخش‌های <b style="color:#0A8F6B">R5</b> از نسخه‌ی <bdi>2.46-r5</bdi> به بعد در دسترس‌اند. نام گزینه‌های منو به همان شکل انگلیسی که روی صفحه‌ی رادیو دیده می‌شود آمده است.</p>
+  <p class="small">بخش‌هایی که با <b style="color:var(--pink)">R2</b> مشخص شده‌اند از نسخه‌ی <bdi>2.45-r2</bdi> ، بخش‌های <b style="color:#108AB1">R3</b> از نسخه‌ی <bdi>2.45-r3</bdi> بخش‌های <b style="color:#C77700">R4</b> از نسخه‌ی <bdi>2.45-r4</bdi> و بخش‌های <b style="color:#0A8F6B">R5</b> از نسخه‌ی <bdi>2.46-r5</bdi> و بخش‌های <b style="color:#6B3FA0">R6</b> از نسخه‌ی <bdi>2.48-r6</bdi> به بعد در دسترس‌اند. نام گزینه‌های منو به همان شکل انگلیسی که روی صفحه‌ی رادیو دیده می‌شود آمده است.</p>
 </section>
 
 <!-- 1 -->
@@ -391,10 +396,13 @@ table.subj td { font-size: 8.6pt; padding: 1.2mm 2mm; width: 25%; }
 <section class="chapter cont">
   <h2><span class="num">۱۳</span>شرایط انتشار امواج<span class="tag">R2</span></h2>
   <p><span class="ui"><bdi>Menu</bdi> ← <bdi>Ham &amp; SWL</bdi> ← <bdi>Propagation</bdi></span> شار خورشیدی (<bdi>SFI</bdi>)، تعداد لکه‌های خورشیدی، شاخص‌های <bdi>A</bdi> و <bdi>K</bdi>، سطح اشعه‌ی <bdi>X</bdi> و وضعیت روز و شب باندهای <bdi>80–40</bdi>، <bdi>30–20</bdi>، <bdi>17–15</bdi> و <bdi>12–10</bdi> متر را از سایت <bdi>hamqsl.com</bdi> (<bdi>N0NBH</bdi>) نشان می‌دهد. داده‌ها هر بار که <bdi>Wi-Fi</bdi> وصل است (از جمله همگام‌سازی ساعت هنگام روشن شدن) و حداکثر هر ۱۵ دقیقه یک بار گرفته می‌شوند. <bdi>SFI</bdi> بالاتر و <bdi>K</bdi> پایین‌تر یعنی شرایط بهتر در باندهای بالاتر.</p>
+  <p><span class="tag r6" style="font-size:8pt;margin-left:2mm">R6</span>صفحه بی‌درنگ باز می‌شود و داده‌ها را در پس‌زمینه می‌گیرد، پس رادیو هنگام انتظار برای پاسخ سایت متوقف نمی‌شود. آخرین داده‌ها با عمرشان نگه داشته می‌شوند (<bdi>12 min ago</bdi>) و اگر به‌روزرسانی شکست بخورد، علتش نوشته می‌شود: نبود اینترنت، تنظیم نبودن ساعت، شکست اتصال امن یا نرسیدن پاسخ به‌موقع. وضعیت روز و شب نقطه‌های رنگی دارد و نویز باند هم نشان داده می‌شود. در سمت راست، <b>پیش‌بینی <bdi>Kp</bdi></b> از <bdi>NOAA</bdi> فعالیت ژئومغناطیسی سه روز آینده را با یک ستون برای هر سه ساعت نشان می‌دهد: سبز آرام، زرد و نارنجی ناآرام، قرمز طوفان، که باندهای بالاتر را ضعیف می‌کند. با <b>کلیک</b> همان لحظه به‌روز می‌شود. کنترل از مرورگر از همین داده‌ها بیشتر نشان می‌دهد (بخش ۲۸).</p>
+  <figure><img class="screen" src="img/screen-propagation.png" alt=""><figcaption>شرایط انتشار با پیش‌بینی <bdi>Kp</bdi> (<bdi>R6</bdi>)</figcaption></figure>
 </section>
 <section class="chapter cont">
   <h2><span class="num">۱۴</span>برنامه‌ی ایستگاه‌های <bdi>EiBi</bdi><span class="tag">R2</span></h2>
   <p><span class="ui"><bdi>Menu</bdi> ← <bdi>Ham &amp; SWL</bdi> ← <bdi>Load EiBi</bdi></span> برنامه‌ی فصلی ایستگاه‌های پخش موج کوتاه را همراه با روزهای پخش بارگذاری می‌کند (به <bdi>Wi-Fi</bdi> نیاز دارد). ایستگاهی که فقط آخر هفته پخش دارد فقط در همان روزها نمایش داده می‌شود و زبان و منطقه‌ی هدف پس از نام می‌آید، مثلاً <bdi>BBC World Service [E &gt; ME]</bdi> (انگلیسی، به خاورمیانه). پس از به‌روزرسانی از نسخه‌ی <bdi>R1</bdi>، برنامه را یک بار دیگر بارگذاری کنید.</p>
+  <p><span class="tag r6" style="font-size:8pt;margin-left:2mm">R6</span>برنامه اکنون کشور هر ایستگاه را هم نگه می‌دارد که <bdi>On Air</bdi> از آن استفاده می‌کند (بخش ۲۸). پس از به‌روزرسانی به <bdi>R6</bdi>، آن را یک بار دیگر بارگذاری کنید.</p>
 </section>
 
 <!-- 15, 16 -->
@@ -433,6 +441,9 @@ table.subj td { font-size: 8.6pt; padding: 1.2mm 2mm; width: 25%; }
     <li>اگر ساعت تنظیم باشد (همگام‌سازی با <bdi>Wi-Fi</bdi>) از همان دوره‌ی اول دیکود می‌کند. <b>بدون ساعت هم دیکود می‌کند:</b> سربرگ <bdi>No clock: syncing</bdi> را نشان می‌دهد تا زمان‌بندی دوره‌ها را از ایستگاه‌هایی که می‌شنود پیدا کند (معمولاً یکی دو دقیقه)، سپس <bdi>Synced to band</bdi>.</li>
     <li>پایین، چپ: <bdi>In</bdi> سطح صدایی است که به دیکودر می‌رسد (۱۰ تا ۱۵۰ خوب است) و <bdi>Last</bdi> تعداد پیام‌های آخرین دوره.</li>
     <li><span class="tag r5" style="font-size:8pt;margin-left:2mm">R5</span>این صفحه را از مرورگر هم می‌توان باز کرد و دید، همراه با کشور ایستگاه‌ها و نقشه (بخش ۲۵). صفحه صدای رادیو را تا <bdi>3&nbsp;kHz</bdi> می‌گیرد که برای <bdi>FT8</bdi> و <bdi>FT4</bdi> کافی است؛ انتخاب <bdi>6&nbsp;kHz</bdi> در بخش ۲۵ آمده است. سیگنال‌هایی برای امتحان آن در بخش ۲۶ هست.</li>
+    <li><span class="tag r6" style="font-size:8pt;margin-left:2mm">R6</span><b>ساعت خودش را اصلاح می‌کند.</b> اگر <bdi>Wi-Fi</bdi> وصل باشد، صفحه هنگام باز شدن اول ساعت را از اینترنت بررسی می‌کند. سپس ایستگاه‌هایی که شنیده می‌شوند زمان‌بندی دوره‌ها را دقیق‌تر می‌کنند، پس ساعتی که یکی دو ثانیه جلو یا عقب باشد هم دیکود می‌کند: سربرگ اصلاح را کنار ساعت نشان می‌دهد (<bdi>+1.2s</bdi>، زرد اگر بیش از نیم ثانیه باشد). اگر هشت دوره بدون دیکود بگذرد، صفحه مانند حالت بدون ساعت خود را با باند هماهنگ می‌کند.</li>
+    <li><span class="tag r6" style="font-size:8pt;margin-left:2mm">R6</span><b><bdi>FT2</bdi></b>: پس از فرکانس‌های <bdi>FT4</bdi> بچرخانید تا به فرکانس‌های <bdi>FT2</bdi> برسید (بخش ۲۹).</li>
+    <li><span class="tag r6" style="font-size:8pt;margin-left:2mm">R6</span><b><bdi>FT8 Hop</bdi></b> (<span class="ui"><bdi>Menu</bdi> ← <bdi>Ham &amp; SWL</bdi> ← <bdi>FT8 Hop</bdi> ← <bdi>On</bdi></span>): وقتی یک باند در هشت دوره کمتر از سه پیام بدهد، صفحه به باند بعدی که در لوکیتور شما باز است می‌رود (<bdi>FT8</bdi> به <bdi>FT8</bdi>، <bdi>FT4</bdi> به <bdi>FT4</bdi>)، بر پایه‌ی وضعیت روز و شب صفحه‌ی شرایط انتشار. تا وقتی روشن است، زیر نام باند <bdi>HOP</bdi> نوشته می‌شود. اول لوکیتور خود را تنظیم کنید (بخش ۲۸).</li>
   </ul>
   <div class="note">این صفحه به برد <bdi>V4B</bdi> نیاز دارد که خط بلندگو را به پردازنده وصل کرده است؛ روی بردهای دیگر پیام <bdi>No audio on the decoder input</bdi> نمایش داده می‌شود. هنگام باز بودن صفحه، <bdi>Wi-Fi</bdi> موقتاً خاموش می‌شود، مگر این‌که کنترل از مرورگر در یک مرورگر باز باشد یا نرم‌افزاری از راه <bdi>Wi-Fi</bdi> به رادیو وصل باشد (بخش ۱۵). در بردهایی که صدا را پس از تقویت‌کننده‌ی بلندگو می‌گیرند، بلندگو روشن می‌ماند (<bdi>Spk</bdi> کنار سطح صدا).</div>
   <div class="tip">سیگنال‌های <bdi>FT8</bdi> اغلب ۱۵ تا ۲۰ دسی‌بل زیر نویز هستند. آنتن تلسکوپی داخل خانه تعداد کمی از آن‌ها را می‌شنود: کنار پنجره یا در بالکن، یا چند متر سیم وصل‌شده به آنتن، تفاوت زیادی ایجاد می‌کند. شارژر، لامپ <bdi>LED</bdi> و لپ‌تاپ را از رادیو دور نگه دارید و رادیو را با باتری کار کنید.</div>
@@ -441,7 +452,8 @@ table.subj td { font-size: 8.6pt; padding: 1.2mm 2mm; width: 25%; }
 <!-- 17, 18 -->
 <section class="chapter">
   <h2><span class="num">۱۷</span>دیکودر <bdi>CW</bdi><span class="tag r3">R3</span></h2>
-  <p><span class="ui"><bdi>Menu</bdi> ← <bdi>Ham &amp; SWL</bdi> ← <bdi>CW Decoder</bdi></span> کد مورس را در صفحه‌ای تمام‌صفحه به متن تبدیل می‌کند، همراه با سرعت (<bdi>WPM</bdi>)، فرکانس تن، نوار سطح و نشانگر کلید. طوری تنظیم کنید که تن در وسط فیلتر <bdi>CW</bdi> باشد. <b>چرخاندن:</b> تنظیم فرکانس، <b>کلیک:</b> پاک کردن متن، <b>فشار کوتاه:</b> خروج. سرعت خودبه‌خود از حدود ۵ تا ۴۰ کلمه در دقیقه دنبال می‌شود. صداهای ناگهانی جوّی و تق‌تق‌ها نادیده گرفته می‌شوند؛ حرف‌هایی که خوانده نمی‌شوند با <bdi>*</bdi> نشان داده می‌شوند.</p>
+  <p><span class="ui"><bdi>Menu</bdi> ← <bdi>Ham &amp; SWL</bdi> ← <bdi>CW Decoder</bdi></span> کد مورس را در صفحه‌ای تمام‌صفحه به متن تبدیل می‌کند، همراه با سرعت (<bdi>WPM</bdi>)، فرکانس تن، نوار سطح و نشانگر کلید. طوری تنظیم کنید که تن در وسط فیلتر <bdi>CW</bdi> باشد. <b>چرخاندن:</b> تنظیم فرکانس، <b>فشار کوتاه:</b> خروج. سرعت خودبه‌خود از حدود ۵ تا ۴۰ کلمه در دقیقه دنبال می‌شود. صداهای ناگهانی جوّی و تق‌تق‌ها نادیده گرفته می‌شوند؛ حرف‌هایی که خوانده نمی‌شوند با <bdi>*</bdi> نشان داده می‌شوند.</p>
+  <p><span class="tag r6" style="font-size:8pt;margin-left:2mm">R6</span><b>دیکودر خودش نُت را پیدا می‌کند</b>، درون پهنای فیلتر: تنی که نشان داده می‌شود ایستگاه را دنبال می‌کند و تا پیدا شدن آن <bdi>?</bdi> است. <b>کلیک</b> اکنون فیلترها را عوض می‌کند (<bdi>0.5k</bdi>، <bdi>1.0k</bdi> و پهن‌تر) که در پایین صفحه نوشته می‌شود؛ دیگر متن را پاک نمی‌کند (دکمه‌ی <bdi>Clear</bdi> در مرورگر این کار را می‌کند). <b>فشار دادن و چرخاندن</b> فرکانس را با گام ۱۰ هرتز تنظیم می‌کند. پس از تغییر فرکانس، وقتی فرکانس دو ثانیه ثابت بماند، علامتی با فرکانس جدید در متن نوشته می‌شود، مثلاً <bdi>=14050.0=</bdi>، تا معلوم باشد کدام ایستگاه چه فرستاده است.</p>
   <p><span class="ui"><bdi>Menu</bdi> ← <bdi>Ham &amp; SWL</bdi> ← <bdi>CW Strip</bdi> ← <bdi>On</bdi></span> متن دیکودشده را در حالت <bdi>CW</bdi> در پایین صفحه‌ی اصلی نشان می‌دهد. مانند صفحه‌ی <bdi>FT8</bdi> به برد <bdi>V4B</bdi> نیاز دارد و وقتی <bdi>Wi-Fi</bdi> خاموش است کار می‌کند.</p>
 
   <h2 style="margin-top:9mm"><span class="num">۱۸</span><bdi>Scan</bdi>، <bdi>Auto Scan</bdi> و <bdi>Seek</bdi><span class="tag r3">R3</span></h2>
@@ -495,7 +507,9 @@ table.subj td { font-size: 8.6pt; padding: 1.2mm 2mm; width: 25%; }
   <p><span class="tag r5" style="font-size:8pt;margin-left:2mm">R5</span>همین تنظیم، با همین گام‌ها، در کنترل از مرورگر و در صفحه‌ی <bdi>Config</bdi> وب رادیو هم هست و توان <bdi>Bluetooth LE</bdi> کنار آن است (مقدار اولیه <bdi>0&nbsp;dBm</bdi>؛ روی رادیو: <bdi>System</bdi> ← <bdi>BT Power</bdi>). رادیویی که پیش از <bdi>R5</bdi> روی <bdi>Low</bdi> یا <bdi>Lowest</bdi> بوده، <bdi>13</bdi> یا <bdi>9&nbsp;dBm</bdi> را نگه می‌دارد.</p>
   <h3>اتصال به شبکه‌ی خانه روی خود رادیو</h3>
   <div style="display:flex;gap:5mm;align-items:flex-start;break-inside:avoid">
-    <div style="flex:1"><p style="margin-top:0"><bdi>Join a network</bdi> شبکه‌های اطراف را از قوی به ضعیف نشان می‌دهد. شبکه را انتخاب کنید و رمز را با صفحه‌کلید روی صفحه وارد کنید: با چرخاندن ولوم روی کلیدها حرکت کنید و با کلیک هر حرف را بنویسید. <bdi>aA</bdi> حروف بزرگ (برای یک حرف)، <bdi>#+=</bdi> نشانه‌ها، <bdi>Del</bdi> پاک کردن، و <bdi>Show</bdi> نمایش رمز است. رمز به صورت ستاره نشان داده می‌شود و فقط آخرین حرف دیده می‌شود تا اشتباه تایپی را ببینید. <bdi>OK</bdi> پس از هشت حرف فعال می‌شود. شبکه ذخیره می‌شود و رادیو بلافاصله وصل می‌شود (حالت <bdi>AP+Connect</bdi>) و نشانی <bdi>IP</bdi> را بزرگ نشان می‌دهد.</p></div>
+    <div style="flex:1"><p style="margin-top:0"><bdi>Join a network</bdi> شبکه‌های اطراف را از قوی به ضعیف نشان می‌دهد. شبکه را انتخاب کنید و رمز را با صفحه‌کلید روی صفحه وارد کنید: با چرخاندن ولوم روی کلیدها حرکت کنید و با کلیک هر حرف را بنویسید. <bdi>aA</bdi> حروف بزرگ (برای یک حرف)، <bdi>#+=</bdi> نشانه‌ها، <bdi>Del</bdi> پاک کردن، و <bdi>Show</bdi> نمایش رمز است. رمز به صورت ستاره نشان داده می‌شود و فقط آخرین حرف دیده می‌شود تا اشتباه تایپی را ببینید. <bdi>OK</bdi> پس از هشت حرف فعال می‌شود. شبکه ذخیره می‌شود و رادیو بلافاصله وصل می‌شود (حالت <bdi>AP+Connect</bdi>) و نشانی <bdi>IP</bdi> را بزرگ نشان می‌دهد.</p>
+    <p><span class="tag r6" style="font-size:8pt;margin-left:2mm">R6</span>شبکه‌ای که قبلاً روی رادیو ذخیره شده در فهرست با <bdi>Saved</bdi> مشخص است و بدون صفحه‌کلید، با رمز ذخیره‌شده وصل می‌شود. اگر آن رمز دیگر کار نکند، صفحه این را می‌گوید و صفحه‌کلید باز می‌شود.</p>
+    <p><span class="tag r6" style="font-size:8pt;margin-left:2mm">R6</span><b>کد <bdi>QR</bdi>.</b> وقتی رادیو به شبکه وصل می‌شود، کادری نام شبکه، نشانی رادیو و یک کد <bdi>QR</bdi> نشان می‌دهد: دوربین گوشی را رو به آن بگیرید تا کنترل از مرورگر باز شود. کادر پس از ده ثانیه، یا با چرخاندن یا کلیک، بسته می‌شود. نشانی وب رادیو اکنون <bdi>ats-mini.local</bdi> است (پیش‌تر <bdi>atsmini.local</bdi>).</p></div>
     <figure style="margin:0;flex:0 0 66mm"><img class="screen" style="width:60mm" src="img/screen-wifi-keys.png" alt=""><figcaption>صفحه‌کلید روی صفحه برای رمز شبکه</figcaption></figure>
   </div>
   <div class="note">رادیو فقط <bdi>Wi-Fi</bdi> باند <bdi>2.4 GHz</bdi> دارد؛ شبکه‌های <bdi>5 GHz</bdi> در فهرست دیده نمی‌شوند. اگر مودم شما هر دو باند را با یک نام دارد، رادیو به بخش <bdi>2.4 GHz</bdi> وصل می‌شود.</div>
@@ -514,8 +528,9 @@ table.subj td { font-size: 8.6pt; padding: 1.2mm 2mm; width: 25%; }
     <tr><th style="width:20%">زبانه</th><th>کار</th></tr>
     <tr><td><bdi>Receiver</bdi></td><td>تنظیم گام‌به‌گام، <bdi>Seek</bdi>، وارد کردن فرکانس (کیلوهرتز؛ در <bdi>FM</bdi> مگاهرتز)، دکمه‌های مد (در <bdi>FM</bdi> با نشان <bdi>Stereo</bdi>/<bdi>Mono</bdi>)، فهرست <bdi>Band</bdi>، <bdi>Step</bdi>، <bdi>Filter</bdi> و <bdi>AGC</bdi>، ولوم، یک دکمه برای هر باند، و <b>نمای باند</b>: <bdi>Sweep</bdi> قدرت سیگنال را در ۴۱ نقطه‌ی اطراف فرکانس می‌سنجد؛ روی هر ستون بزنید تا رادیو روی آن برود. از <bdi>R5</bdi>، دکمه‌ی <bdi>Band View</bdi> همان <bdi>Band View</bdi> رادیو را شروع می‌کند و در مرورگر نشان می‌دهد (بخش ۲۳)</td></tr>
     <tr><td><bdi>Memory</bdi></td><td>رفتن به یک حافظه، ذخیره‌ی ایستگاه فعلی و پاک کردن</td></tr>
-    <tr><td><bdi>Beacons</bdi></td><td>نقشه‌ی هجده بیکن <bdi>NCDXF/IARU</bdi>. پنج بیکنی که در حال ارسال‌اند به رنگ باند خود می‌تپند. روی یک فرکانس بزنید تا رادیو با <bdi>CW</bdi> روی آن برود؛ رادیو در هر نوبت ده‌ثانیه‌ای سیگنال را می‌سنجد و هر بیکن را رنگ می‌کند: سبز (خوب شنیده شد)، زرد (ضعیف)، خاکستری (شنیده نشد). پس از یک دور سه‌دقیقه‌ای معلوم است این باند به کدام نقاط جهان باز است. با زدن روی یک بیکن، رادیو آن را در باندها دنبال می‌کند؛ یا از <bdi>Follow a beacon</bdi> با <bdi>Start</bdi> و <bdi>Stop</bdi> در بالای زبانه استفاده کنید (<bdi>R5</bdi>، بخش ۱۰)</td></tr>
+    <tr><td><bdi>Beacons</bdi></td><td>نقشه‌ی هجده بیکن <bdi>NCDXF/IARU</bdi>، از <bdi>R6</bdi> با سایه‌ی نیمه‌ی شب زمین و کارت <bdi>Propagation</bdi> (بخش ۲۸). پنج بیکنی که در حال ارسال‌اند به رنگ باند خود می‌تپند. روی یک فرکانس بزنید تا رادیو با <bdi>CW</bdi> روی آن برود؛ رادیو در هر نوبت ده‌ثانیه‌ای سیگنال را می‌سنجد و هر بیکن را رنگ می‌کند: سبز (خوب شنیده شد)، زرد (ضعیف)، خاکستری (شنیده نشد). پس از یک دور سه‌دقیقه‌ای معلوم است این باند به کدام نقاط جهان باز است. با زدن روی یک بیکن، رادیو آن را در باندها دنبال می‌کند؛ یا از <bdi>Follow a beacon</bdi> با <bdi>Start</bdi> و <bdi>Stop</bdi> در بالای زبانه استفاده کنید (<bdi>R5</bdi>، بخش ۱۰)</td></tr>
     <tr><td><bdi>Decodes</bdi> <span class="tag r5" style="font-size:8pt">R5</span></td><td>دیکودرهای رادیو را شروع و متوقف می‌کند و آنچه دیکود می‌کنند نشان می‌دهد: آبشار طیف، پیام‌های <bdi>FT8</bdi> و <bdi>FT4</bdi> با کشور و پرچم، نقشه، متن <bdi>CW</bdi>، <bdi>RTTY</bdi>، <bdi>NAVTEX</bdi> و <bdi>PSK31</bdi> و نقشه‌های <bdi>WEFAX</bdi> (بخش ۲۵)</td></tr>
+    <tr><td><bdi>On air</bdi> <span class="tag r6" style="font-size:8pt">R6</span></td><td>همه‌ی ایستگاه‌های پخشی که اکنون روی هوا هستند، با فیلترها و کلیک برای تنظیم (بخش ۲۸)</td></tr>
     <tr><td><bdi>Settings</bdi></td><td>همه‌ی تنظیمات منوهای رادیو در پنج دسته. حالت‌های <bdi>Bluetooth</bdi>، <bdi>USB</bdi> و <bdi>Wi-Fi</bdi> و به‌روزرسانی فریم‌ور فقط روی خود رادیو هستند تا ارتباط قطع نشود</td></tr>
     <tr><td><bdi>More</bdi></td><td>صفحه‌ی خود رادیو با ولوم و دکمه‌ها (برای منوها و صفحه‌های <bdi>FT8</bdi> و <bdi>CW</bdi>؛ فقط وقتی باز است ارسال می‌شود)، و <b><bdi>Listen</bdi></b></td></tr>
   </table>
@@ -566,6 +581,7 @@ table.subj td { font-size: 8.6pt; padding: 1.2mm 2mm; width: 25%; }
     <tr><td><b><bdi>NAVTEX</bdi></b></td><td>پیام‌های ایمنی برای کشتی‌ها: هشدارهای دریانوردی و هواشناسی. یازده کانال: <bdi>518&nbsp;kHz</bdi> (انگلیسی)، <bdi>490&nbsp;kHz</bdi> (زبان همان کشور)، <bdi>4209.5&nbsp;kHz</bdi> و هشت کانال موج کوتاه برای دریای آزاد، از <bdi>4210</bdi> تا <bdi>26100.5&nbsp;kHz</bdi>.</td></tr>
     <tr><td><b><bdi>PSK31</bdi></b></td><td>مد آماتوری که با دست تایپ می‌شود، <bdi>31&nbsp;baud</bdi>، با پهنای چند هرتز.</td></tr>
     <tr><td><b><bdi>WEFAX</bdi></b></td><td>نقشه‌های هوا (رادیوفکس)، ۱۲۰ خط در دقیقه. <bdi>1.9&nbsp;kHz</bdi> پایین‌تر از فرکانس اعلام‌شده تنظیم کنید. نقشه روی صفحه‌ی رادیو و، بزرگ‌تر، در مرورگر رسم می‌شود (بخش ۲۵) و <bdi>Save picture</bdi> آن را ذخیره می‌کند.</td></tr>
+    <tr><td><b><bdi>SSTV</bdi></b> <span class="tag r6" style="font-size:8pt">R6</span></td><td>تصویرهایی که رادیوآماتورها می‌فرستند (تلویزیون آهسته)، بخش ۲۹.</td></tr>
   </table>
   <ul>
     <li><b>کلیک:</b> مد بعدی. <b>چرخاندن:</b> تنظیم فرکانس (در <bdi>NAVTEX</bdi>: کانال بعدی). <b>فشار کوتاه:</b> خروج؛ رادیو دقیقاً به حالت قبل برمی‌گردد.</li>
@@ -587,7 +603,7 @@ table.subj td { font-size: 8.6pt; padding: 1.2mm 2mm; width: 25%; }
   <ul>
     <li><b>ولوم را فشار دهید و بچرخانید:</b> طیف کنار می‌رود و هفت خط از کل متن دیده می‌شود. بالا سمت راست شماره‌ی خط و تعداد خط‌هاست؛ نوار کنار صفحه جای شما را در متن نشان می‌دهد.</li>
     <li><b>چرخاندن:</b> بالا و پایین رفتن در متن. <b>کلیک:</b> برگشت به متن زنده. <b>فشار کوتاه:</b> خروج از صفحه.</li>
-    <li>هر بار که دیکودری شروع می‌شود و چیزی دریافت می‌کند، یک خط عنوان زردرنگ نوشته می‌شود: مد، فرکانس و ساعت <bdi>UTC</bdi>.</li>
+    <li>هر بار که دیکودری شروع می‌شود و چیزی دریافت می‌کند، یک خط عنوان زردرنگ نوشته می‌شود: مد، فرکانس و ساعت <bdi>UTC</bdi>. <span class="tag r6" style="font-size:8pt;margin-left:2mm">R6</span>پس از هر تغییر فرکانس هم، وقتی فرکانس دو ثانیه ثابت بماند.</li>
     <li>مرورگر همین متن را در یک کادر نشان می‌دهد و در فایل ذخیره می‌کند (بخش ۲۵).</li>
   </ul>
   <p class="small">مانند صفحه‌ی <bdi>FT8</bdi>، این صفحه به برد <bdi>V4B</bdi> نیاز دارد و هدفون باید جدا باشد. هنگام باز بودن صفحه <bdi>Wi-Fi</bdi> موقتاً خاموش می‌شود، مگر این‌که کنترل از مرورگر باز باشد یا نرم‌افزاری از راه <bdi>Wi-Fi</bdi> وصل باشد.</p>
@@ -614,6 +630,7 @@ table.subj td { font-size: 8.6pt; padding: 1.2mm 2mm; width: 25%; }
     <figure><img class="phone" src="img/web-decodes-list.jpg" alt=""><figcaption>پایین‌تر: لوکیتور، <bdi>DX alarm</bdi> و پیام‌ها</figcaption></figure>
   </div>
   <h3>شروع دیکودر از مرورگر</h3>
+  <p><span class="tag r6" style="font-size:8pt;margin-left:2mm">R6</span><b>روی آبشار طیف کلیک کنید یا بکشید</b> تا تن را دستی بگذارید: نُت <bdi>CW</bdi>، وسط دو تن <bdi>RTTY</bdi> یا <bdi>NAVTEX</bdi>، یا حامل <bdi>PSK31</bdi>. دیکودر تا یک دقیقه نزدیک همان‌جا می‌ماند. هنگام کار <bdi>CW</bdi> آبشار پهنای فیلتر را نشان می‌دهد.</p>
   <p>ردیف <b><bdi>Decoder on the radio</bdi></b> دیکودرها را بدون دست زدن به رادیو شروع و متوقف می‌کند. <bdi>FT8</bdi> یا <bdi>FT4</bdi> و یک باند، یا <bdi>CW</bdi>، <bdi>RTTY</bdi>، <bdi>RTTY DWD</bdi>، <bdi>NAVTEX</bdi>، <bdi>PSK31</bdi> یا <bdi>WEFAX</bdi> را انتخاب کنید و <bdi>Start</bdi> را بزنید. <bdi>FT8</bdi> و <bdi>FT4</bdi> به باندی که انتخاب کرده‌اید می‌روند و <bdi>NAVTEX</bdi> به کانالی که در فهرست دوم انتخاب کرده‌اید. برای <bdi>RTTY</bdi>، <bdi>RTTY DWD</bdi>، <bdi>PSK31</bdi> و <bdi>WEFAX</bdi> فهرست دوم فرکانس‌هایی را دارد که هر کدام در آن‌ها شنیده می‌شود (سرویس هواشناسی آلمان، <bdi>Northwood</bdi>، بخش‌های <bdi>RTTY</bdi> و <bdi>PSK31</bdi> باندها)، یا <b><bdi>As tuned</bdi></b> تا رادیو همان‌جا که هست بماند؛ <bdi>CW</bdi> همان‌جا که رادیو هست دیکود می‌کند. هنگام کار <bdi>CW</bdi> یا یک مد دیجیتال، ردیف زیر دکمه‌ها فرکانس رادیو را نشان می‌دهد: <b><bdi>◀ ▶</bdi></b> مانند ولوم رادیو عمل می‌کنند (تنظیم فرکانس، یا کانال بعدی <bdi>NAVTEX</bdi>) و <b><bdi>Tune</bdi></b> به فرکانسی که وارد می‌کنید می‌رود و در <bdi>USB</bdi> می‌ماند. <bdi>Stop</bdi> دیکودر را می‌بندد و رادیو به جای قبلی برمی‌گردد. خط کنار دکمه‌ها می‌گوید چه چیزی در حال کار است.</p>
   <h3>همه‌ی متن، و ذخیره‌ی آن</h3>
   <div class="side">
@@ -640,7 +657,7 @@ table.subj td { font-size: 8.6pt; padding: 1.2mm 2mm; width: 25%; }
     </div>
     <figure><img class="phone" src="img/web-navtex.jpg" alt=""><figcaption><bdi>NAVTEX</bdi> انتخاب شده: جدول زمانی، نزدیک‌ترین ایستگاه‌ها برای شنونده‌ای در دبی</figcaption></figure>
   </div>
-  <div class="note">جدول ۲۳۸ ایستگاه دارد و در ۱ آذر ۱۴۰۵ با فهرست‌های عمومی ایستگاه‌ها مقایسه شده است (بخش ۲۹). ایستگاه‌ها تغییر می‌کنند، و دیکودر یک رادیوی جیبی برای ناوبری نیست.</div>
+  <div class="note">جدول ۲۳۸ ایستگاه دارد و در ۱ آذر ۱۴۰۵ با فهرست‌های عمومی ایستگاه‌ها مقایسه شده است (بخش ۳۲). ایستگاه‌ها تغییر می‌کنند، و دیکودر یک رادیوی جیبی برای ناوبری نیست.</div>
   <h3>صدای دیکودر: <bdi>3&nbsp;kHz</bdi> یا <bdi>6&nbsp;kHz</bdi></h3>
   <p>صفحه‌های <bdi>FT8/FT4</bdi> و <bdi>Digital</bdi> به صدای خود رادیو گوش می‌دهند و این تنظیم می‌گوید چه مقدار از آن را بگیرند.</p>
   <table>
@@ -665,6 +682,8 @@ table.subj td { font-size: 8.6pt; padding: 1.2mm 2mm; width: 25%; }
     <tr><td><b><bdi>RTTY</bdi></b></td><td><bdi>RTTY</bdi> آماتوری، <bdi>14.080</bdi> تا <bdi>14.099&nbsp;MHz</bdi>، بیشتر آخر هفته‌ها و در مسابقه‌ها.</td><td>فراخوان‌های <bdi>CQ</bdi> و ردوبدل‌های مسابقه با حروف بزرگ.</td></tr>
     <tr><td><b><bdi>NAVTEX</bdi></b></td><td><bdi>518&nbsp;kHz</bdi> (صفحه خودش تنظیم می‌کند؛ با ولوم به <bdi>490&nbsp;kHz</bdi> و <bdi>4209.5&nbsp;kHz</bdi> بروید). هر ایستگاه ساحلی هر چهار ساعت ده دقیقه می‌فرستد، هر کدام در نوبت خودش: <b>جدول زمانی <bdi>NAVTEX</bdi></b> در زبانه‌ی <bdi>Decodes</bdi> (بخش ۲۵) نشان می‌دهد چه ایستگاهی روی آنتن است و نوبت بعدی با کیست. شب بهترین زمان است.</td><td>هشدارهای دریانوردی و هوا برای کشتی‌ها؛ با <bdi>ZCZC</bdi> شروع و با <bdi>NNNN</bdi> تمام می‌شود.</td></tr>
     <tr><td><b><bdi>PSK31</bdi></b></td><td><bdi>14.070&nbsp;MHz</bdi> در <bdi>USB</bdi>، و <bdi>7.040&nbsp;MHz</bdi>. این روزها ایستگاه کم است.</td><td>خط‌های باریک و ثابت در طیف؛ حروف کوچک و بزرگ که با دست تایپ شده‌اند.</td></tr>
+    <tr><td><b><bdi>SSTV</bdi></b> <span class="tag r6" style="font-size:8pt">R6</span></td><td>۲۰ متر، <bdi>14.230&nbsp;MHz</bdi> در <bdi>USB</bdi> (صفحه خودش تنظیم می‌کند)، و <bdi>14.233</bdi> و <bdi>21.340&nbsp;MHz</bdi>. روزهای آخر هفته در روز بهتر است.</td><td>سوتی لرزان که برای هر تصویر یکی دو دقیقه طول می‌کشد؛ تصویر خط به خط ساخته می‌شود (بخش ۲۹).</td></tr>
+    <tr><td><b><bdi>FT2</bdi></b> <span class="tag r6" style="font-size:8pt">R6</span></td><td>۲۰ متر، <bdi>14.084&nbsp;MHz</bdi> (صفحه خودش تنظیم می‌کند)، و <bdi>7.052&nbsp;MHz</bdi>.</td><td>مدی تازه که هنوز ایستگاه کمی دارد. فهرست خالی عادی است؛ اول <bdi>FT8</bdi> را امتحان کنید.</td></tr>
     <tr><td><b><bdi>WEFAX</bdi></b></td><td><bdi>Northwood</bdi> (بریتانیا): <bdi>4610</bdi>، <bdi>8040</bdi> و <bdi>11086.5&nbsp;kHz</bdi>. در <bdi>USB</bdi>، <bdi>1.9&nbsp;kHz</bdi> پایین‌تر تنظیم کنید: در روز <b><bdi>8038.1</bdi></b> یا <b><bdi>11084.6&nbsp;kHz</bdi></b>، و شب <b><bdi>4608.1&nbsp;kHz</bdi></b>.</td><td>نقشه‌ی هوا که خط به خط رسم می‌شود؛ یک نقشه‌ی کامل ۱۰ تا ۲۰ دقیقه طول می‌کشد. تصویر کج هم نشان می‌دهد که سیگنال خوانده می‌شود.</td></tr>
   </table>
 </section>
@@ -689,7 +708,82 @@ table.subj td { font-size: 8.6pt; padding: 1.2mm 2mm; width: 25%; }
 
 <!-- 28 -->
 <section class="chapter">
-  <h2><span class="num">۲۸</span>ارسال بازخورد و رفع اشکال</h2>
+  <h2><span class="num">۲۸</span>لوکیتور شما، <bdi>On Air</bdi> و شرایط انتشار<span class="tag r6">R6</span></h2>
+  <h3>لوکیتور شما</h3>
+  <p><span class="ui"><bdi>Menu</bdi> ← <bdi>Ham &amp; SWL</bdi> ← <bdi>Locator</bdi></span> لوکیتور میدنهد شما را نگه می‌دارد، چهار یا شش نویسه، مثلاً <bdi>LL75</bdi> یا <bdi>LL75rf</bdi>. با <b>چرخاندن</b> یک نویسه را عوض کنید و با <b>کلیک</b> به نویسه‌ی بعدی بروید؛ فشار کوتاه خروج است. راه‌انداز اولیه آن را در گام پنجم می‌پرسد. کنترل از مرورگر هم همین را به کار می‌برد: کادر <bdi>My locator</bdi> لوکیتور رادیو را نشان می‌دهد و تغییر می‌دهد.</p>
+  <p>فاصله‌ها و جهت‌ها در <bdi>On air</bdi>، جدول زمانی <bdi>NAVTEX</bdi> و نقشه‌ی <bdi>FT8</bdi>، طلوع و غروب و بهترین باندهای کارت <bdi>Propagation</bdi>، و روز یا شبی که <bdi>FT8 Hop</bdi> بر پایه‌ی آن تصمیم می‌گیرد، همه از لوکیتور می‌آیند. چهار نویسه برای همه‌ی این‌ها کافی است.</p>
+  <h3><bdi>On Air</bdi>: الان چه کسی روی هوا است</h3>
+  <div class="side">
+    <div>
+      <p><span class="ui"><bdi>Menu</bdi> ← <bdi>Ham &amp; SWL</bdi> ← <bdi>On Air</bdi></span> ایستگاه‌های پخشی را که اکنون در باند فعلی روی هوا هستند، از برنامه‌ی <bdi>EiBi</bdi> (بخش ۱۴) فهرست می‌کند: فرکانس، نام، زبان و کشور. روی <bdi>FM</bdi> همه‌ی موج بلند، متوسط و کوتاه را نشان می‌دهد. فرکانسی که روی آن هستید زرد است؛ خط پایین ساعت‌ها و منطقه‌ی هدف ایستگاه انتخاب‌شده را می‌گوید.</p>
+      <p>با <b>چرخاندن</b> انتخاب کنید، با <b>کلیک</b> در <bdi>AM</bdi> روی آن بروید (فهرست می‌ماند تا بعدی را امتحان کنید)، و با <b>فشار کوتاه</b> خارج شوید. فهرست هر دقیقه با ساعت به‌روز می‌شود. ساعت باید تنظیم باشد و برنامه یک بار با <bdi>R6</bdi> بارگذاری شده باشد.</p>
+    </div>
+    <figure><img class="screen" src="img/screen-onair.png" alt=""><figcaption><bdi>On Air</bdi> روی باند ۳۱ متر</figcaption></figure>
+  </div>
+  <div class="side">
+    <div>
+      <p>کنترل از مرورگر زبانه‌ی <bdi>On air</bdi> دارد با همه‌ی ایستگاه‌هایی که اکنون روی هوا هستند، در همه‌ی باندها. بر اساس باند، زبان یا کشور (با پرچم) فیلتر کنید، یا در کادر جستجو بنویسید؛ با کلیک روی یک خط رادیو روی آن می‌رود. اگر لوکیتور تنظیم باشد، هر خط <b>فاصله و جهت</b> تا کشور ایستگاه را نشان می‌دهد و <bdi>By distance</bdi> نزدیک‌ترها را اول می‌آورد.</p>
+      <div class="note">فاصله تا پایتخت کشور است و تقریبی است: فرستنده‌ی یک ایستگاه ممکن است جای دیگری، حتی در کشوری دیگر، باشد.</div>
+    </div>
+    <figure><img class="phone" src="img/web-onair.jpg" alt=""><figcaption>کنترل از مرورگر: زبانه‌ی <bdi>On air</bdi></figcaption></figure>
+  </div>
+  <h3>شرایط انتشار در مرورگر</h3>
+  <div class="side">
+    <div>
+      <p>زبانه‌ی <bdi>Beacons</bdi> در کنترل از مرورگر، نیمه‌ی شب زمین را روی نقشه سایه می‌زند، با خط خاکستری میان روز و شب، و کارت <bdi>Propagation</bdi> دارد با:</p>
+      <ul>
+        <li>اعداد خورشیدی و وضعیت روز و شب باندها از صفحه‌ی شرایط انتشار رادیو (بخش ۱۳)؛</li>
+        <li>پیش‌بینی <bdi>Kp</bdi> برای سه روز؛</li>
+        <li>طلوع و غروب در لوکیتور شما؛</li>
+        <li><b><bdi>Best bands now</bdi></b> از لوکیتور شما به هشت منطقه‌ی جهان، بر پایه‌ی روز یا شب در طول هر مسیر.</li>
+      </ul>
+      <p>بهترین باندها راهنمایی هستند که از شرایط و ساعت روز حساب می‌شوند. بیکن‌های بالای کارت نشان می‌دهند واقعاً چه چیزی شنیده می‌شود.</p>
+    </div>
+    <figure><img class="phone" src="img/web-propagation.jpg" alt=""><figcaption>کارت <bdi>Propagation</bdi> در زبانه‌ی <bdi>Beacons</bdi></figcaption></figure>
+  </div>
+</section>
+
+<!-- 29 -->
+<section class="chapter">
+  <h2><span class="num">۲۹</span>تصاویر <bdi>SSTV</bdi> و <bdi>FT2</bdi><span class="tag r6">R6</span></h2>
+  <h3><bdi>SSTV</bdi>: تصویر از راه رادیو</h3>
+  <p>رادیوآماتورها تصویر را به شکل صدا می‌فرستند: تلویزیون آهسته، <bdi>SSTV</bdi>. هر تصویر یکی دو دقیقه طول می‌کشد و صدایش مانند سوتی لرزان است. در صفحه‌ی <bdi>Digital</bdi> (بخش ۲۴) آن‌قدر <b>کلیک</b> کنید تا سربرگ <bdi>SSTV</bdi> را نشان دهد؛ صفحه روی <bdi>14.230&nbsp;MHz USB</bdi>، پرکارترین فرکانس <bdi>SSTV</bdi>، تنظیم می‌شود. در کنترل از مرورگر <bdi>SSTV</bdi> و یک فرکانس را انتخاب کنید: <bdi>14.230</bdi>، <bdi>14.233</bdi>، <bdi>21.340</bdi> یا <bdi>28.680&nbsp;MHz</bdi>.</p>
+  <ul>
+    <li>فرستنده پیش از هر تصویر کد کوتاهی (<bdi>VIS</bdi>) می‌فرستد که نام مد را می‌گوید. دیکودر آن را می‌خواند و خودش شروع می‌کند: <bdi>Martin M1</bdi> و <bdi>M2</bdi>، <bdi>Scottie S1</bdi>، <bdi>S2</bdi> و <bdi>DX</bdi>، و <bdi>Robot 36</bdi>.</li>
+    <li>رادیو تصویر را کوچک رسم می‌کند، همراه با مد و تعداد خط‌های دریافت‌شده. زبانه‌ی <bdi>Decodes</bdi> در مرورگر آن را در اندازه‌ی کامل، هم‌زمان با دریافت، رسم می‌کند و <bdi>Save picture</bdi> آن را ذخیره می‌کند.</li>
+    <li>هر خط با یک پالس همگام‌سازی شروع می‌شود؛ دیکودر آن‌ها را دنبال می‌کند، پس تصویر صاف درمی‌آید حتی اگر زمان‌بندی فرستنده کمی خطا داشته باشد.</li>
+  </ul>
+  <div class="note">در ۴۰ و ۸۰ متر <bdi>SSTV</bdi> با <bdi>LSB</bdi> فرستاده می‌شود که این نسخه دیکود نمی‌کند. از ۲۰، ۱۵ و ۱۰ متر استفاده کنید. مانند دیکودرهای دیگر، <bdi>SSTV</bdi> به برد <bdi>V4B</bdi> و جدا بودن هدفون نیاز دارد.</div>
+  <h3><bdi>FT2</bdi></h3>
+  <p><bdi>FT2</bdi> مدی تازه و سریع است: <bdi>FT4</bdi> با دو برابر سرعت و دوره‌های ۳٫۷۵ ثانیه‌ای. در صفحه‌ی <bdi>FT8/FT4</bdi> <b>پس از فرکانس‌های <bdi>FT4</bdi> بچرخانید</b> تا به فرکانس‌های <bdi>FT2</bdi> برسید: <bdi>1.846</bdi>، <bdi>3.581</bdi>، <bdi>7.052</bdi>، <bdi>10.144</bdi>، <bdi>14.084</bdi>، <bdi>18.108</bdi>، <bdi>21.144</bdi>، <bdi>24.923</bdi> و <bdi>28.184&nbsp;MHz</bdi>. سربرگ <bdi>FT2</bdi> را نشان می‌دهد. کنترل از مرورگر هم <bdi>FT2</bdi> را در فهرست دیکودرها دارد.</p>
+  <ul>
+    <li><bdi>FT2</bdi> به ساعت دقیق، با خطای کمتر از حدود ۰٫۲ ثانیه، نیاز دارد: <bdi>Wi-Fi</bdi> را روی <bdi>Connect</bdi> نگه دارید تا صفحه بتواند ساعت را بررسی کند.</li>
+    <li>هنوز ایستگاه‌های کمی از <bdi>FT2</bdi> استفاده می‌کنند، پس فهرست خالی عادی است. اول <bdi>FT8</bdi> را روی همان باند امتحان کنید.</li>
+    <li><bdi>FT2</bdi> در RESONIK تازه است و با سیگنال‌های آزمایشی بررسی شده است؛ گزارش از ایستگاه‌های واقعی <bdi>FT2</bdi> خوشحالمان می‌کند (بخش ۳۱).</li>
+  </ul>
+</section>
+
+<!-- 30 -->
+<section class="chapter">
+  <h2><span class="num">۳۰</span>تغییرات دیگر <bdi>R6</bdi><span class="tag r6">R6</span></h2>
+  <p><bdi>R6</bdi> بر پایه‌ی <bdi>ats-mini 2.48</bdi> ساخته شده و تنظیمات تازه‌ی آن را هم دارد.</p>
+  <table>
+    <tr><th style="width:28%">تنظیم</th><th>کار</th></tr>
+    <tr><td><span class="ui"><bdi>Audio</bdi> ← <bdi>Amp Class</bdi></span></td><td>تقویت‌کننده‌ی بلندگو در حالت <b><bdi>Class AB</bdi></b> (پیش‌فرض) یا <b><bdi>Class D</bdi></b> کار می‌کند. <bdi>Class D</bdi> بسته به ولوم ۱۰ تا ۳۰ میلی‌آمپر کمتر مصرف می‌کند، ولی ممکن است روی ایستگاه‌های ضعیف نویز اضافه کند. اگر از دیکودرها استفاده می‌کنید <b>روی <bdi>AB</bdi> بگذارید</b>، و اگر روی رادیوی شما سیمی از تقویت‌کننده به پردازنده اضافه شده، همیشه روی <bdi>AB</bdi>.</td></tr>
+    <tr><td>صفحه‌ی وب <bdi>Config</bdi>: <b><bdi>Battery</bdi></b></td><td>عدد باتری را با مولتی‌متر یکی می‌کند: <bdi>USB</bdi> را جدا کنید، ولتاژ باتری را بسنجید و وارد کنید (<bdi>3.00</bdi> تا <bdi>4.20&nbsp;V</bdi>). با <bdi>0</bdi> به مقدار پیش‌فرض برمی‌گردد.</td></tr>
+    <tr><td>صفحه‌ی وب <bdi>Config</bdi>: <b><bdi>Connectivity</bdi></b></td><td>نامی که رادیو برای شبکه‌ی <bdi>Wi-Fi</bdi> خودش، نشانی وب و بلوتوث به کار می‌برد. نشانی وب اکنون <bdi>ats-mini.local</bdi> است (پیش‌تر <bdi>atsmini.local</bdi>).</td></tr>
+    <tr><td>درگاه‌های <bdi>USB</bdi>، <bdi>TCP</bdi> و بلوتوث: <b><bdi>CAT TS-2000</bdi></b> و <b><bdi>FM-DX</bdi></b></td><td><bdi>CAT TS-480</bdi> اکنون <bdi>CAT TS-2000</bdi> است (بخش ۱۵)؛ در نرم‌افزار، نمایه‌ی <bdi>TS-2000</bdi> را انتخاب کنید. <bdi>FM-DX</bdi> به نرم‌افزارهای <bdi>FM-DX</bdi> اجازه می‌دهد رادیو را تنظیم کنند، سیگنال و <bdi>RDS</bdi> را بخوانند و باند را جاروب کنند.</td></tr>
+  </table>
+  <h3>تغییرات کوچک</h3>
+  <ul>
+    <li>نام بلند ایستگاه از برنامه‌ی <bdi>EiBi</bdi> اکنون در صفحه‌ی اصلی با <bdi>…</bdi> تمام می‌شود، به جای این‌که در لبه‌ی صفحه بریده شود.</li>
+    <li>متن دیکودرها پس از تغییر فرکانس یک علامت فرکانس می‌گیرد (بخش‌های ۱۷ و ۲۴).</li>
+  </ul>
+</section>
+
+<!-- 31 -->
+<section class="chapter">
+  <h2><span class="num">۳۱</span>ارسال بازخورد و رفع اشکال</h2>
   <p>هر گزارش، چه یک ایراد کوچک و چه یک پیشنهاد، به بهتر شدن نسخه‌ی بعدی کمک می‌کند. در گروه تلگرام پیام بدهید یا در <bdi>GitHub</bdi> یک <bdi>Issue</bdi> باز کنید: <bdi>github.com/ep3mhb/resonik-ats-mini/issues</bdi>. لطفاً بنویسید:</p>
   <ol class="steps">
     <li>مدل رادیو (<bdi>V3</bdi>، <bdi>V4</bdi> یا <bdi>V4B</bdi>)</li>
@@ -983,9 +1077,9 @@ table.subj td { font-size: 8.6pt; padding: 1.2mm 2mm; width: 25%; }
   </div>
 </section>
 
-<!-- 29 -->
+<!-- 32 -->
 <section class="chapter">
-  <h2><span class="num">۲۹</span>سازندگان و مجوز</h2>
+  <h2><span class="num">۳۲</span>سازندگان و مجوز</h2>
   <p>نسخه‌ی RESONIK: <bdi>EP2MHB</bdi> (محمد بحرالعلوم). بر پایه‌ی <bdi>ats-mini</bdi> اثر <bdi>PU2CLR (Ricardo Caratti)</bdi>، <bdi>Volos Projects</bdi>، <bdi>Ralph Xavier</bdi>، <bdi>Sunnygold</bdi>، <bdi>Goshante</bdi>، <bdi>G8PTN (Dave)</bdi>، <bdi>R9UCL (Max Arnold)</bdi>، <bdi>Marat Fayzullin</bdi> و همه‌ی مشارکت‌کنندگان. دیکودر <bdi>FT8</bdi> از <bdi>ft8_lib</bdi> اثر <bdi>Karlis Goba</bdi> استفاده می‌کند، به پیروی از فورک <bdi>epiHATR</bdi>؛ چند اصلاح از فورک‌های <bdi>jokubasver</bdi> و <bdi>mattafaak</bdi> آمده است. کد منبع با مجوز <bdi>MIT</bdi> در <bdi>GitHub</bdi> است.</p>
   <p>جدول ایستگاه‌های <bdi>NAVTEX</bdi> با <bdi>World NAVTEX Database for DXers</bdi> از <bdi>Alan Gale G4TMV</bdi> (<bdi>ndblist.info</bdi>)، فهرست <bdi>List of Navtex stations</bdi> در ویکی‌پدیا و فایل ایستگاه‌های <bdi>fldigi</bdi> مقایسه شده است.</p>
   <p class="small">RESONIK وابسته به سازندگان رادیوهای <bdi>ATS Mini</bdi> نیست. نصب فریم‌ور غیررسمی با مسئولیت خود شماست؛ نسخه‌ی پشتیبان امکان بازگشت را می‌دهد.</p>

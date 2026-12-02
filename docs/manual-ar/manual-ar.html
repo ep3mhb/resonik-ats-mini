@@ -30,6 +30,7 @@ h2 .num { color: var(--blue); margin-left: 3mm; }
 .tag.r3 { background: #108AB1; }
 .tag.r4 { background: #C77700; }
 .tag.r5 { background: #0A8F6B; }
+.tag.r6 { background: #6B3FA0; }
 figure img.web { width: 118mm; border-radius: 2mm; box-shadow: 0 0 0 0.4mm #555; }
 figure img.phone { width: 58mm; border-radius: 3mm; border: 1.5mm solid #111; box-shadow: 0 0 0 0.4mm #555; }
 h2 .tag { font-size: 9pt; padding: 0 2mm; margin-right: 3mm; }
@@ -109,6 +110,7 @@ table.subj td { font-size: 8.6pt; padding: 1.2mm 2mm; width: 25%; }
 .toc small.r3 { color: #108AB1; }
 .toc small.r4 { color: #C77700; }
 .toc small.r5 { color: #0A8F6B; }
+.toc small.r6 { color: #6B3FA0; }
 .small { font-size: 9pt; color: var(--muted); }
 .ui { white-space: normal; }
 </style>
@@ -162,12 +164,15 @@ table.subj td { font-size: 8.6pt; padding: 1.2mm 2mm; width: 25%; }
     <li><span class="n">25</span>الرسائل المفكوكة في المتصفح<small class="r5">R5</small></li>
     <li><span class="n">26</span>إشارات لتجربة مفكّكات الترميز<small class="r5">R5</small></li>
     <li><span class="n">27</span>إشعار الإصدار الجديد والنسخة الاحتياطية وصفحة <bdi>Status</bdi><small class="r5">R5</small></li>
-    <li><span class="n">28</span>الملاحظات وحل المشكلات</li>
+    <li><span class="n">28</span>محدِّد موقعك و<bdi>On Air</bdi> والانتشار<small class="r6">R6</small></li>
+    <li><span class="n">29</span>صور <bdi>SSTV</bdi> و<bdi>FT2</bdi><small class="r6">R6</small></li>
+    <li><span class="n">30</span>تغييرات أخرى في <bdi>R6</bdi><small class="r6">R6</small></li>
+    <li><span class="n">31</span>الملاحظات وحل المشكلات</li>
     <li><span class="n">أ</span>تعلّم الأنماط الرقمية<small class="r5">R5</small></li>
-    <li><span class="n">29</span>المساهمون والترخيص</li>
+    <li><span class="n">32</span>المساهمون والترخيص</li>
   </ol>
   <div class="note">كُتب هذا الدليل للبرنامج الثابت <bdi>{{VERSION}}</bdi> ويُحدَّث مع كل إصدار. أحدث نسخة منه موجودة دائمًا في <bdi>resonik.mikroutik.com</bdi>. يظهر إصدار البرنامج الثابت في راديوك في <span class="ui"><bdi>Menu</bdi> ← <bdi>System</bdi> ← <bdi>About</bdi></span>.</div>
-  <p class="small">الأقسام المعلّمة بـ <b style="color:var(--pink)">R2</b> متاحة منذ <bdi>v2.45-r2</bdi>، و<b style="color:#108AB1">R3</b> منذ <bdi>v2.45-r3</bdi>، و<b style="color:#C77700">R4</b> منذ <bdi>v2.45-r4</bdi>، و<b style="color:#0A8F6B">R5</b> منذ <bdi>v2.46-r5</bdi>. تُكتب بنود القائمة كما تظهر على شاشة الراديو.</p>
+  <p class="small">الأقسام المعلّمة بـ <b style="color:var(--pink)">R2</b> متاحة منذ <bdi>v2.45-r2</bdi>، و<b style="color:#108AB1">R3</b> منذ <bdi>v2.45-r3</bdi>، و<b style="color:#C77700">R4</b> منذ <bdi>v2.45-r4</bdi>، و<b style="color:#0A8F6B">R5</b> منذ <bdi>v2.46-r5</bdi>، و<b style="color:#6B3FA0">R6</b> منذ <bdi>v2.48-r6</bdi>. تُكتب بنود القائمة كما تظهر على شاشة الراديو.</p>
 </section>
 
 <!-- 1 -->
@@ -404,10 +409,13 @@ table.subj td { font-size: 8.6pt; padding: 1.2mm 2mm; width: 25%; }
 <section class="chapter cont">
   <h2><span class="num">13</span>انتشار الموجات<span class="tag">R2</span></h2>
   <p>يعرض <span class="ui"><bdi>Menu</bdi> ← <bdi>Ham &amp; SWL</bdi> ← <bdi>Propagation</bdi></span> التدفّق الشمسي (<bdi>SFI</bdi>)، وعدد البقع الشمسية، ومؤشّرَي <bdi>A</bdi> و<bdi>K</bdi>، ومستوى الأشعة السينية، وظروف النهار والليل للنطاقات <bdi>80–40</bdi> و<bdi>30–20</bdi> و<bdi>17–15</bdi> و<bdi>12–10&nbsp;m</bdi>، من <bdi>hamqsl.com</bdi> (<bdi>N0NBH</bdi>). وتُجلب البيانات كلما اتصل <bdi>Wi-Fi</bdi> (بما في ذلك مزامنة الساعة عند التشغيل)، مرة كل 15 دقيقة على الأكثر. وكلما ارتفع <bdi>SFI</bdi> وانخفض <bdi>K</bdi> كانت الظروف أفضل على النطاقات الأعلى.</p>
+  <p><span class="tag r6" style="font-size:8pt;margin:0 0 0 2mm">R6</span>تُفتح الصفحة فورًا وتُحمَّل البيانات في الخلفية، فلا يتوقّف الراديو أثناء انتظار ردّ الموقع. وتحتفظ بآخر بيانات مع عمرها (<bdi>12 min ago</bdi>)، وإن فشل التحديث تذكر السبب: لا إنترنت، أو الساعة غير مضبوطة، أو فشل الاتصال الآمن، أو لم يصل ردّ في الوقت. ولظروف النهار والليل نقاط ملوّنة، وتظهر ضوضاء النطاق. وعلى اليمين يُظهر <b>توقّع <bdi>Kp</bdi></b> من <bdi>NOAA</bdi> النشاط المغناطيسي الأرضي المتوقّع في الأيام الثلاثة المقبلة، بعمود لكل ثلاث ساعات: الأخضر هادئ، والأصفر والبرتقالي مضطرب، والأحمر عاصفة تُضعف النطاقات الأعلى. <b>انقر</b> للتحديث الآن. ويُظهر التحكم عبر المتصفح المزيد من البيانات نفسها (القسم 28).</p>
+  <figure><img class="screen" src="../manual-fa/img/screen-propagation.png" alt=""><figcaption>الانتشار مع توقّع <bdi>Kp</bdi> (<bdi>R6</bdi>)</figcaption></figure>
 </section>
 <section class="chapter cont">
   <h2><span class="num">14</span>جداول البث <bdi>EiBi</bdi><span class="tag">R2</span></h2>
   <p>يحمّل <span class="ui"><bdi>Menu</bdi> ← <bdi>Ham &amp; SWL</bdi> ← <bdi>Load EiBi</bdi></span> الجدول الموسمي لمحطات البث على الموجات القصيرة، مع أيام بثّها (يحتاج إلى <bdi>Wi-Fi</bdi>). والمحطة التي لا تبثّ إلا في نهاية الأسبوع لا تظهر إلا في تلك الأيام، وتأتي اللغة والمنطقة المستهدفة بعد الاسم، مثل <b><bdi>BBC World Service [E &gt; ME]</bdi></b> (بالإنجليزية، إلى الشرق الأوسط). وبعد التحديث من <bdi>R1</bdi>، حمّل الجدول مرة أخرى.</p>
+  <p><span class="tag r6" style="font-size:8pt;margin:0 0 0 2mm">R6</span>يحفظ الجدول الآن بلد كل محطة أيضًا، ويستعمله <bdi>On Air</bdi> (القسم 28). بعد التحديث إلى <bdi>R6</bdi> حمّله مرة أخرى.</p>
 </section>
 
 <!-- 15 -->
@@ -446,6 +454,9 @@ table.subj td { font-size: 8.6pt; padding: 1.2mm 2mm; width: 25%; }
     <li>مع ضبط الساعة (مزامنة <bdi>Wi-Fi</bdi>) يفكّ الترميز من الفترة الأولى. <b>ودون ساعة يفكّ الترميز أيضًا:</b> يُظهر العنوان <b><bdi>No clock: syncing</bdi></b> بينما يستنتج توقيت الفترات من المحطات التي يسمعها (عادةً دقيقة أو اثنتان)، ثم <b><bdi>Synced to band</bdi></b>.</li>
     <li>أسفل اليسار: <b><bdi>In</bdi></b> هو مستوى الصوت الواصل إلى مفكّك الترميز (من <bdi>10</bdi> إلى <bdi>150</bdi> جيد)، و<b><bdi>Last</bdi></b> عدد الرسائل في الفترة الأخيرة.</li>
     <li><span class="tag r5" style="font-size:8pt;margin:0 0 0 2mm">R5</span>يمكن أيضًا تشغيل الصفحة ومتابعتها من متصفح، مع بلدان المحطات وخريطة (القسم 25). وهي تأخذ صوت الراديو حتى <bdi>3&nbsp;kHz</bdi>، وهو كل ما يستعمله <bdi>FT8</bdi> و<bdi>FT4</bdi>؛ وخيار <bdi>6&nbsp;kHz</bdi> في القسم 25. وإشارات لتجربتها في القسم 26.</li>
+    <li><span class="tag r6" style="font-size:8pt;margin:0 0 0 2mm">R6</span><b>الساعة تصحّح نفسها.</b> مع اتصال <bdi>Wi-Fi</bdi>، تفحص الصفحة الوقت عبر الإنترنت أولًا عند فتحها. ثم تضبط المحطات المسموعة توقيت الفترات بدقة، فالساعة المخطئة بثانية أو اثنتين تفكّ الترميز أيضًا: يُظهر العنوان التصحيح بجانب الوقت (<bdi>+1.2s</bdi>، بالأصفر إن زاد على نصف ثانية). وبعد ثماني فترات دون رسائل تحاذي الصفحة النطاق كما تفعل دون ساعة.</li>
+    <li><span class="tag r6" style="font-size:8pt;margin:0 0 0 2mm">R6</span><b><bdi>FT2</bdi></b>: أدِر بعد ترددات <bdi>FT4</bdi> لتصل إلى ترددات <bdi>FT2</bdi> (القسم 29).</li>
+    <li><span class="tag r6" style="font-size:8pt;margin:0 0 0 2mm">R6</span><b><bdi>FT8 Hop</bdi></b> (<span class="ui"><bdi>Menu</bdi> ← <bdi>Ham &amp; SWL</bdi> ← <bdi>FT8 Hop</bdi> ← <bdi>On</bdi></span>): حين يعطي نطاق أقل من ثلاث رسائل في ثماني فترات، تنتقل الصفحة إلى النطاق التالي المفتوح عند محدِّد موقعك (<bdi>FT8</bdi> إلى <bdi>FT8</bdi>، و<bdi>FT4</bdi> إلى <bdi>FT4</bdi>)، بحسب ظروف النهار والليل في صفحة الانتشار. ويظهر <bdi>HOP</bdi> تحت النطاق ما دام مفعّلًا. اضبط محدِّد موقعك أولًا (القسم 28).</li>
   </ul>
   <div class="note">تحتاج هذه الصفحة إلى اللوحة <bdi>V4B</bdi>، التي توصل خط مكبّر الصوت بالمعالج؛ وتُظهر اللوحات الأخرى <b><bdi>No audio on the decoder input</bdi></b>. ويتوقّف <bdi>Wi-Fi</bdi> مؤقتًا أثناء فتح الصفحة، إلا إذا كان التحكم عبر المتصفح مفتوحًا في متصفح، أو كان برنامج متصلًا عبر <bdi>Wi-Fi</bdi> (القسم 15)؛ عندئذٍ تعمل الصفحة و<bdi>Wi-Fi</bdi> يعمل. وفي اللوحات التي تأخذ الصوت بعد مضخّم مكبّر الصوت يبقى مكبّر الصوت يعمل (<b><bdi>Spk</bdi></b> بجانب المستوى). والسمّاعات الموصولة بالراديو تقطع هذا الخط: انزعها لفكّ الترميز.</div>
   <div class="tip">كثيرًا ما تكون إشارات <bdi>FT8</bdi> أدنى من الضوضاء بـ <bdi>15</bdi> إلى <bdi>20&nbsp;dB</bdi>. والهوائي التلسكوبي داخل المنزل يسمع القليل منها: بجانب نافذة أو على شرفة، أو مع بضعة أمتار من السلك مشبوكة بالهوائي، يتغيّر الأمر كثيرًا. أبعِد الشواحن ومصابيح <bdi>LED</bdi> والحواسيب المحمولة عن الراديو وشغّله على البطارية.</div>
@@ -454,7 +465,8 @@ table.subj td { font-size: 8.6pt; padding: 1.2mm 2mm; width: 25%; }
 <!-- 17, 18 -->
 <section class="chapter">
   <h2><span class="num">17</span>مفكّك ترميز <bdi>CW</bdi><span class="tag r3">R3</span></h2>
-  <p>يحوّل <span class="ui"><bdi>Menu</bdi> ← <bdi>Ham &amp; SWL</bdi> ← <bdi>CW Decoder</bdi></span> شفرة مورس إلى نص في صفحة تملأ الشاشة، مع السرعة (<bdi>WPM</bdi>)، وتردد النغمة، وشريط للمستوى، ومؤشّر للمفتاح. والِف بحيث تكون النغمة في منتصف مرشّح <bdi>CW</bdi>. <b>التدوير:</b> توليف، <b>النقرة:</b> مسح النص، <b>الضغطة القصيرة:</b> الخروج. وتُتابَع السرعة تلقائيًا من نحو 5 إلى 40 كلمة في الدقيقة. وتُتجاهَل فرقعات الكهرباء الجوية والطقطقات؛ والحروف التي لا تُقرأ تظهر بالرمز <b><bdi>*</bdi></b>. ومنذ <bdi>R4</bdi> تستعمل الصفحة مستوى ثابتًا من جهاز الاستقبال، فلا يعتمد فكّ الترميز على إعداد مستوى الصوت.</p>
+  <p>يحوّل <span class="ui"><bdi>Menu</bdi> ← <bdi>Ham &amp; SWL</bdi> ← <bdi>CW Decoder</bdi></span> شفرة مورس إلى نص في صفحة تملأ الشاشة، مع السرعة (<bdi>WPM</bdi>)، وتردد النغمة، وشريط للمستوى، ومؤشّر للمفتاح. والِف بحيث تكون النغمة في منتصف مرشّح <bdi>CW</bdi>. <b>التدوير:</b> توليف، <b>الضغطة القصيرة:</b> الخروج. وتُتابَع السرعة تلقائيًا من نحو 5 إلى 40 كلمة في الدقيقة. وتُتجاهَل فرقعات الكهرباء الجوية والطقطقات؛ والحروف التي لا تُقرأ تظهر بالرمز <b><bdi>*</bdi></b>. ومنذ <bdi>R4</bdi> تستعمل الصفحة مستوى ثابتًا من جهاز الاستقبال، فلا يعتمد فكّ الترميز على إعداد مستوى الصوت.</p>
+  <p><span class="tag r6" style="font-size:8pt;margin:0 0 0 2mm">R6</span><b>يجد مفكّك الترميز النغمة وحده</b> داخل المرشّح: النغمة المعروضة تتبع المحطة، مع <bdi>?</bdi> حتى يجدها. و<b>النقرة</b> الآن تنتقل بين المرشّحات (<bdi>0.5k</bdi> و<bdi>1.0k</bdi> والأعرض)، المذكورة في أسفل الصفحة؛ ولم تعد تمسح النص (يمسحه <bdi>Clear</bdi> في المتصفح). و<b>الضغط مع التدوير</b> يوالف بخطوات <bdi>10&nbsp;Hz</bdi>. وبعد إعادة التوليف وثبات التردد ثانيتين، يحصل النص على علامة بالتردد الجديد، مثل <bdi>=14050.0=</bdi>، لتعرف أي محطة أرسلت ماذا.</p>
   <p>يُظهر <span class="ui"><bdi>Menu</bdi> ← <bdi>Ham &amp; SWL</bdi> ← <bdi>CW Strip</bdi> ← <bdi>On</bdi></span> النص المفكوك أسفل الشاشة الرئيسية في نمط <bdi>CW</bdi>. ومثل صفحة <bdi>FT8</bdi> يحتاج إلى اللوحة <bdi>V4B</bdi>، ويعمل و<bdi>Wi-Fi</bdi> مطفأ.</p>
 
   <h2 style="margin-top:9mm"><span class="num">18</span><bdi>Scan</bdi> و<bdi>Auto Scan</bdi> و<bdi>Seek</bdi><span class="tag r3">R3</span></h2>
@@ -507,7 +519,9 @@ table.subj td { font-size: 8.6pt; padding: 1.2mm 2mm; width: 25%; }
   <p><span class="tag r5" style="font-size:8pt;margin:0 0 0 2mm">R5</span>الإعداد نفسه، بالخطوات نفسها، موجود في التحكم عبر المتصفح وفي صفحة الويب <bdi>Config</bdi>، وبجانبه <b><bdi>Bluetooth LE TX Power</bdi></b> (<bdi>0&nbsp;dBm</bdi> عند التسليم؛ وعلى الراديو هو <b><bdi>System</bdi> ← <bdi>BT Power</bdi></b>). والراديو الذي كان مضبوطًا على <bdi>Low</bdi> أو <bdi>Lowest</bdi> قبل <bdi>R5</bdi> يحتفظ بـ <bdi>13</bdi> أو <bdi>9&nbsp;dBm</bdi>.</p>
   <h3>الانضمام إلى شبكتك المنزلية من الراديو</h3>
   <div style="display:flex;gap:5mm;align-items:flex-start;break-inside:avoid">
-    <div style="flex:1"><p style="margin-top:0">يسرد <b><bdi>Join a network</bdi></b> الشبكات من حولك، الأقوى أولًا. اختر واحدة واكتب كلمة المرور على لوحة المفاتيح على الشاشة: أدِر المقبض للتنقّل فوق المفاتيح وانقر لكتابة كل حرف. يعطي <b><bdi>aA</bdi></b> الحروف الكبيرة (لحرف واحد)، و<b><bdi>#+=</bdi></b> الرموز، و<b><bdi>Del</bdi></b> يحذف، و<b><bdi>Show</bdi></b> يُظهر كلمة المرور. تظهر كلمة المرور نجومًا ولا يظهر منها إلا الحرف الأخير، كي تلاحظ أخطاء الكتابة. ويضيء <b><bdi>OK</bdi></b> بعد ثمانية أحرف. تُحفظ الشبكة، ويتصل الراديو فورًا (نمط <bdi>AP+Connect</bdi>) ويعرض عنوان <bdi>IP</bdi> الخاص به بخط كبير.</p></div>
+    <div style="flex:1"><p style="margin-top:0">يسرد <b><bdi>Join a network</bdi></b> الشبكات من حولك، الأقوى أولًا. اختر واحدة واكتب كلمة المرور على لوحة المفاتيح على الشاشة: أدِر المقبض للتنقّل فوق المفاتيح وانقر لكتابة كل حرف. يعطي <b><bdi>aA</bdi></b> الحروف الكبيرة (لحرف واحد)، و<b><bdi>#+=</bdi></b> الرموز، و<b><bdi>Del</bdi></b> يحذف، و<b><bdi>Show</bdi></b> يُظهر كلمة المرور. تظهر كلمة المرور نجومًا ولا يظهر منها إلا الحرف الأخير، كي تلاحظ أخطاء الكتابة. ويضيء <b><bdi>OK</bdi></b> بعد ثمانية أحرف. تُحفظ الشبكة، ويتصل الراديو فورًا (نمط <bdi>AP+Connect</bdi>) ويعرض عنوان <bdi>IP</bdi> الخاص به بخط كبير.</p>
+    <p><span class="tag r6" style="font-size:8pt;margin:0 0 0 2mm">R6</span>الشبكة المحفوظة على الراديو تُعلَّم بـ <bdi>Saved</bdi> في القائمة وتتصل بكلمة مرورها المحفوظة، دون لوحة المفاتيح. وإن لم تعد كلمة المرور تعمل، تقول الصفحة ذلك وتُفتح لوحة المفاتيح.</p>
+    <p><span class="tag r6" style="font-size:8pt;margin:0 0 0 2mm">R6</span><b>رمز <bdi>QR</bdi>.</b> حين ينضمّ الراديو إلى شبكة، يُظهر مربعٌ اسمَ الشبكة وعنوانَ الراديو ورمز <bdi>QR</bdi>: وجّه كاميرا الهاتف إليه لفتح التحكم عبر المتصفح. يُغلق المربع بعد عشر ثوانٍ، أو بالتدوير أو النقر. وعنوان الويب الآن <bdi>ats-mini.local</bdi> (كان <bdi>atsmini.local</bdi>).</p></div>
     <figure style="margin:0;flex:0 0 66mm"><img class="screen" style="width:60mm" src="../manual-fa/img/screen-wifi-keys.png" alt=""><figcaption>لوحة المفاتيح على الشاشة لكلمة المرور</figcaption></figure>
   </div>
   <div class="note">في الراديو <bdi>Wi-Fi</bdi> بتردد <bdi>2.4&nbsp;GHz</bdi> فقط؛ ولا تظهر شبكات <bdi>5&nbsp;GHz</bdi>. وإن كان جهاز التوجيه (الراوتر) يستعمل اسمًا واحدًا للنطاقين، يتصل الراديو على <bdi>2.4&nbsp;GHz</bdi>.</div>
@@ -527,8 +541,9 @@ table.subj td { font-size: 8.6pt; padding: 1.2mm 2mm; width: 25%; }
     <tr><th style="width:18%">التبويب</th><th>ما يفعله</th></tr>
     <tr><td><bdi>Receiver</bdi></td><td>التوليف بالخطوات، و<bdi>Seek</bdi>، ومربع للتردد (<bdi>kHz</bdi>؛ و<bdi>MHz</bdi> على <bdi>FM</bdi>)، وأزرار الأنماط (مع <bdi>Stereo</bdi> أو <bdi>Mono</bdi> على <bdi>FM</bdi>)، وقوائم <bdi>Band</bdi> و<bdi>Step</bdi> و<bdi>Filter</bdi> و<bdi>AGC</bdi>، ومستوى الصوت، وزر لكل نطاق، و<b>راسم النطاق</b>: يقيس <bdi>Sweep</bdi> الإشارة عند <bdi>41</bdi> نقطة حول التردد؛ المس عمودًا لتوالف إليه. ومنذ <bdi>R5</bdi> يبدأ <b><bdi>Band View</bdi></b> عرضَ <bdi>Band View</bdi> في الراديو ويُظهره في المتصفح (القسم 23)</td></tr>
     <tr><td><bdi>Memory</bdi></td><td>التوليف إلى ذاكرة، وحفظ المحطة الحالية، وحذف ذاكرة</td></tr>
-    <tr><td><bdi>Beacons</bdi></td><td>خريطة للمنارات الثماني عشرة لـ <bdi>NCDXF/IARU</bdi>. والمنارات الخمس التي تبثّ تنبض بلون نطاقها. المس ترددًا لتوالف إليه بنمط <bdi>CW</bdi>: في كل فترة مدتها عشر ثوانٍ يقيس الراديو الإشارة ويلوّن تلك المنارة بالأخضر (مسموعة جيدًا)، أو بالأصفر (ضعيفة)، أو بالرمادي (غير مسموعة). وبعد دورة واحدة من ثلاث دقائق ترى إلى أي أجزاء العالم النطاقُ مفتوح. المس منارة لتتبعها عبر النطاقات، أو استعمل <b><bdi>Follow a beacon</bdi></b> مع <bdi>Start</bdi> و<bdi>Stop</bdi> في الأعلى (<bdi>R5</bdi>، القسم 10)</td></tr>
+    <tr><td><bdi>Beacons</bdi></td><td>خريطة للمنارات الثماني عشرة لـ <bdi>NCDXF/IARU</bdi>، مع تظليل نصف الليل منذ <bdi>R6</bdi> وبطاقة <bdi>Propagation</bdi> (القسم 28). والمنارات الخمس التي تبثّ تنبض بلون نطاقها. المس ترددًا لتوالف إليه بنمط <bdi>CW</bdi>: في كل فترة مدتها عشر ثوانٍ يقيس الراديو الإشارة ويلوّن تلك المنارة بالأخضر (مسموعة جيدًا)، أو بالأصفر (ضعيفة)، أو بالرمادي (غير مسموعة). وبعد دورة واحدة من ثلاث دقائق ترى إلى أي أجزاء العالم النطاقُ مفتوح. المس منارة لتتبعها عبر النطاقات، أو استعمل <b><bdi>Follow a beacon</bdi></b> مع <bdi>Start</bdi> و<bdi>Stop</bdi> في الأعلى (<bdi>R5</bdi>، القسم 10)</td></tr>
     <tr><td><bdi>Decodes</bdi> <span class="tag r5" style="font-size:8pt">R5</span></td><td>يبدأ مفكّكات الترميز في الراديو ويوقفها ويُظهر ما تفكّه: الشلال، ورسائل <bdi>FT8</bdi> و<bdi>FT4</bdi> مع البلد والعلم، وخريطة، ونصوص <bdi>CW</bdi> و<bdi>RTTY</bdi> و<bdi>NAVTEX</bdi> و<bdi>PSK31</bdi>، وخرائط <bdi>WEFAX</bdi> (القسم 25)</td></tr>
+    <tr><td><bdi>On air</bdi> <span class="tag r6" style="font-size:8pt">R6</span></td><td>كل محطات البث التي على الهواء الآن، مع المرشّحات والنقر للتوليف (القسم 28)</td></tr>
     <tr><td><bdi>Settings</bdi></td><td>كل إعداد في قوائم الراديو، في خمس مجموعات. أما أنماط <bdi>Bluetooth</bdi> و<bdi>USB</bdi> و<bdi>Wi-Fi</bdi> وتحديثات البرنامج الثابت فتبقى على الراديو نفسه، كي لا ينقطع الاتصال</td></tr>
     <tr><td><bdi>More</bdi></td><td>شاشة الراديو نفسها مع مقبضه وأزراره (لقوائمه ولصفحتي <bdi>FT8</bdi> و<bdi>CW</bdi>؛ تُرسل فقط أثناء ظهورها)، و<b><bdi>Listen</bdi></b></td></tr>
   </table>
@@ -579,6 +594,7 @@ table.subj td { font-size: 8.6pt; padding: 1.2mm 2mm; width: 25%; }
     <tr><td><b><bdi>NAVTEX</bdi></b></td><td>رسائل السلامة للسفن: التحذيرات الملاحية والطقس. إحدى عشرة قناة: <bdi>518&nbsp;kHz</bdi> (بالإنجليزية)، و<bdi>490&nbsp;kHz</bdi> (بلغة البلد)، و<bdi>4209.5&nbsp;kHz</bdi>، وثماني قنوات على الموجات القصيرة لأعالي البحار، من <bdi>4210</bdi> إلى <bdi>26100.5&nbsp;kHz</bdi>.</td></tr>
     <tr><td><b><bdi>PSK31</bdi></b></td><td>نمط للهواة يُكتب باليد، <bdi>31&nbsp;baud</bdi>، وعرضه بضعة هرتزات.</td></tr>
     <tr><td><b><bdi>WEFAX</bdi></b></td><td>خرائط الطقس (الفاكس الراديوي)، <bdi>120</bdi> سطرًا في الدقيقة. تُرسم الخريطة على الشاشة، وبحجم أكبر في المتصفح (القسم 25)، حيث ينزّلها <b><bdi>Save picture</bdi></b>.</td></tr>
+    <tr><td><b><bdi>SSTV</bdi></b> <span class="tag r6" style="font-size:8pt">R6</span></td><td>صور يرسلها هواة الراديو (التلفزيون البطيء)، القسم 29.</td></tr>
   </table>
   <ul>
     <li><b>النقرة:</b> النمط التالي. <b>التدوير:</b> التوليف (في <bdi>NAVTEX</bdi>: القناة التالية). <b>الضغطة القصيرة:</b> الخروج؛ ويعود الراديو تمامًا كما كان.</li>
@@ -601,7 +617,7 @@ table.subj td { font-size: 8.6pt; padding: 1.2mm 2mm; width: 25%; }
   <ul>
     <li><b>اضغط المقبض وأدِره:</b> يُفسح الطيف مكانًا لسبعة أسطر من النص كلّه. في الأعلى يمينًا السطر الذي أنت عليه وعدد الأسطر؛ ويُظهر الشريط على اليمين الموضع.</li>
     <li><b>التدوير:</b> التمرير. <b>النقرة:</b> العودة إلى النص الحيّ. <b>الضغطة القصيرة:</b> مغادرة الصفحة.</li>
-    <li>كل بدء لمفكّك ترميز يستقبل شيئًا يكتب سطر عنوان بالأصفر: النمط والتردد ووقت <bdi>UTC</bdi>.</li>
+    <li>كل بدء لمفكّك ترميز يستقبل شيئًا يكتب سطر عنوان بالأصفر: النمط والتردد ووقت <bdi>UTC</bdi>. <span class="tag r6" style="font-size:8pt;margin:0 0 0 2mm">R6</span>وكذلك بعد كل إعادة توليف، حين يثبت التردد ثانيتين.</li>
     <li>يُظهر المتصفح النص نفسه في مربع ويحفظه في ملف (القسم 25).</li>
   </ul>
   <div class="pair" style="width:136mm;margin:0 auto">
@@ -628,6 +644,7 @@ table.subj td { font-size: 8.6pt; padding: 1.2mm 2mm; width: 25%; }
     <figure><img class="phone" src="../manual-fa/img/web-decodes-list.jpg" alt=""><figcaption>إلى الأسفل: مربّع الموقع، و<bdi>DX alarm</bdi>، والرسائل</figcaption></figure>
   </div>
   <h3>تشغيل مفكّك ترميز من المتصفح</h3>
+  <p><span class="tag r6" style="font-size:8pt;margin:0 0 0 2mm">R6</span><b>انقر أو اسحب على الشلال</b> لوضع النغمة يدويًا: نغمة <bdi>CW</bdi>، أو وسط نغمتَي <bdi>RTTY</bdi> أو <bdi>NAVTEX</bdi>، أو حامل <bdi>PSK31</bdi>. ويبقى مفكّك الترميز قرب ذلك المكان دقيقة. ومع <bdi>CW</bdi> يُظهر الشلال عرض المرشّح.</p>
   <p>يبدأ الصفّ <b><bdi>Decoder on the radio</bdi></b> مفكّكات الترميز ويوقفها دون لمس الراديو. اختر <bdi>FT8</bdi> أو <bdi>FT4</bdi> ونطاقًا، أو <bdi>CW</bdi> أو <bdi>RTTY</bdi> أو <bdi>RTTY DWD</bdi> أو <bdi>NAVTEX</bdi> أو <bdi>PSK31</bdi> أو <bdi>WEFAX</bdi>، واضغط <b><bdi>Start</bdi></b>. ينتقل <bdi>FT8</bdi> و<bdi>FT4</bdi> إلى النطاق الذي تختاره، و<bdi>NAVTEX</bdi> إلى القناة التي تختارها في القائمة الثانية. ولـ <bdi>RTTY</bdi> و<bdi>RTTY DWD</bdi> و<bdi>PSK31</bdi> و<bdi>WEFAX</bdi> تضمّ القائمة الثانية ترددات يُسمع عليها كلّ منها (هيئة الأرصاد الألمانية، و<bdi>Northwood</bdi>، وأجزاء <bdi>RTTY</bdi> و<bdi>PSK31</bdi> من النطاقات)، أو <b><bdi>As tuned</bdi></b> للبقاء حيث الراديو؛ ويفكّ <bdi>CW</bdi> الترميز حيث الراديو. وأثناء عمل <bdi>CW</bdi> أو أحد أنماط <bdi>Digital</bdi>، يُظهر الصفّ تحت الأزرار تردد الراديو: يعمل <b><bdi>◀ ▶</bdi></b> عمل مقبض الراديو (يوالفان، أو ينتقلان بين قنوات <bdi>NAVTEX</bdi>)، وينتقل <b><bdi>Tune</bdi></b> إلى التردد الذي تكتبه، مع البقاء في <bdi>USB</bdi>. ويغلق <b><bdi>Stop</bdi></b> مفكّك الترميز ويعود الراديو إلى حيث كان. ويقول السطر بجانب الأزرار ما الذي يعمل.</p>
   <h3>النص الكامل وحفظه</h3>
   <div class="side">
@@ -654,7 +671,7 @@ table.subj td { font-size: 8.6pt; padding: 1.2mm 2mm; width: 25%; }
     </div>
     <figure><img class="phone" src="../manual-fa/img/web-navtex.jpg" alt=""><figcaption><bdi>NAVTEX</bdi> مختار: جدول المواعيد، وأقرب المحطات إلى مستمع في دبي</figcaption></figure>
   </div>
-  <div class="note">يضمّ الجدول 238 محطة، قورنت في 22 نوفمبر 2026 بقوائم محطات عامة (القسم 29). والمحطات تتغيّر، ومفكّك ترميز في راديو جيبي ليس للملاحة.</div>
+  <div class="note">يضمّ الجدول 238 محطة، قورنت في 22 نوفمبر 2026 بقوائم محطات عامة (القسم 32). والمحطات تتغيّر، ومفكّك ترميز في راديو جيبي ليس للملاحة.</div>
   <h3>صوت مفكّك الترميز: <bdi>3&nbsp;kHz</bdi> أو <bdi>6&nbsp;kHz</bdi></h3>
   <p>تستمع صفحتا <bdi>FT8/FT4</bdi> و<bdi>Digital</bdi> إلى صوت الراديو نفسه، ويحدّد هذا الإعداد مقدار ما تأخذانه منه.</p>
   <table>
@@ -679,6 +696,8 @@ table.subj td { font-size: 8.6pt; padding: 1.2mm 2mm; width: 25%; }
     <tr><td><b><bdi>RTTY</bdi></b></td><td><bdi>RTTY</bdi> الهواة، من <bdi>14.080</bdi> إلى <bdi>14.099&nbsp;MHz</bdi>، غالبًا في نهاية الأسبوع وفي المسابقات.</td><td>نداءات <bdi>CQ</bdi> وتبادلات المسابقات بحروف كبيرة.</td></tr>
     <tr><td><b><bdi>NAVTEX</bdi></b></td><td><bdi>518&nbsp;kHz</bdi> (توالفه الصفحة؛ وينتقل المقبض إلى <bdi>490</bdi> و<bdi>4209.5&nbsp;kHz</bdi>). ترسل كل محطة ساحلية عشر دقائق كل أربع ساعات، كلّ في وقتها: يُظهر <b>جدول مواعيد <bdi>NAVTEX</bdi></b> في تبويب <bdi>Decodes</bdi> (القسم 25) من يبثّ ومن التالي. والليل أفضل.</td><td>تحذيرات ملاحية وطقس للسفن، تبدأ بـ <bdi>ZCZC</bdi> وتنتهي بـ <bdi>NNNN</bdi>.</td></tr>
     <tr><td><b><bdi>PSK31</bdi></b></td><td><bdi>14.070&nbsp;MHz USB</bdi>، وكذلك <bdi>7.040&nbsp;MHz</bdi>. المحطات قليلة هذه الأيام.</td><td>خطوط ضيّقة ثابتة في الطيف؛ حروف صغيرة وكبيرة، تُكتب باليد.</td></tr>
+    <tr><td><b><bdi>SSTV</bdi></b> <span class="tag r6" style="font-size:8pt">R6</span></td><td><bdi>20&nbsp;m</bdi>، <bdi>14.230&nbsp;MHz</bdi> في <bdi>USB</bdi> (توالفه الصفحة)، وأيضًا <bdi>14.233</bdi> و<bdi>21.340&nbsp;MHz</bdi>. وأفضل الأوقات نهار عطلة نهاية الأسبوع.</td><td>صفير متموّج لدقيقة أو دقيقتين لكل صورة؛ تُبنى الصورة سطرًا بسطر (القسم 29).</td></tr>
+    <tr><td><b><bdi>FT2</bdi></b> <span class="tag r6" style="font-size:8pt">R6</span></td><td><bdi>20&nbsp;m</bdi>، <bdi>14.084&nbsp;MHz</bdi> (توالفه الصفحة)، وأيضًا <bdi>7.052&nbsp;MHz</bdi>.</td><td>نمط جديد قليل المحطات حتى الآن. القائمة الفارغة أمر عادي؛ جرّب <bdi>FT8</bdi> أولًا.</td></tr>
     <tr><td><b><bdi>WEFAX</bdi></b></td><td><bdi>Northwood</bdi> (المملكة المتحدة): <bdi>4610</bdi> و<bdi>8040</bdi> و<bdi>11086.5&nbsp;kHz</bdi>. والِف أدنى بـ <bdi>1.9&nbsp;kHz</bdi> بنمط <bdi>USB</bdi>: <b><bdi>8038.1</bdi></b> أو <b><bdi>11084.6&nbsp;kHz</bdi></b> نهارًا، و<b><bdi>4608.1&nbsp;kHz</bdi></b> ليلًا.</td><td>خريطة طقس تُرسم سطرًا بعد سطر: تستغرق الخريطة الكاملة من 10 إلى 20 دقيقة. والصورة المائلة تدلّ مع ذلك على أن الإشارة تُقرأ.</td></tr>
   </table>
 </section>
@@ -701,9 +720,84 @@ table.subj td { font-size: 8.6pt; padding: 1.2mm 2mm; width: 25%; }
   <figure><img class="web" style="width:92mm" src="../manual-fa/img/web-status.jpg" alt=""><figcaption>صفحة <bdi>Status</bdi>: كل رقم مع حكمه</figcaption></figure>
 </section>
 
-<!-- 28, 29 -->
+<!-- 28 -->
 <section class="chapter">
-  <h2><span class="num">28</span>الملاحظات وحل المشكلات</h2>
+  <h2><span class="num">28</span>محدِّد موقعك و<bdi>On Air</bdi> والانتشار<span class="tag r6">R6</span></h2>
+  <h3>محدِّد موقعك</h3>
+  <p>يحفظ <span class="ui"><bdi>Menu</bdi> ← <bdi>Ham &amp; SWL</bdi> ← <bdi>Locator</bdi></span> محدِّد موقعك بنظام <bdi>Maidenhead</bdi>، أربعة أحرف أو ستة، مثل <bdi>LL75</bdi> أو <bdi>LL75rf</bdi>. <b>أدِر</b> لتغيير حرف، و<b>انقر</b> للانتقال إلى التالي؛ والضغطة القصيرة للخروج. ويسأل عنه معالج الإعداد في خطوته الخامسة. والتحكم عبر المتصفح يشاركه: مربع <bdi>My locator</bdi> يعرض محدِّد الراديو ويغيّره.</p>
+  <p>منه تأتي المسافات والاتجاهات في <bdi>On air</bdi> وجدول <bdi>NAVTEX</bdi> وخريطة <bdi>FT8</bdi>، والشروق والغروب وأفضل النطاقات في بطاقة <bdi>Propagation</bdi>، والنهار أو الليل الذي يعتمد عليه <bdi>FT8 Hop</bdi>. وتكفي أربعة أحرف لكل ذلك.</p>
+  <h3><bdi>On Air</bdi>: من على الهواء الآن</h3>
+  <div class="side">
+    <div>
+      <p>يعرض <span class="ui"><bdi>Menu</bdi> ← <bdi>Ham &amp; SWL</bdi> ← <bdi>On Air</bdi></span> محطات البث التي على الهواء الآن في النطاق الذي أنت عليه، من جدول <bdi>EiBi</bdi> (القسم 14): التردد والاسم واللغة والبلد. وعلى <bdi>FM</bdi> يعرض كل الموجات الطويلة والمتوسطة والقصيرة. والتردد الذي أنت عليه بالأصفر؛ ويذكر السطر الأسفل ساعات المحطة المختارة ومنطقتها المستهدفة.</p>
+      <p><b>أدِر</b> للاختيار، و<b>انقر</b> للتوليف عليها في <bdi>AM</bdi> (تبقى القائمة لتجرّب التالية)، و<b>الضغطة القصيرة</b> للخروج. وتتبع القائمة الساعة كل دقيقة. وتحتاج إلى ضبط الساعة وتحميل الجدول مرة مع <bdi>R6</bdi>.</p>
+    </div>
+    <figure><img class="screen" src="../manual-fa/img/screen-onair.png" alt=""><figcaption><bdi>On Air</bdi> على نطاق 31 مترًا</figcaption></figure>
+  </div>
+  <div class="side">
+    <div>
+      <p>في التحكم عبر المتصفح تبويب <bdi>On air</bdi> فيه كل محطة على الهواء الآن، على كل النطاقات. صفِّ حسب النطاق أو اللغة أو البلد (مع الأعلام)، أو اكتب في مربع البحث؛ وانقر سطرًا للتوليف عليه. ومع ضبط محدِّد موقعك يُظهر كل سطر <b>المسافة والاتجاه</b> إلى بلد المحطة، ويضع <bdi>By distance</bdi> الأقرب أولًا.</p>
+      <div class="note">المسافة إلى عاصمة البلد، فهي تقريبية: قد يكون مرسل المحطة في مكان آخر، بل في بلد آخر.</div>
+    </div>
+    <figure><img class="phone" src="../manual-fa/img/web-onair.jpg" alt=""><figcaption>التحكم عبر المتصفح: تبويب <bdi>On air</bdi></figcaption></figure>
+  </div>
+  <h3>الانتشار في المتصفح</h3>
+  <div class="side">
+    <div>
+      <p>يظلّل تبويب <bdi>Beacons</bdi> في التحكم عبر المتصفح نصف الأرض الذي فيه الليل على خريطته، مع الخط الرمادي بين النهار والليل، وفيه بطاقة <bdi>Propagation</bdi> تضمّ:</p>
+      <ul>
+        <li>الأرقام الشمسية وظروف النهار والليل للنطاقات من صفحة الانتشار في الراديو (القسم 13)؛</li>
+        <li>توقّع <bdi>Kp</bdi> لثلاثة أيام؛</li>
+        <li>الشروق والغروب عند محدِّد موقعك؛</li>
+        <li><b><bdi>Best bands now</bdi></b> من موقعك إلى ثماني مناطق في العالم، بحسب النهار أو الليل على طول كل مسار.</li>
+      </ul>
+      <p>أفضل النطاقات إرشاد محسوب من الظروف ووقت اليوم. والمنارات فوق البطاقة تُظهر ما يُسمع فعلًا.</p>
+    </div>
+    <figure><img class="phone" src="../manual-fa/img/web-propagation.jpg" alt=""><figcaption>بطاقة <bdi>Propagation</bdi> في تبويب <bdi>Beacons</bdi></figcaption></figure>
+  </div>
+</section>
+
+<!-- 29 SSTV -->
+<section class="chapter">
+  <h2><span class="num">29</span>صور <bdi>SSTV</bdi> و<bdi>FT2</bdi><span class="tag r6">R6</span></h2>
+  <h3><bdi>SSTV</bdi>: صور عبر الراديو</h3>
+  <p>يرسل هواة الراديو الصور على شكل صوت: التلفزيون البطيء، <bdi>SSTV</bdi>. تستغرق الصورة دقيقة إلى دقيقتين، وصوتها صفير متموّج. في صفحة <bdi>Digital</bdi> (القسم 24) <b>انقر</b> حتى يُظهر العنوان <bdi>SSTV</bdi>؛ فتوالف الصفحة <bdi>14.230&nbsp;MHz USB</bdi>، أكثر ترددات <bdi>SSTV</bdi> نشاطًا. وفي التحكم عبر المتصفح اختر <bdi>SSTV</bdi> وترددًا: <bdi>14.230</bdi> أو <bdi>14.233</bdi> أو <bdi>21.340</bdi> أو <bdi>28.680&nbsp;MHz</bdi>.</p>
+  <ul>
+    <li>قبل كل صورة يضع المرسل رمزًا قصيرًا (<bdi>VIS</bdi>) يسمّي النمط. يقرؤه مفكّك الترميز ويبدأ وحده: <bdi>Martin M1</bdi> و<bdi>M2</bdi>، و<bdi>Scottie S1</bdi> و<bdi>S2</bdi> و<bdi>DX</bdi>، و<bdi>Robot 36</bdi>.</li>
+    <li>يرسم الراديو الصورة صغيرة، مع النمط وعدد الأسطر المستقبلة. ويرسمها تبويب <bdi>Decodes</bdi> في المتصفح بحجمها الكامل أثناء وصولها، وينزّلها <b><bdi>Save picture</bdi></b>.</li>
+    <li>يبدأ كل سطر بنبضة تزامن يتتبّعها مفكّك الترميز، فتخرج الصورة مستقيمة حتى لو كان توقيت المرسل غير دقيق قليلًا.</li>
+  </ul>
+  <div class="note">على <bdi>40</bdi> و<bdi>80&nbsp;m</bdi> يُرسَل <bdi>SSTV</bdi> بنمط <bdi>LSB</bdi>، وهذا الإصدار لا يفكّه. استعمل <bdi>20</bdi> و<bdi>15</bdi> و<bdi>10&nbsp;m</bdi>. ومثل بقية مفكّكات الترميز، يحتاج <bdi>SSTV</bdi> إلى اللوحة <bdi>V4B</bdi> مع نزع السماعات.</div>
+  <h3><bdi>FT2</bdi></h3>
+  <p><bdi>FT2</bdi> نمط جديد سريع: <bdi>FT4</bdi> بضعف السرعة، بفترات مدتها <bdi>3.75</bdi> ثانية. في صفحة <bdi>FT8/FT4</bdi> <b>أدِر بعد ترددات <bdi>FT4</bdi></b> لتصل إلى ترددات <bdi>FT2</bdi>: <bdi>1.846</bdi> و<bdi>3.581</bdi> و<bdi>7.052</bdi> و<bdi>10.144</bdi> و<bdi>14.084</bdi> و<bdi>18.108</bdi> و<bdi>21.144</bdi> و<bdi>24.923</bdi> و<bdi>28.184&nbsp;MHz</bdi>. ويُظهر العنوان <bdi>FT2</bdi>. وفي التحكم عبر المتصفح <bdi>FT2</bdi> في قائمة مفكّكات الترميز.</p>
+  <ul>
+    <li>يحتاج <bdi>FT2</bdi> إلى ساعة دقيقة، بخطأ أقل من نحو <bdi>0.2</bdi> ثانية: أبقِ <bdi>Wi-Fi</bdi> على <bdi>Connect</bdi> لتتمكّن الصفحة من فحص الوقت.</li>
+    <li>قليلة هي المحطات التي تستعمل <bdi>FT2</bdi> حتى الآن، فالقائمة الفارغة أمر عادي. جرّب <bdi>FT8</bdi> على النطاق نفسه أولًا.</li>
+    <li><bdi>FT2</bdi> جديد في <bdi>RESONIK</bdi> وقد فُحص بإشارات اختبار؛ ونرحّب بتقارير من محطات <bdi>FT2</bdi> حقيقية (القسم 31).</li>
+  </ul>
+</section>
+
+<!-- 30 -->
+<section class="chapter">
+  <h2><span class="num">30</span>تغييرات أخرى في <bdi>R6</bdi><span class="tag r6">R6</span></h2>
+  <p>بُني <bdi>R6</bdi> على <bdi>ats-mini 2.48</bdi> ويأتي بإعداداته الجديدة.</p>
+  <table>
+    <tr><th style="width:28%">الإعداد</th><th>ماذا يفعل</th></tr>
+    <tr><td><span class="ui"><bdi>Audio</bdi> ← <bdi>Amp Class</bdi></span></td><td>يعمل مضخّم مكبّر الصوت بنمط <b><bdi>Class AB</bdi></b> (الافتراضي) أو <b><bdi>Class D</bdi></b>. يستهلك <bdi>Class D</bdi> من <bdi>10</bdi> إلى <bdi>30&nbsp;mA</bdi> أقل بحسب مستوى الصوت، لكنه قد يضيف ضوضاء على المحطات الضعيفة. <b>اتركه على <bdi>AB</bdi></b> إن كنت تستعمل مفكّكات الترميز، ودائمًا على <bdi>AB</bdi> إن أُضيف إلى راديوك سلك من المضخّم إلى المعالج.</td></tr>
+    <tr><td>صفحة الويب <bdi>Config</bdi>: <b><bdi>Battery</bdi></b></td><td>يجعل قراءة البطارية تطابق مقياسًا متعدّدًا: انزع <bdi>USB</bdi>، وقِس البطارية، وأدخل الجهد (<bdi>3.00</bdi> إلى <bdi>4.20&nbsp;V</bdi>). وأدخل <bdi>0</bdi> للعودة إلى الافتراضي.</td></tr>
+    <tr><td>صفحة الويب <bdi>Config</bdi>: <b><bdi>Connectivity</bdi></b></td><td>الاسم الذي يستعمله الراديو لشبكة <bdi>Wi-Fi</bdi> الخاصة به ولعنوان الويب وللبلوتوث. وعنوان الويب الآن <bdi>ats-mini.local</bdi> (كان <bdi>atsmini.local</bdi>).</td></tr>
+    <tr><td>منافذ <bdi>USB</bdi> و<bdi>TCP</bdi> والبلوتوث: <b><bdi>CAT TS-2000</bdi></b> و<b><bdi>FM-DX</bdi></b></td><td>صار <bdi>CAT TS-480</bdi> الآن <bdi>CAT TS-2000</bdi> (القسم 15)؛ اختر ملف <bdi>TS-2000</bdi> في البرنامج. ويتيح <bdi>FM-DX</bdi> لبرامج <bdi>FM-DX</bdi> توليف الراديو وقراءة الإشارة و<bdi>RDS</bdi> ومسح النطاق.</td></tr>
+  </table>
+  <h3>تغييرات صغيرة</h3>
+  <ul>
+    <li>اسم المحطة الطويل من جدول <bdi>EiBi</bdi> ينتهي الآن بـ <bdi>…</bdi> على الشاشة الرئيسية بدل أن يُقطع عند حافّتها.</li>
+    <li>يحصل نص مفكّكات الترميز على علامة تردد بعد إعادة التوليف (القسمان 17 و24).</li>
+  </ul>
+</section>
+
+<!-- 31 -->
+<section class="chapter">
+  <h2><span class="num">31</span>الملاحظات وحل المشكلات</h2>
   <p>كل بلاغ، خطأ صغير أو اقتراح، يساعد الإصدار التالي. اكتب في مجموعة <bdi>Telegram</bdi> أو افتح <bdi>Issue</bdi> على <bdi>GitHub</bdi>: <bdi>github.com/ep3mhb/resonik-ats-mini/issues</bdi>. ويُرجى ذكر:</p>
   <ol class="steps">
     <li>طراز الراديو (<bdi>V3</bdi> أو <bdi>V4</bdi> أو <bdi>V4B</bdi>)</li>
@@ -999,9 +1093,9 @@ table.subj td { font-size: 8.6pt; padding: 1.2mm 2mm; width: 25%; }
   </div>
 </section>
 
-<!-- 29 -->
+<!-- 32 -->
 <section class="chapter">
-  <h2><span class="num">29</span>المساهمون والترخيص</h2>
+  <h2><span class="num">32</span>المساهمون والترخيص</h2>
   <p>إصدار <bdi>RESONIK</bdi>: <bdi>EP2MHB</bdi> (محمد بحرالعلوم). مبنيّ على <bdi>ats-mini</bdi> من <bdi>PU2CLR (Ricardo Caratti)</bdi>، و<bdi>Volos Projects</bdi>، و<bdi>Ralph Xavier</bdi>، و<bdi>Sunnygold</bdi>، و<bdi>Goshante</bdi>، و<bdi>G8PTN (Dave)</bdi>، و<bdi>R9UCL (Max Arnold)</bdi>، و<bdi>Marat Fayzullin</bdi>، وجميع المساهمين. ويستعمل مفكّك ترميز <bdi>FT8</bdi> مكتبة <bdi>ft8_lib</bdi> من <bdi>Karlis Goba</bdi>، متّبعًا النسخة المتفرّعة <bdi>epiHATR</bdi>؛ وبعض الإصلاحات من النسختين المتفرّعتين <bdi>jokubasver</bdi> و<bdi>mattafaak</bdi>. والشفرة المصدرية على <bdi>GitHub</bdi> بترخيص <bdi>MIT</bdi>.</p>
   <p>قورن جدول محطات <bdi>NAVTEX</bdi> بقاعدة بيانات <bdi>World NAVTEX Database for DXers</bdi> من <bdi>Alan Gale, G4TMV</bdi> (<bdi>ndblist.info</bdi>)، وبصفحة <bdi>List of Navtex stations</bdi> في ويكيبيديا، وبملف المحطات في <bdi>fldigi</bdi>.</p>
   <p class="small"><bdi>RESONIK</bdi> غير مرتبط بصانعي أجهزة راديو <bdi>ATS Mini</bdi>. وتثبيت برنامج ثابت غير رسمي على مسؤوليتك؛ والنسخة الاحتياطية تتيح لك العودة. <b><bdi>73 de resonik.mikroutik.com</bdi></b></p>
