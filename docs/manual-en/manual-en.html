@@ -20,6 +20,7 @@ h2 .num { color: var(--blue); margin-right: 3mm; }
 .tag.r3 { background: #108AB1; }
 .tag.r4 { background: #C77700; }
 .tag.r5 { background: #0A8F6B; }
+.tag.r6 { background: #6B3FA0; }
 figure img.web { width: 118mm; border-radius: 2mm; box-shadow: 0 0 0 0.4mm #555; }
 figure img.phone { width: 58mm; border-radius: 3mm; border: 1.5mm solid #111; box-shadow: 0 0 0 0.4mm #555; }
 h2 .tag { font-size: 9pt; padding: 0 2mm; margin-left: 3mm; }
@@ -98,6 +99,7 @@ table.subj td { font-size: 8.6pt; padding: 1.2mm 2mm; width: 25%; }
 .toc small.r3 { color: #108AB1; }
 .toc small.r4 { color: #C77700; }
 .toc small.r5 { color: #0A8F6B; }
+.toc small.r6 { color: #6B3FA0; }
 .small { font-size: 9pt; color: var(--muted); }
 .ui { white-space: normal; }
 </style>
@@ -151,18 +153,21 @@ table.subj td { font-size: 8.6pt; padding: 1.2mm 2mm; width: 25%; }
     <li><span class="n">25</span>Decodes in the browser<small class="r5">R5</small></li>
     <li><span class="n">26</span>Signals to try the decoders with<small class="r5">R5</small></li>
     <li><span class="n">27</span>Update notice, backup and Status page<small class="r5">R5</small></li>
-    <li><span class="n">28</span>Feedback and troubleshooting</li>
+    <li><span class="n">28</span>Your locator, On Air and propagation<small class="r6">R6</small></li>
+    <li><span class="n">29</span>SSTV pictures and FT2<small class="r6">R6</small></li>
+    <li><span class="n">30</span>Other changes in R6<small class="r6">R6</small></li>
+    <li><span class="n">31</span>Feedback and troubleshooting</li>
     <li><span class="n">A</span>Learning the digital modes<small class="r5">R5</small></li>
-    <li><span class="n">29</span>Credits and licence</li>
+    <li><span class="n">32</span>Credits and licence</li>
   </ol>
   <div class="note">This manual is written for firmware {{VERSION}} and is updated with every release. The latest version is always at resonik.mikroutik.com. Your radio's firmware version is shown in <span class="ui">Menu → System → About</span>.</div>
-  <p class="small">Sections marked <b style="color:var(--pink)">R2</b> are available from v2.45-r2, <b style="color:#108AB1">R3</b> from v2.45-r3 and <b style="color:#C77700">R4</b> from v2.45-r4 and <b style="color:#0A8F6B">R5</b> from v2.46-r5. Menu items are written as they appear on the radio's screen.</p>
+  <p class="small">Sections marked <b style="color:var(--pink)">R2</b> are available from v2.45-r2, <b style="color:#108AB1">R3</b> from v2.45-r3 and <b style="color:#C77700">R4</b> from v2.45-r4, <b style="color:#0A8F6B">R5</b> from v2.46-r5 and <b style="color:#6B3FA0">R6</b> from v2.48-r6. Menu items are written as they appear on the radio's screen.</p>
 </section>
 
 <!-- 1 -->
 <section class="chapter">
   <h2><span class="num">1</span>About RESONIK</h2>
-  <p>RESONIK is free, open-source firmware for the ATS Mini pocket receiver (ESP32-S3 processor and SI4732 receiver chip). It is built on the official open-source ats-mini firmware version 2.45, keeps everything it does, and adds features for shortwave listeners and radio amateurs.</p>
+  <p>RESONIK is free, open-source firmware for the ATS Mini pocket receiver (ESP32-S3 processor and SI4732 receiver chip). It is built on the official open-source ats-mini firmware (from R6, version 2.48), keeps everything it does, and adds features for shortwave listeners and radio amateurs.</p>
   <ul>
     <li>CW mode showing the signal's true frequency, a narrow filter and 10 Hz steps</li>
     <li>The IARU Region 1 band plan on the tuning scale, with automatic LSB/USB</li>
@@ -172,6 +177,8 @@ table.subj td { font-size: 8.6pt; padding: 1.2mm 2mm; width: 25%; }
     <li>Beacon tracker, memory scan, signal logger, propagation data, EiBi schedules with days, and CAT control <small>(R2)</small></li>
     <li>FT8/FT4 and CW decoders, band scanner (Auto Scan), automatic band plan for Regions 1, 2 and 3, frequency lock and CPU speed <small>(R3)</small></li>
     <li>Web Control: the whole radio in a browser on a phone or computer, with a band scope and a live beacon map; Wi-Fi set up on the radio itself; Seek in SSB and CW <small>(R4)</small></li>
+    <li>RTTY, NAVTEX, PSK31 and weather fax decoders, decodes in the browser, Band View, Freq Entry and a setup wizard <small>(R5)</small></li>
+    <li>Your locator on the radio, On Air from the EiBi schedule, propagation with a Kp forecast, SSTV pictures, FT2, FT8 Hop, a clock that corrects itself for FT8, and a QR code for Web Control <small>(R6)</small></li>
   </ul>
   <p>Bands, modes, memories, RDS, Wi-Fi and Bluetooth work as in the official firmware. The official firmware's full manual: esp32-si4732.github.io/ats-mini/manual.html</p>
 </section>
@@ -393,10 +400,13 @@ table.subj td { font-size: 8.6pt; padding: 1.2mm 2mm; width: 25%; }
 <section class="chapter cont">
   <h2><span class="num">13</span>Propagation<span class="tag">R2</span></h2>
   <p><span class="ui">Menu → Ham &amp; SWL → Propagation</span> shows the solar flux (SFI), sunspot number, A and K index, X-ray level and the day and night conditions for 80–40, 30–20, 17–15 and 12–10 m, from hamqsl.com (N0NBH). The data is fetched whenever Wi-Fi is connected (including the clock sync at power-on), at most every 15 minutes. Higher SFI and lower K mean better conditions on the higher bands.</p>
+  <p><span class="tag r6" style="font-size:8pt;margin:0 2mm 0 0">R6</span>The page opens at once and loads in the background, so the radio never stops while the website answers. It keeps the last data with its age (<b>12 min ago</b>), and when an update fails it says why: no internet, clock not set, secure connection failed or no answer in time. Day and night conditions have coloured dots, and the band noise is shown. On the right, the <b>Kp forecast</b> from NOAA shows the geomagnetic activity expected over the next three days, one bar for every three hours: green is quiet, yellow and orange unsettled, red a storm, when the higher bands suffer. <b>Click</b> to update now. Web Control shows more from the same data (section 28).</p>
+  <figure><img class="screen" src="../manual-fa/img/screen-propagation.png" alt=""><figcaption>Propagation with the Kp forecast (R6)</figcaption></figure>
 </section>
 <section class="chapter cont">
   <h2><span class="num">14</span>EiBi schedules<span class="tag">R2</span></h2>
   <p><span class="ui">Menu → Ham &amp; SWL → Load EiBi</span> loads the seasonal schedule of the shortwave broadcasters, with their days on the air (needs Wi-Fi). A station that only broadcasts at weekends is shown only on those days, and the language and target area follow the name, for example <b>BBC World Service [E &gt; ME]</b> (English, to the Middle East). After updating from R1, load the schedule once more.</p>
+  <p><span class="tag r6" style="font-size:8pt;margin:0 2mm 0 0">R6</span>The schedule now also keeps each station's country, used by <b>On Air</b> (section 28). After updating to R6, load it once more.</p>
 </section>
 
 <!-- 15 -->
@@ -404,11 +414,12 @@ table.subj td { font-size: 8.6pt; padding: 1.2mm 2mm; width: 25%; }
   <h2><span class="num">15</span>CAT control from a computer<span class="tag">R2</span></h2>
   <p><span class="ui">Menu → System → USB Port → CAT TS-480</span> makes the radio answer Kenwood TS-480 commands on the USB port, so programs can read and set the frequency and mode and read the signal strength. In the program (flrig, Hamlib, WSJT-X receive only, fldigi or a logging program) choose the Kenwood TS-480 (Hamlib rig 2028) on the radio's serial port, with split and CAT PTT off; the speed does not matter. Transmit commands are refused, since the radio only receives. For remote-control tools and screenshots, switch back to Ad hoc.</p>
   <p>From R5 the choice is called CAT TS-480 (it was CAT) and is on two more ports: <span class="ui">TCP Port → CAT TS-480</span> for a program on the same Wi-Fi network (the radio's address, port 60000), and <span class="ui">Bluetooth → CAT TS-480</span>. New with it are VFO A and B, squelch, steps up and down and automatic status reports; the CW mode is mode 3, as on the TS-480.</p>
+  <p><span class="tag r6" style="font-size:8pt;margin:0 2mm 0 0">R6</span>With ats-mini 2.48 the choice is called <b>CAT TS-2000</b> and answers as a Kenwood TS-2000, which flrig and fldigi recognise. In a program, choose the <b>TS-2000</b> profile (the TS-480 profile still works for frequency and mode). The ports also offer <b>FM-DX</b>, for FM-DX programs (section 30).</p>
   <h3>An example: flrig<span class="tag r5" style="font-size:8pt">R5</span></h3>
   <figure style="float:right;width:66mm;margin:0 0 2mm 6mm"><img class="web" style="width:66mm" src="../manual-fa/img/flrig-window.png" alt=""><figcaption>flrig showing the radio on 93.4 MHz FM</figcaption></figure>
   <p>flrig is a free rig-control program for macOS, Windows and Linux, from w1hkj.org; this chapter was tested with version 2.0.12 on a Mac.</p>
   <ol class="steps">
-    <li>On the radio choose <span class="ui">USB Port → CAT TS-480</span> and plug in the cable.</li>
+    <li>On the radio choose <span class="ui">USB Port → CAT TS-480</span> (CAT TS-2000 from R6) and plug in the cable.</li>
     <li>In flrig open <b>Config → Setup → Xcvr</b>. Rig: <b>TS-480SAT</b>. Port: the radio's serial port; on a Mac its name begins with <b>/dev/cu.usbmodem</b>. Baud: any, for example 115200. Leave <b>RTS/CTS</b>, <b>RTS +12 v</b> and <b>DTR +12 v</b> unticked, and press <b>Init</b>.</li>
     <li>Under <b>Poll</b> tick <b>S-mtr</b>, or flrig's S-meter stays empty.</li>
     <li>Under <b>Restore</b> untick the boxes if the radio should keep what you set from the program. With them ticked, flrig puts the radio back as it found it when it quits.</li>
@@ -435,6 +446,9 @@ table.subj td { font-size: 8.6pt; padding: 1.2mm 2mm; width: 25%; }
     <li>With the clock set (Wi-Fi sync) it decodes from the first slot. <b>Without a clock it still decodes:</b> the header shows <b>No clock: syncing</b> while it finds the slot timing from the stations it hears (usually a minute or two), then <b>Synced to band</b>.</li>
     <li>Bottom left: <b>In</b> is the audio level reaching the decoder (10 to 150 is good) and <b>Last</b> the number of messages in the last slot.</li>
     <li><span class="tag r5" style="font-size:8pt;margin:0 2mm 0 0">R5</span>The page can also be started and watched from a browser, with the stations' countries and a map (section 25). It takes in the radio's sound up to 3 kHz, which is all FT8 and FT4 use; the 6 kHz choice is in section 25. Signals to check it with are in section 26.</li>
+    <li><span class="tag r6" style="font-size:8pt;margin:0 2mm 0 0">R6</span><b>The clock corrects itself.</b> With Wi-Fi connected, opening the page checks the time over the internet first. Then the stations heard fine-tune the slot timing, so a clock a second or two off still decodes: the header shows the correction next to the time (<b>+1.2s</b>, yellow over half a second). After eight slots without a decode the page lines up with the band as it does without a clock.</li>
+    <li><span class="tag r6" style="font-size:8pt;margin:0 2mm 0 0">R6</span><b>FT2</b>: turn past the FT4 frequencies to reach the FT2 ones (section 29).</li>
+    <li><span class="tag r6" style="font-size:8pt;margin:0 2mm 0 0">R6</span><b>FT8 Hop</b> (<span class="ui">Menu → Ham &amp; SWL → FT8 Hop → On</span>): when a band gives fewer than three messages in eight slots, the page moves on to the next band that is open at your locator (FT8 to FT8, FT4 to FT4), using the day and night conditions of the Propagation page. <b>HOP</b> stands under the band while it is on. Set your locator first (section 28).</li>
   </ul>
   <div class="note">This page needs the V4B board, which wires the speaker line to the processor; other boards show <b>No audio on the decoder input</b>. Wi-Fi is paused while the page is open, unless a browser has Web Control open or a program is connected over Wi-Fi (section 15); then the page runs with Wi-Fi on. On boards that take the audio after the speaker amplifier the speaker stays on (<b>Spk</b> next to the level). Headphones plugged into the radio cut this line: unplug them to decode.</div>
   <div class="tip">FT8 signals are often 15 to 20 dB below the noise. The telescopic antenna indoors hears few of them: by a window or on a balcony, or with a few metres of wire clipped to the antenna, it makes a big difference. Keep chargers, LED lamps and laptops away from the radio and run it on battery.</div>
@@ -443,7 +457,8 @@ table.subj td { font-size: 8.6pt; padding: 1.2mm 2mm; width: 25%; }
 <!-- 17, 18 -->
 <section class="chapter">
   <h2><span class="num">17</span>CW decoder<span class="tag r3">R3</span></h2>
-  <p><span class="ui">Menu → Ham &amp; SWL → CW Decoder</span> turns Morse code into text on a full-screen page, with speed (WPM), tone frequency, a level bar and a key indicator. Tune so the tone is in the middle of the CW filter. <b>Turn:</b> tune, <b>click:</b> clear the text, <b>short press:</b> leave. The speed is followed automatically from about 5 to 40 words per minute. Static crashes and clicks are ignored; characters that cannot be read are shown as <b>*</b>. From R4 the page uses a steady receiver level, so decoding does not depend on the volume setting.</p>
+  <p><span class="ui">Menu → Ham &amp; SWL → CW Decoder</span> turns Morse code into text on a full-screen page, with speed (WPM), tone frequency, a level bar and a key indicator. Tune so the tone is in the middle of the CW filter. <b>Turn:</b> tune, <b>short press:</b> leave. The speed is followed automatically from about 5 to 40 words per minute. Static crashes and clicks are ignored; characters that cannot be read are shown as <b>*</b>. From R4 the page uses a steady receiver level, so decoding does not depend on the volume setting.</p>
+  <p><span class="tag r6" style="font-size:8pt;margin:0 2mm 0 0">R6</span><b>The decoder finds the note by itself</b> inside the filter: the tone shown follows the station, with <b>?</b> until one is found. <b>Click</b> now steps through the filters (0.5k, 1.0k and wider), shown in the footer; it no longer clears the text (Clear in Web Control does). <b>Push and turn</b> tunes in 10 Hz steps. After you retune and the frequency stays for two seconds, the text gets a mark with the new frequency, such as <b>=14050.0=</b>, so you can tell which station sent what.</p>
   <p><span class="ui">Menu → Ham &amp; SWL → CW Strip → On</span> shows the decoded text at the bottom of the main screen in CW mode. Like the FT8 page it needs the V4B board, and it works while Wi-Fi is off.</p>
 
   <h2 style="margin-top:9mm"><span class="num">18</span>Scan, Auto Scan and Seek<span class="tag r3">R3</span></h2>
@@ -479,7 +494,7 @@ table.subj td { font-size: 8.6pt; padding: 1.2mm 2mm; width: 25%; }
 <!-- 20 -->
 <section class="chapter">
   <h2><span class="num">20</span>Wi-Fi and the radio's web pages<span class="tag r4">R4</span></h2>
-  <p>All Wi-Fi settings are on one page: <span class="ui">Menu → System → Wi-Fi</span>. The top says where to open the radio's web pages: the radio's IP address on your home network (or atsmini.local), or 10.1.1.1 after joining the radio's own network. Below are three rows: <b>Mode</b>, <b>Join a network</b> and <b>Power</b>. Click Mode or Power, turn to change the value and click to apply; a short press cancels.</p>
+  <p>All Wi-Fi settings are on one page: <span class="ui">Menu → System → Wi-Fi</span>. The top says where to open the radio's web pages: the radio's IP address on your home network (or ats-mini.local; atsmini.local before R6), or 10.1.1.1 after joining the radio's own network. Below are three rows: <b>Mode</b>, <b>Join a network</b> and <b>Power</b>. Click Mode or Power, turn to change the value and click to apply; a short press cancels.</p>
   <div class="pair">
     <figure><img class="screen" src="../manual-fa/img/screen-wifi.png" alt=""><figcaption>The Wi-Fi page: address, Mode, Join a network, Power</figcaption></figure>
     <figure><img class="screen" src="../manual-fa/img/screen-wifi-list.png" alt=""><figcaption>Networks in range with signal, security and channel</figcaption></figure>
@@ -496,9 +511,11 @@ table.subj td { font-size: 8.6pt; padding: 1.2mm 2mm; width: 25%; }
   <p><span class="tag r5" style="font-size:8pt;margin:0 2mm 0 0">R5</span>The same setting, with the same steps, is in Web Control and on the Config web page, with <b>Bluetooth LE TX Power</b> beside it (0 dBm as delivered; on the radio it is <b>System → BT Power</b>). A radio set to Low or Lowest before R5 keeps 13 or 9 dBm.</p>
   <h3>Joining your home network on the radio</h3>
   <div style="display:flex;gap:5mm;align-items:flex-start;break-inside:avoid">
-    <div style="flex:1"><p style="margin-top:0"><b>Join a network</b> lists the networks around you, strongest first. Choose one and type the password on the on-screen keyboard: turn the knob to move over the keys and click to type each character. <b>aA</b> gives capitals (for one letter), <b>#+=</b> symbols, <b>Del</b> deletes, and <b>Show</b> shows the password. The password is shown as stars with only the last character visible, so you can spot typing mistakes. <b>OK</b> lights up after eight characters. The network is saved, the radio connects at once (AP+Connect mode) and shows its IP address in large type.</p></div>
+    <div style="flex:1"><p style="margin-top:0"><b>Join a network</b> lists the networks around you, strongest first. Choose one and type the password on the on-screen keyboard: turn the knob to move over the keys and click to type each character. <b>aA</b> gives capitals (for one letter), <b>#+=</b> symbols, <b>Del</b> deletes, and <b>Show</b> shows the password. The password is shown as stars with only the last character visible, so you can spot typing mistakes. <b>OK</b> lights up after eight characters. The network is saved, the radio connects at once (AP+Connect mode) and shows its IP address in large type.</p>
+    <p><span class="tag r6" style="font-size:8pt;margin:0 2mm 0 0">R6</span>A network already saved on the radio is marked <b>Saved</b> in the list and connects with its saved password, without the keyboard. If that password no longer works, the page says so and the keyboard opens.</p></div>
     <figure style="margin:0;flex:0 0 66mm"><img class="screen" style="width:60mm" src="../manual-fa/img/screen-wifi-keys.png" alt=""><figcaption>The on-screen keyboard for the password</figcaption></figure>
   </div>
+  <p><span class="tag r6" style="font-size:8pt;margin:0 2mm 0 0">R6</span><b>QR code.</b> When the radio joins a network, a box shows the network, the radio's address and a QR code: point a phone's camera at it to open Web Control. The box closes after ten seconds, or with a turn or click. The Wi-Fi page shows the same code after joining.</p>
   <div class="note">The radio has 2.4 GHz Wi-Fi only; 5 GHz networks are not listed. If your router uses one name for both bands, the radio connects on 2.4 GHz.</div>
   <p>The <b>radio's web pages</b> (dark theme) hold the settings, memories, updates and the signal log. Networks can still be saved from their Wi-Fi page too. At <b>http://&lt;IP&gt;/update</b> a version's …-ota.bin file can be installed directly.</p>
   <p><span class="tag r5" style="font-size:8pt;margin:0 2mm 0 0">R5</span>Every page, Web Control included, has the same top: the RESONIK bar with the firmware version, and under it the row of pages, <b>Status</b>, <b>Control</b>, <b>Memory</b>, <b>Config</b>, <b>Wi-Fi</b>, <b>Update</b>, <b>Patches</b> and <b>Log</b>, with the page you are on in blue. At the bottom of every page are links to resonik.mikroutik.com, this manual and GitHub.</p>
@@ -516,12 +533,14 @@ table.subj td { font-size: 8.6pt; padding: 1.2mm 2mm; width: 25%; }
     <tr><th style="width:18%">Tab</th><th>What it does</th></tr>
     <tr><td>Receiver</td><td>Step tuning, Seek, a frequency box (kHz; MHz on FM), mode buttons (with Stereo or Mono on FM), Band, Step, Filter and AGC lists, volume, a button for every band, and the <b>band scope</b>: Sweep measures the signal at 41 points around the frequency; tap a bar to tune there. From R5, <b>Band View</b> starts the radio's Band View and shows it in the browser (section 23)</td></tr>
     <tr><td>Memory</td><td>Tune to a memory, save the current station, delete one</td></tr>
-    <tr><td>Beacons</td><td>A map of the eighteen NCDXF/IARU beacons. The five on the air pulse in their band's colour. Tap a frequency to tune there in CW: in every ten second slot the radio measures the signal and colours that beacon green (heard well), yellow (weak) or grey (not heard). After one three minute cycle you see which parts of the world the band is open to. Tap a beacon to follow it across the bands, or use <b>Follow a beacon</b> with Start and Stop at the top (R5, section 10)</td></tr>
+    <tr><td>Beacons</td><td>A map of the eighteen NCDXF/IARU beacons, with the night side shaded from R6, and the <b>Propagation</b> card (section 28). The five on the air pulse in their band's colour. Tap a frequency to tune there in CW: in every ten second slot the radio measures the signal and colours that beacon green (heard well), yellow (weak) or grey (not heard). After one three minute cycle you see which parts of the world the band is open to. Tap a beacon to follow it across the bands, or use <b>Follow a beacon</b> with Start and Stop at the top (R5, section 10)</td></tr>
     <tr><td>Decodes <span class="tag r5" style="font-size:8pt">R5</span></td><td>Starts and stops the decoders on the radio and shows what they decode: waterfall, FT8 and FT4 messages with country and flag, a map, CW, RTTY, NAVTEX and PSK31 text and WEFAX charts (section 25)</td></tr>
+    <tr><td>On air <span class="tag r6" style="font-size:8pt">R6</span></td><td>Every broadcast station on the air now, with filters and a click to tune (section 28)</td></tr>
     <tr><td>Settings</td><td>Every setting of the radio's menus, in five groups. Bluetooth, USB and Wi-Fi modes and firmware updates stay on the radio itself, so the connection cannot be cut</td></tr>
     <tr><td>More</td><td>The radio's own screen with its knob and buttons (for its menus and the FT8 and CW pages; sent only while shown), and <b>Listen</b></td></tr>
   </table>
   <p><span class="tag r5" style="font-size:8pt;margin:0 2mm 0 0">R5</span>Beside the station name the page shows the radio's clock: <b>UTC</b> and, when the radio's time zone is not UTC, <b>Local</b>; <b>Clock not set</b> until the radio has the time. Short notes from the radio (a seek that found nothing, a beacon being followed) appear at the bottom of the window. While a browser has the page open the radio runs its processor at full speed so that the page answers quickly; this uses a little more battery.</p>
+  <p><span class="tag r6" style="font-size:8pt;margin:0 2mm 0 0">R6</span>Under the S-meter a <b>signal graph</b> draws the signal (dBµV) and the SNR over the last three minutes; click it to hide or show it. The Decodes, On air and Propagation cards have a <b>↗</b> button that opens them in a window of their own, to keep beside the main page (up to three at once).</p>
   <h3>Listening in the browser (experimental)</h3>
   <p><b>Listen</b> plays the radio's sound in the browser. It works on V4B boards only, and the quality is about that of a telephone: the sound is sampled from the speaker line at 8 kHz, and Wi-Fi and the receiver share one converter. <b>Hiss filter</b> reduces hiss. <b>Radio speaker while listening</b> makes the radio's speaker quieter, but on the V4B that also weakens the browser sound, so <b>Normal</b> gives the best sound. It works best in Chrome.</p>
   <div class="note">On V4B boards the decoders and Listen take their audio from the speaker line. With headphones plugged into the radio this line is cut: the FT8, FT4 and CW decoders and the browser sound do not work. Unplug the headphones to decode.</div>
@@ -557,7 +576,7 @@ table.subj td { font-size: 8.6pt; padding: 1.2mm 2mm; width: 25%; }
   <h2><span class="num">24</span>RTTY, NAVTEX, PSK31 and WEFAX<span class="tag r5">R5</span></h2>
   <div class="side">
     <div>
-      <p><span class="ui">Menu → Ham &amp; SWL → Digital</span> opens a full-screen page that decodes five kinds of signal from the radio's own sound. It switches the radio to USB with the 3.0k filter, draws the spectrum of what it hears with marks on the tones it listens to, and writes the text under it. The decoder finds the signal by itself: tune until the signal is in the picture.</p>
+      <p><span class="ui">Menu → Ham &amp; SWL → Digital</span> opens a full-screen page that decodes five kinds of signal (six from R6, with SSTV) from the radio's own sound. It switches the radio to USB with the 3.0k filter, draws the spectrum of what it hears with marks on the tones it listens to, and writes the text under it. The decoder finds the signal by itself: tune until the signal is in the picture.</p>
     </div>
     <figure><img class="screen" src="../manual-fa/img/screen-digital.png" alt=""><figcaption>RTTY DWD: the frequency the radio is on, the two tones, the tone frequency in green, the text</figcaption></figure>
   </div>
@@ -568,6 +587,7 @@ table.subj td { font-size: 8.6pt; padding: 1.2mm 2mm; width: 25%; }
     <tr><td><b>NAVTEX</b></td><td>Safety messages for ships: navigational warnings and weather. Eleven channels: 518 kHz (in English), 490 kHz (in the country's language), 4209.5 kHz, and eight short-wave channels for the high seas, from 4210 to 26100.5 kHz.</td></tr>
     <tr><td><b>PSK31</b></td><td>An amateur mode typed by hand, 31 baud, a few hertz wide.</td></tr>
     <tr><td><b>WEFAX</b></td><td>Weather charts (radiofax), 120 lines a minute. The chart is drawn on the screen and, larger, in the browser (section 25), where <b>Save picture</b> downloads it.</td></tr>
+    <tr><td><b>SSTV</b> <span class="tag r6" style="font-size:8pt">R6</span></td><td>Pictures sent by radio amateurs (slow-scan television), section 29.</td></tr>
   </table>
   <ul>
     <li><b>Click:</b> the next mode. <b>Turn:</b> tune (in NAVTEX: the next channel). <b>Short press:</b> leave; the radio goes back exactly as it was.</li>
@@ -590,7 +610,7 @@ table.subj td { font-size: 8.6pt; padding: 1.2mm 2mm; width: 25%; }
   <ul>
     <li><b>Push the knob and turn it:</b> the spectrum makes room for seven lines of the whole text. Top right is the line you are on and how many there are; the bar on the right shows the place.</li>
     <li><b>Turn:</b> scroll. <b>Click:</b> back to the live text. <b>Short press:</b> leave the page.</li>
-    <li>Every start of a decoder that receives something writes a head line in yellow: the mode, the frequency and the UTC time.</li>
+    <li>Every start of a decoder that receives something writes a head line in yellow: the mode, the frequency and the UTC time. <span class="tag r6" style="font-size:8pt;margin:0 2mm 0 0">R6</span>So does every retune, once the frequency stays for two seconds.</li>
     <li>The browser shows the same text in a box and saves it to a file (section 25).</li>
   </ul>
   <div class="pair" style="width:136mm;margin:0 auto">
@@ -616,6 +636,7 @@ table.subj td { font-size: 8.6pt; padding: 1.2mm 2mm; width: 25%; }
     <figure><img class="phone" src="../manual-fa/img/web-decodes.jpg" alt=""><figcaption>The Decodes tab: decoder row and waterfall</figcaption></figure>
     <figure><img class="phone" src="../manual-fa/img/web-decodes-list.jpg" alt=""><figcaption>Further down: locator, DX alarm, the messages</figcaption></figure>
   </div>
+  <p><span class="tag r6" style="font-size:8pt;margin:0 2mm 0 0">R6</span><b>Click or drag on the waterfall</b> to place the tone by hand: the CW note, the centre of the RTTY or NAVTEX tones, or the PSK31 carrier. The decoder then stays near that place for a minute. With CW running the waterfall shows the filter's passband.</p>
   <h3>Starting a decoder from the browser</h3>
   <p>The row <b>Decoder on the radio</b> starts and stops the decoders without touching the radio. Choose FT8 or FT4 and a band, or CW, RTTY, RTTY DWD, NAVTEX, PSK31 or WEFAX, and press <b>Start</b>. FT8 and FT4 go to the band you choose and NAVTEX to the channel you choose in the second list. For RTTY, RTTY DWD, PSK31 and WEFAX the second list holds frequencies where each is heard (the German weather service, Northwood, the RTTY and PSK31 parts of the bands), or <b>As tuned</b> to stay where the radio is; CW decodes where the radio is. While CW or a Digital mode runs, the row under the buttons shows the radio's frequency: <b>◀ ▶</b> act as the radio's knob (they tune, or step the NAVTEX channel) and <b>Tune</b> goes to the frequency you type, staying in USB. <b>Stop</b> closes the decoder and the radio goes back to where it was. The line beside the buttons says what is running.</p>
   <h3>The whole text, and saving it</h3>
@@ -643,7 +664,7 @@ table.subj td { font-size: 8.6pt; padding: 1.2mm 2mm; width: 25%; }
     </div>
     <figure><img class="phone" src="../manual-fa/img/web-navtex.jpg" alt=""><figcaption>NAVTEX chosen: the timetable, nearest stations of a listener in Dubai</figcaption></figure>
   </div>
-  <div class="note">The table holds 238 stations, compared on 22 Nov 2026 with public station lists (section 29). Stations change, and a decoder on a pocket radio is not for navigation.</div>
+  <div class="note">The table holds 238 stations, compared on 22 Nov 2026 with public station lists (section 32). Stations change, and a decoder on a pocket radio is not for navigation.</div>
   <h3>Decoder audio: 3 kHz or 6 kHz</h3>
   <p>The FT8/FT4 and Digital pages listen to the radio's own sound, and this setting says how much of it they take in.</p>
   <table>
@@ -668,6 +689,8 @@ table.subj td { font-size: 8.6pt; padding: 1.2mm 2mm; width: 25%; }
     <tr><td><b>RTTY</b></td><td>Amateur RTTY, 14.080 to 14.099 MHz, mostly at weekends and in contests.</td><td>CQ calls and contest exchanges in capitals.</td></tr>
     <tr><td><b>NAVTEX</b></td><td>518 kHz (the page tunes it; the knob steps to 490 and 4209.5 kHz). Every coast station sends for ten minutes every four hours, each at its own time: the <b>NAVTEX timetable</b> of the Decodes tab (section 25) shows who is on the air and who comes next. Night is best.</td><td>Navigational warnings and weather for ships, starting with ZCZC and ending with NNNN.</td></tr>
     <tr><td><b>PSK31</b></td><td>14.070 MHz USB, also 7.040 MHz. Few stations these days.</td><td>Narrow steady lines in the spectrum; small and capital letters, typed by hand.</td></tr>
+    <tr><td><b>SSTV</b> <span class="tag r6" style="font-size:8pt">R6</span></td><td>20M, 14.230 MHz USB (the page tunes it), also 14.233 and 21.340 MHz. Weekends by day are best.</td><td>A whistle that warbles for one to two minutes per picture; the picture builds up line by line (section 29).</td></tr>
+    <tr><td><b>FT2</b> <span class="tag r6" style="font-size:8pt">R6</span></td><td>20M, 14.084 MHz (the page tunes it), also 7.052 MHz.</td><td>A new mode with few stations so far. An empty list is normal; check FT8 first.</td></tr>
     <tr><td><b>WEFAX</b></td><td>Northwood (United Kingdom): 4610, 8040 and 11086.5 kHz. Tune 1.9 kHz below in USB: <b>8038.1</b> or <b>11084.6 kHz</b> by day, <b>4608.1 kHz</b> at night.</td><td>A weather chart, drawn line by line: a whole chart takes 10 to 20 minutes. A slanted picture still shows that the signal is being read.</td></tr>
   </table>
 </section>
@@ -686,9 +709,84 @@ table.subj td { font-size: 8.6pt; padding: 1.2mm 2mm; width: 25%; }
   <figure><img class="web" style="width:92mm" src="../manual-fa/img/web-status.jpg" alt=""><figcaption>The Status page: each figure with its verdict</figcaption></figure>
 </section>
 
-<!-- 28, 29 -->
+<!-- 28 -->
 <section class="chapter">
-  <h2><span class="num">28</span>Feedback and troubleshooting</h2>
+  <h2><span class="num">28</span>Your locator, On Air and propagation<span class="tag r6">R6</span></h2>
+  <h3>Your locator</h3>
+  <p><span class="ui">Menu → Ham &amp; SWL → Locator</span> holds your Maidenhead locator, four or six characters, such as <b>LL75</b> or <b>LL75rf</b>. <b>Turn</b> to change a character and <b>click</b> for the next one; a short press leaves. The setup wizard asks for it as its fifth step. Web Control shares it: its <b>My locator</b> box shows and changes the radio's locator.</p>
+  <p>The locator gives the distances and directions in On air, the NAVTEX timetable and the FT8 map, the sunrise, sunset and best bands of the Propagation card, and the day or night that FT8 Hop goes by. Four characters are enough for all of them.</p>
+  <h3>On Air: who is on the air now</h3>
+  <div class="side">
+    <div>
+      <p><span class="ui">Menu → Ham &amp; SWL → On Air</span> lists the broadcast stations on the air now in the band you are on, from the EiBi schedule (section 14): frequency, name, language and country. On FM it lists all of long, medium and short wave. The frequency you are on is in yellow; the line at the bottom gives the hours and target area of the chosen station.</p>
+      <p><b>Turn</b> to choose, <b>click</b> to tune there in AM (the list stays, so you can try the next), <b>short press</b> to leave. The list follows the clock every minute. It needs the clock set and the schedule loaded once with R6.</p>
+    </div>
+    <figure><img class="screen" src="../manual-fa/img/screen-onair.png" alt=""><figcaption>On Air on the 31 m band</figcaption></figure>
+  </div>
+  <div class="side">
+    <div>
+      <p>Web Control has an <b>On air</b> tab with every station on the air now, on all bands. Filter by band, language or country (with flags), or type in the search box; click a line to tune there. With your locator set, each line shows the <b>distance and direction</b> to the station's country, and <b>By distance</b> puts the nearest first.</p>
+      <div class="note">The distance is to the country's capital, so it is approximate: a broadcaster's transmitter may stand elsewhere, even in another country.</div>
+    </div>
+    <figure><img class="phone" src="../manual-fa/img/web-onair.jpg" alt=""><figcaption>Web Control: the On air tab</figcaption></figure>
+  </div>
+  <h3>Propagation in the browser</h3>
+  <div class="side">
+    <div>
+      <p>The <b>Beacons</b> tab of Web Control shades the night side of the Earth on its map, with the grey line between day and night, and has a <b>Propagation</b> card with:</p>
+      <ul>
+        <li>the solar figures and the day and night band conditions of the radio's Propagation page (section 13);</li>
+        <li>the Kp forecast for three days;</li>
+        <li>sunrise and sunset at your locator;</li>
+        <li><b>Best bands now</b> from your locator to eight regions of the world, judged from the day or night along each path.</li>
+      </ul>
+      <p>The best bands are a guide, worked out from the conditions and the time of day. The beacons above the card show what is really heard.</p>
+    </div>
+    <figure><img class="phone" src="../manual-fa/img/web-propagation.jpg" alt=""><figcaption>The Propagation card on the Beacons tab</figcaption></figure>
+  </div>
+</section>
+
+<!-- 29 -->
+<section class="chapter">
+  <h2><span class="num">29</span>SSTV pictures and FT2<span class="tag r6">R6</span></h2>
+  <h3>SSTV: pictures by radio</h3>
+  <p>Radio amateurs send pictures as sound: slow-scan television, SSTV. A picture takes one to two minutes and sounds like a warbling whistle. On the Digital page (section 24) <b>click</b> until the header shows <b>SSTV</b>; the page tunes <b>14.230 MHz USB</b>, the busiest SSTV frequency. In Web Control choose SSTV and a frequency: 14.230, 14.233, 21.340 or 28.680 MHz.</p>
+  <ul>
+    <li>Before each picture the sender puts a short code (VIS) that names the mode. The decoder reads it and starts by itself: <b>Martin M1</b> and <b>M2</b>, <b>Scottie S1</b>, <b>S2</b> and <b>DX</b>, and <b>Robot 36</b>.</li>
+    <li>The radio draws the picture small, with the mode and the lines received so far. Web Control's Decodes tab draws it full size as it comes in, and <b>Save picture</b> downloads it.</li>
+    <li>Every line starts with a sync pulse; the decoder follows them, so a picture comes out straight even if the sender's timing is a little off.</li>
+  </ul>
+  <div class="note">On 40 m and 80 m SSTV is sent in LSB, which this version does not decode. Use 20, 15 and 10 m. Like the other decoders, SSTV needs the V4B board with the headphones unplugged.</div>
+  <h3>FT2</h3>
+  <p>FT2 is a new fast mode: FT4 at twice the speed, with slots of 3.75 seconds. On the FT8/FT4 page <b>turn past the FT4 frequencies</b> to reach the FT2 ones: 1.846, 3.581, 7.052, 10.144, 14.084, 18.108, 21.144, 24.923 and 28.184 MHz. The header says <b>FT2</b>. Web Control has FT2 in its decoder list.</p>
+  <ul>
+    <li>FT2 needs an accurate clock, within about 0.2 seconds: keep Wi-Fi on Connect so the page can check the time.</li>
+    <li>Few stations use FT2 so far, so an empty list is normal. Check FT8 on the same band first.</li>
+    <li>FT2 is new in RESONIK and was checked with test signals; reports from real FT2 stations are welcome (section 31).</li>
+  </ul>
+</section>
+
+<!-- 30 -->
+<section class="chapter">
+  <h2><span class="num">30</span>Other changes in R6<span class="tag r6">R6</span></h2>
+  <p>R6 is built on ats-mini 2.48 and brings its new settings with it.</p>
+  <table>
+    <tr><th style="width:28%">Setting</th><th>What it does</th></tr>
+    <tr><td><span class="ui">Audio → Amp Class</span></td><td>The speaker amplifier works as <b>Class AB</b> (the default) or <b>Class D</b>. Class D draws 10 to 30 mA less, depending on the volume, but can add noise on weak stations. <b>Leave it on AB</b> if you use the decoders, and on AB always if your radio has a wire added from the amplifier to the processor.</td></tr>
+    <tr><td>Config web page: <b>Battery</b></td><td>Makes the battery reading match a multimeter: unplug USB, measure the battery, enter the voltage (3.00 to 4.20 V). Enter 0 to go back to the default.</td></tr>
+    <tr><td>Config web page: <b>Connectivity</b></td><td>The name the radio uses for its own Wi-Fi network, for its web address and for Bluetooth. The web address is now <b>ats-mini.local</b> (it was atsmini.local).</td></tr>
+    <tr><td>USB, TCP and Bluetooth ports: <b>CAT TS-2000</b> and <b>FM-DX</b></td><td>CAT TS-480 is now CAT TS-2000 (section 15). FM-DX lets FM-DX programs tune the radio, read the signal and RDS, and scan the band.</td></tr>
+  </table>
+  <h3>Small changes</h3>
+  <ul>
+    <li>A long station name from the EiBi schedule now ends in <b>…</b> on the main screen, instead of being cut at the edge.</li>
+    <li>The decoders' text gets a frequency mark when you retune (sections 17 and 24).</li>
+  </ul>
+</section>
+
+<!-- 31 -->
+<section class="chapter">
+  <h2><span class="num">31</span>Feedback and troubleshooting</h2>
   <p>Every report, a small bug or a suggestion, helps the next version. Write in the Telegram group or open an Issue on GitHub: github.com/ep3mhb/resonik-ats-mini/issues. Please include:</p>
   <ol class="steps">
     <li>The radio model (V3, V4 or V4B)</li>
@@ -709,6 +807,8 @@ table.subj td { font-size: 8.6pt; padding: 1.2mm 2mm; width: 25%; }
     <tr><td>A decoder shows No signal</td><td>Nothing is received there: try the signals of section 26, FT8 first</td></tr>
     <tr><td>The radio restarted by itself</td><td>Note <b>Last restart</b> on the Status web page (section 27)</td></tr>
     <tr><td>FT8 decodes nothing</td><td>Try another band (20 or 10 m by day, 40 m at night); take the radio to a window and unplug the charger</td></tr>
+    <tr><td>Propagation shows an error</td><td>The page says why: connect Wi-Fi, set the clock (section 7), or click to try again later</td></tr>
+    <tr><td>On Air is empty or shows no countries</td><td>Set the clock and load EiBi again (section 14)</td></tr>
     <tr><td>The radio's web page does not open</td><td>The address is at the top of <span class="ui">Menu → System → Wi-Fi</span>; the phone or computer must be on the same network</td></tr>
   </table>
 
@@ -984,9 +1084,9 @@ table.subj td { font-size: 8.6pt; padding: 1.2mm 2mm; width: 25%; }
   </div>
 </section>
 
-<!-- 29 -->
+<!-- 32 -->
 <section class="chapter">
-  <h2><span class="num">29</span>Credits and licence</h2>
+  <h2><span class="num">32</span>Credits and licence</h2>
   <p>RESONIK edition: EP2MHB (Mohammad Bahrololoum). Based on ats-mini by PU2CLR (Ricardo Caratti), Volos Projects, Ralph Xavier, Sunnygold, Goshante, G8PTN (Dave), R9UCL (Max Arnold), Marat Fayzullin and all contributors. The FT8 decoder uses ft8_lib by Karlis Goba, following the epiHATR fork; some fixes come from the jokubasver and mattafaak forks. The source code is on GitHub under the MIT licence.</p>
   <p>The NAVTEX station table was compared with Alan Gale G4TMV's World NAVTEX Database for DXers (ndblist.info), with Wikipedia's List of Navtex stations and with the station file of fldigi.</p>
   <p class="small">RESONIK is not affiliated with the makers of ATS Mini radios. Installing unofficial firmware is at your own risk; a backup lets you go back. <b>73 de resonik.mikroutik.com</b></p>
