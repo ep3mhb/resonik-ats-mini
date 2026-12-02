@@ -3359,6 +3359,11 @@ static bool inBroadcastBand(uint32_t hz)
 bool bandPlanAutoSideband()
 {
   const BandPlanSegment *seg = bandPlanFindArea(currentFrequency, bandPlanArea);
+  // R6: with All regions, a part that is amateur only in Region 2 or 3 but
+  // broadcast in Region 1 (7.200-7.300 MHz) counts as broadcast for Auto, so
+  // the broadcasters there come in AM (Mohammad, 2 Dec: 7220 stayed in LSB)
+  if(seg && bandPlanArea == BP_AREA_ALL && inBroadcastBand(currentFrequency) && !bandPlanFindArea(currentFrequency, BP_AREA_R1))
+    seg = nullptr;
   bool entered = seg && seg != bandPlanLastSeg;
   bool left = !seg && bandPlanLastSeg;
   // Came in from outside the amateur bands (AM is switched only then)
