@@ -219,7 +219,7 @@ button.pop{margin-right:auto;margin-left:6px;padding:2px 8px;font-size:13px;bord
   <div style="overflow-x:auto"><table id="nvtab"><thead><tr><th>UTC</th><th>When</th><th>ID</th><th>Station</th><th>Country</th><th>km</th></tr></thead><tbody></tbody></table></div>
   <p class="dbtn" style="margin:8px 0 0"><button id="nvmore">Show all</button></p>
   <p class="hint">Every NAVTEX station sends for ten minutes every four hours, at the turn its letter (ID) gives it; the same letter opens each of its messages, as in ZCZC <b>F</b>A12. <b>now</b> marks who is on the air; a click on a line starts NAVTEX on this channel. 518 kHz is in English, 490 kHz in the country's language, 4209.5 kHz carries far on short wave. Night is best on 518 and 490. From public station lists, checked on 22 Nov 2026; stations change. Not for navigation.</p></div></div></div>
-<canvas id="dwf" width="600" height="110" style="width:100%;height:110px;background:#041F29;border-radius:8px"></canvas>
+<canvas id="dwf" width="600" height="110" style="width:100%;height:110px;background:#041F29;border-radius:8px 8px 0 0;display:block"></canvas><div id="dwfx" style="position:relative;height:16px;font-size:10px;color:var(--muted);background:#06171e;border-radius:0 0 8px 8px;margin-bottom:8px"></div>
 <div id="dsv" style="display:none;margin-top:8px"><div style="display:flex;justify-content:space-between;color:var(--muted);font-size:13px;margin-bottom:4px"><span id="dsvm">SSTV</span><span id="dsvl"></span></div><canvas id="dsvc" width="320" height="256" style="width:100%;max-width:640px;image-rendering:pixelated;background:#000;border-radius:8px"></canvas><p class="dbtn" style="margin:8px 0 0"><button onclick="(()=>{const a=document.createElement('a');a.href=$('dsvc').toDataURL('image/png');a.download='resonik-sstv-'+new Date().toISOString().replace(/[:.]/g,'-').slice(0,19)+'.png';a.click();})()">Save picture</button></p></div>
 <canvas id="dfax" width="600" height="400" style="width:100%;display:none;background:#fff;border-radius:8px;margin-top:8px"></canvas>
 <p id="dfaxsave" class="dbtn" style="display:none;margin:8px 0 0"><button onclick="(()=>{const a=document.createElement('a');a.href=$('dfax').toDataURL('image/png');a.download='resonik-wefax.png';a.click();})()">Save picture</button></p>
@@ -691,8 +691,21 @@ let SPL=null;
 // R6: click or drag on the waterfall to place the tone (CW) or the centre of the tones (RTTY, NAVTEX, PSK31)
 function dPlace(e){if(!SPL)return;const c=$('dwf'),r=c.getBoundingClientRect(),hz=Math.round(SPL.lo+(e.clientX-r.left)/r.width*(SPL.hi-SPL.lo));send('!dctr '+hz);if(DGC)DGC.c=hz;}
 (()=>{const c=$('dwf');if(!c)return;let down=false;c.style.cursor='crosshair';c.title='Click or drag to place the tone';c.addEventListener('pointerdown',e=>{down=true;c.setPointerCapture(e.pointerId);dPlace(e);});c.addEventListener('pointermove',e=>{if(down&&!(e.timeStamp%3))dPlace(e);});c.addEventListener('pointerup',e=>{if(down){down=false;dPlace(e);}});})();
-function dSpec(s){const c=$('dwf');if(!c)return;SPL={lo:s.lo,hi:s.hi};const x=c.getContext('2d'),w=c.width,h=c.height;const im=x.getImageData(0,0,w,h-1);x.putImageData(im,0,1);
- const n=s.v.length;for(let i=0;i<n;i++){const v=s.v[i];x.fillStyle='rgb('+Math.min(255,v*1.6|0)+','+Math.min(255,v*1.2|0)+','+(80+v*0.6|0)+')';x.fillRect(Math.floor(i*w/n),0,Math.ceil(w/n),1);}
+// R6: the waterfall follows the noise: the noise floor is dark, signals bright, in the RESONIK colours,
+// with the bins blended across the width and a Hz scale under it (Mohammad, 2 Dec: too grainy)
+const WFP=(()=>{const st=[[0,[4,31,41]],[.35,[7,58,75]],[.6,[16,138,177]],[.75,[6,215,160]],[.9,[255,209,103]],[1,[255,255,255]]],L=[];
+ for(let k=0;k<256;k++){const t=k/255;let a=0;while(a<st.length-2&&t>st[a+1][0])a++;const [t0,c0]=st[a],[t1,c1]=st[a+1],f=(t-t0)/(t1-t0);L.push(c0.map((c,m)=>Math.round(c+(c1[m]-c)*f)));}return L;})();
+let WFL=null,WFX='',WFP0=null;
+function dAxis(lo,hi){const k=lo+'-'+hi;if(k===WFX||hi<=lo)return;WFX=k;const step=hi-lo>2500?500:hi-lo>1200?250:100;let h='';
+ for(let f=Math.ceil(lo/step)*step;f<=hi;f+=step){const x=(f-lo)/(hi-lo)*100;if(x<3||x>97)continue;h+='<span style="position:absolute;left:'+x+'%;transform:translateX(-50%);top:1px">'+f+'</span>';}$('dwfx').innerHTML=h;}
+function dSpec(s){const c=$('dwf');if(!c)return;SPL={lo:s.lo,hi:s.hi};if(s.hi>s.lo)dAxis(s.lo,s.hi);const x=c.getContext('2d'),w=c.width,h=c.height;const im=x.getImageData(0,0,w,h-1);x.putImageData(im,0,1);
+ let v=s.v;const n=v.length;if(!n)return;if(WFP0&&WFP0.length===n)v=v.map((a,i)=>a*.65+WFP0[i]*.35);WFP0=v;   // a little smoothing in time: less speckle
+ const so=[...v].sort((a,b)=>a-b),fl=so[Math.floor(n*.5)],tp=so[Math.floor(n*.98)];
+ if(!WFL||WFL.n!==n)WFL={f:fl,s:Math.max(12,tp-fl),n};else{WFL.f+=(fl-WFL.f)*.08;WFL.s+=(Math.max(12,(tp-fl)*1.2)-WFL.s)*.05;}
+ const row=x.createImageData(w,1),d=row.data;
+ for(let p=0;p<w;p++){const q=p*(n-1)/(w-1),a=Math.floor(q),b=Math.min(n-1,a+1),val=v[a]+(v[b]-v[a])*(q-a);
+  let t=(val-WFL.f)/WFL.s;t=t<0?0:t>1?1:Math.pow(t,.85);const col=WFP[t*255|0];d[p*4]=col[0];d[p*4+1]=col[1];d[p*4+2]=col[2];d[p*4+3]=255;}
+ x.putImageData(row,0,0);
  // The tones the decoder listens to, as on the radio's page
  if(DGC&&s.hi>s.lo){x.fillStyle='#F04770';(DGC.h?[DGC.c-DGC.h,DGC.c+DGC.h]:[DGC.c]).forEach(f=>x.fillRect(Math.round((f-s.lo)/(s.hi-s.lo)*w)-1,0,2,1));}}
 // R6: SSTV pictures, a line at a time as hex RGB565
