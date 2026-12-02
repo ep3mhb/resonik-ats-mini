@@ -55,6 +55,7 @@ public:
     pending = 0;
     runMs = 0;
     ditMs = 60.0f;                            // 20 WPM until the signal tells otherwise
+    markN = 0; markAt = 0;
     symLen = 0;
     sym[0] = '\0';
     wordDone = true;
@@ -127,6 +128,8 @@ private:
   int pending = 0;          // Blocks the opposite state has lasted (debounce)
   float runMs = 0;          // Length of the current mark or space
   float ditMs = 60;
+  float marks[10];                    // R6: the last marks, ms, to find the speed
+  int markN = 0, markAt = 0;
   char sym[8];
   int symLen = 0;
   bool wordDone = true;
@@ -148,6 +151,9 @@ private:
 
     float span = peak - noise;
     float hi = noise + span * 0.55f, lo = noise + span * 0.40f;
+    // R6: in a fade the peak of a second ago is too high; a tone well over the
+    // noise keys anyway (QSB cut letters in half)
+    hi = fminf(hi, noise * 5.0f + 1.0f); lo = fminf(lo, noise * 3.0f + 1.0f);
     // A tone must stand well clear of the noise (about 10 dB) to key
     float floorOn = noise * 3.2f + 1.0f, floorOff = noise * 2.2f + 1.0f;
     bool on = keyDown ? (mag > lo && mag > floorOff) : (mag > hi && mag > floorOn);
@@ -187,10 +193,40 @@ private:
     // dot length (at least half of it); fast senders pull the dot length
     // down through their dashes
     if(ms < blockMs * 1.5f || ms < ditMs * 0.5f) return;
-    bool dash = ms > ditMs * 2.0f;
-    // Track the speed: a dot is one unit, a dash three
-    float unit = dash ? ms / 3.0f : ms;
-    if(unit > 25.0f && unit < 260.0f) ditMs += (unit - ditMs) * 0.25f;
+    // R6: the speed comes from the last 10 marks, split into the short ones
+    // (dots) and the long ones (dashes), and a mark is a dash when it is
+    // nearer the dashes. With one running length and a fixed 2x limit, a
+    // sender above about 30 WPM never locked: at 33 WPM a dash (109 ms) fell
+    // under 2 x 60 ms, counted as a dot and pulled the speed the wrong way
+    // (Mohammad, 2 Dec: rows of E and I on a contest station).
+    if(ms < 400.0f)
+    {
+      marks[markAt] = ms;
+      markAt = (markAt + 1) % 10;
+      if(markN < 10) markN++;
+    }
+    float split = ditMs * 2.0f;
+    if(markN >= 2)
+    {
+      float mn = 1e9f, mx = 0;
+      for(int i = 0 ; i < markN ; i++) { mn = fminf(mn, marks[i]); mx = fmaxf(mx, marks[i]); }
+      if(mx > mn * 2.0f)
+      {
+        // Two groups: move the split to the middle of their averages
+        float t = (mn + mx) * 0.5f, lo = mn, hi = mx;
+        for(int k = 0 ; k < 4 ; k++)
+        {
+          float sl = 0, sh = 0; int nl = 0, nh = 0;
+          for(int i = 0 ; i < markN ; i++) if(marks[i] > t) { sh += marks[i]; nh++; } else { sl += marks[i]; nl++; }
+          if(!nl || !nh) break;
+          lo = sl / nl; hi = sh / nh; t = (lo + hi) * 0.5f;
+        }
+        split = t;
+        float unit = (lo + hi / 3.0f) * 0.5f;
+        if(unit > 25.0f && unit < 260.0f) ditMs += (unit - ditMs) * 0.5f;
+      }
+    }
+    bool dash = ms > split;
     if(symLen < (int)sizeof(sym) - 1) { sym[symLen++] = dash ? '-' : '.'; sym[symLen] = '\0'; }
     else symLen = sizeof(sym);                       // Too long for any letter
     wordDone = false;
