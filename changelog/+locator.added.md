@@ -1,1 +1,0 @@
-**Locator** (Menu → Ham & SWL → Locator, and a step of the setup wizard): your 4- or 6-character Maidenhead locator, set with the knob (turn to change a letter, click for the next). It is kept on the radio and shared with Web Control, where the **My locator** box now shows and changes the radio's locator, for distances and maps.

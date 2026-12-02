@@ -1,1 +1,0 @@
-**Frequency marks in decoded text**: after you retune on the CW or Digital page (and the frequency stays for two seconds), the text gets a mark with the new frequency (CW: `=14050.0=`; RTTY and PSK31: a new head line), so you can tell which station sent what. This also shows in Web Control and in Save text.

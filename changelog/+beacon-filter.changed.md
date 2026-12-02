@@ -1,1 +1,0 @@
-**Beacons**: on a beacon frequency (14.100, 18.110, 21.150, 24.930 and 28.200 MHz) in CW the radio uses the narrow 0.5k filter, so weak beacons stand out of the noise and are more often coloured as heard on the Web Control map. Your own filter for the band comes back when you tune away or change mode; a filter you choose while there is kept.

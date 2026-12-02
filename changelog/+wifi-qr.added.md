@@ -1,1 +1,0 @@
-**Wi-Fi connected box with a QR code**: when the radio joins a network, a box shows the network, the radio's address and a QR code that opens Web Control on a phone; it closes after ten seconds or with a turn or click. The Wi-Fi page shows the same code after joining a network.

@@ -4,6 +4,52 @@ RESONIK edition: <https://resonik.mikroutik.com> · Upstream user manual: <https
 
 <!-- towncrier release notes start -->
 
+## 2.48-r6 (2026-12-02)
+
+RESONIK edition, Phase 6: maps, propagation and images. On Air (the broadcasters on the air now), your locator on the radio, propagation with a Kp forecast, SSTV pictures, FT2, FT8 Hop and an FT8 clock that corrects itself, a CW decoder that finds the note, a QR code for Web Control, a cleaner waterfall with distances on the Decodes map, and ats-mini 2.48. Update over Wi-Fi: Menu → System → Update FW, or the Install button on https://resonik.mikroutik.com. Settings and memories are kept; load EiBi once again to see the countries in On Air.
+
+
+### Added
+
+- **FT2** on the FT8/FT4 page and in Web Control → Decodes: the new fast mode (FT4 at twice the speed: 3.75 s slots, 24 ms symbols), on its usual frequencies (160 m 1.846 to 10 m 28.184 MHz, 20 m 14.084 MHz). Turn the knob past the FT4 channels to reach the FT2 ones. FT2 needs an accurate clock: set it over Wi-Fi. Experimental: checked with test signals, not yet with real FT2 stations. 
+- **FT8 Hop** (Menu → Ham & SWL → FT8 Hop, and Web Control → Settings): on the FT8/FT4 page, a band with fewer than three messages in eight slots gives way to the next band (FT8 to FT8, FT4 to FT4) that is not rated Poor for day or night at your locator. The page shows HOP under the band while it is on. 
+- **Frequency marks in decoded text**: after you retune on the CW or Digital page (and the frequency stays for two seconds), the text gets a mark with the new frequency (CW: `=14050.0=`; RTTY and PSK31: a new head line), so you can tell which station sent what. This also shows in Web Control and in Save text. 
+- **Locator** (Menu → Ham & SWL → Locator, and a step of the setup wizard): your 4- or 6-character Maidenhead locator, set with the knob (turn to change a letter, click for the next). It is kept on the radio and shared with Web Control, where the **My locator** box now shows and changes the radio's locator, for distances and maps. 
+- **On Air** (Menu → Ham & SWL → On Air): the broadcast stations on air now in the current band, from the EiBi schedule (on FM: all of LW, MW and shortwave), with language and country. Turn to choose, click to tune. Web Control has an **On air** tab with every station on air now, filters for band, language and country (with flags), a search box, and a click to tune. Needs the clock and a loaded EiBi schedule; the schedule now keeps each station's country, so load it again (Menu → Ham & SWL → Load EiBi) to see countries. 
+- **SSTV** on the Digital page (Menu → Ham & SWL → Digital, click to SSTV): pictures in Martin M1 and M2, Scottie S1, S2 and DX, and Robot 36, started by the VIS code the sender puts before each picture. The radio shows the picture small with the mode and the lines received; Web Control → Decodes shows it full size as it comes in, with **Save picture**. Starts on 14.230 MHz USB (also 14.233, 21.340 and 28.680 MHz in Web Control's list). 
+- **Web Control → Beacons**: the world map shades the night side of the Earth with the grey line, and a new **Propagation** card shows the solar figures, the day and night band conditions, the Kp forecast for three days, sunrise and sunset at your locator, and the **best bands now** from your locator to eight regions of the world (from the day or night along each path). 
+- **Web Control → Decodes**: click or drag on the waterfall to place the tone by hand: the CW pitch, or the centre of the RTTY or NAVTEX tones, or the PSK31 carrier. The decoder then stays near that place for a minute. The CW page now also has a waterfall of its filter's passband in the browser. 
+- **Web Control → On air**: distance and direction from your locator to each broadcaster (to its country's capital, so approximate: the transmitter may be elsewhere), and a **By distance** order. 
+- **Web Control**: a **📷 Screenshot** button beside the clock saves a picture of the radio's screen as a PNG file, from any tab and without leaving the page. The Decodes list is kept when the page is reloaded or you come back from another of the radio's pages, as long as the browser tab stays open.
+- **Web Control → Decodes**: a **km** column gives the distance and direction from My locator to each station that sends its locator.
+- **Web Control → Decodes map**: every station heard is on the map, the newest in yellow. A station that has sent its locator before keeps that place; one that never sent it is shown, hollow and with a dashed line, at its country's capital, and its distance starts with "~". 
+- **Web Control**: a live graph of the signal (dBµV) and the SNR over the last three minutes under the S-meter; click it to hide or show. 
+- **Web Control**: the Decodes, On air and Propagation cards have a ↗ button that opens them in their own window, to keep beside the main page (up to three windows at once). 
+- **Wi-Fi connected box with a QR code**: when the radio joins a network, a box shows the network, the radio's address and a QR code that opens Web Control on a phone; it closes after ten seconds or with a turn or click. The Wi-Fi page shows the same code after joining a network. 
+- Added FM-DX control over USB, TCP, and Bluetooth, with FM/AM tuning and seeking, signal strength and RDS reports, and spectrum scans. See [discussion #381](https://github.com/esp32-si4732/ats-mini/discussions/381). From ats-mini 2.47. 
+- Calibrate the battery ADC from the Wi-Fi Config page using a multimeter reading, or enter 0 to restore the default calibration. From ats-mini 2.47. 
+- Choose Class AB (default) or D for the NS4160 speaker amplifier in Settings or Wi-Fi Config. Class D can draw 10–30 mA less depending on volume, but may add noise on weak stations. LILYGO T-Embed SI4732 is fixed at Class D. From ats-mini 2.48. 
+- Set the receiver’s Wi-Fi access point, mDNS and Bluetooth name under **Config → Connectivity**. The default mDNS address changes from `atsmini.local` to `ats-mini.local`. From ats-mini 2.47. 
+
+
+### Changed
+
+- **Band plan → Auto**: the beacon frequencies get CW with the 0.5k filter (was 1.0k), and tuning in SSB or CW out of an amateur band into the broadcasters beside it (for example from 40 m above 7.200 MHz into 41 m) switches to AM with the 4.0k filter and 5 kHz steps. 
+- **Beacons**: on a beacon frequency (14.100, 18.110, 21.150, 24.930 and 28.200 MHz) in CW the radio uses the narrow 0.5k filter, so weak beacons stand out of the noise and are more often coloured as heard on the Web Control map. Your own filter for the band comes back when you tune away or change mode; a filter you choose while there is kept. 
+- **CW page**: the decoder finds the note by itself within the filter's passband (the tone shown follows the station; "?" until one is found). **Click** now steps through the filters (0.5k, 1.0k ...) and **push and turn** tunes in 10 Hz steps; the footer shows the filter. The text is no longer cleared with a click (Web Control's Clear does it). 
+- **Propagation** (Menu → Ham & SWL → Propagation): the page opens at once and loads in the background, so the radio no longer stops while hamqsl.com answers. It keeps the last data with its age ("12 min ago"), says why an update failed (no internet, clock not set, secure connection failed, no answer in time), and tries plain http when the secure connection fails. Day and night conditions have coloured dots, the band noise and solar wind are shown, and a new **Kp forecast** shows the geomagnetic activity expected over the next three days (NOAA). Click to update now. 
+- **Web Control → Decodes**: a cleaner waterfall. The noise stays dark and signals stand out in bright colours, the levels follow the band by themselves, and a Hz scale runs under it. 
+- Fix speaker muting on LILYGO T-Embed SI4732 and default Audio Clamp to Absent. From ats-mini. 
+- Improve compatibility with flrig and fldigi's Kenwood TS-2000 profiles, including radio identification and signal strength reporting. Rename the USB, TCP, and Bluetooth CAT option to CAT TS-2000. From ats-mini 2.48. 
+- Turn off the amplifier during all mute operations when Audio Clamp is disabled. From ats-mini 2.47. 
+
+
+### Fixed
+
+- **FT8/FT4 timing with a clock that is off**: the stations heard now fine-tune the slot timing even when the radio has a clock, so a clock a second or two off still decodes; the header shows the correction next to the time (yellow over 0.5 s). After eight slots without a decode the page lines up with the band as it does without a clock. With Wi-Fi connected, opening the FT8/FT4, CW or Digital page first checks the time over the internet (at most every ten minutes). 
+- **Wi-Fi → Join a network**: a network already saved on the radio connects with its saved password, without the keyboard, and is marked **Saved** in the list. If the saved password does not work, the page says so and the keyboard opens to type it. Reported in [#5](https://github.com/ep3mhb/resonik-ats-mini/issues/5). 
+- A long station name from the EiBi schedule that does not fit on the main screen now ends in "..." instead of being cut off at the screen edge. 
+
 ## 2.46-r5 (2026-11-24)
 
 RESONIK edition, Phase 5: digital modes decoded on the radio itself (RTTY, NAVTEX, PSK31 and weather fax) and a Decodes tab in Web Control, Band View, Freq Entry, a setup wizard and a new version notice, with the latest ats-mini. From R4: Menu → System → Update FW over Wi-Fi, or the Install button on https://resonik.mikroutik.com. Settings and memories are kept.
