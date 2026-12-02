@@ -604,15 +604,19 @@ function parseMsg(t){const w=t.trim().split(/\s+/);let grid=null,call=null;const
  return{call,grid};}
 const DLOG=[];let dmapReady=false,dSlot=0;
 // R6: the decodes survive a reload of the page (a screenshot, the Status page) for this browser tab
-function dRow(row,grid,al){const tr=document.createElement('tr');if(al)tr.style.background='#5b1d2b';const c=country(row[3]);
+// R6: where to put a station on the map: the locator it sent (now or earlier), or else its country (approximate)
+const GRIDS={};let ISO2ITU=null;
+function dWhere(tr){const call=tr.cells[3].textContent,gr=tr.dataset.g||GRIDS[call];if(gr){const ll=grid2ll(gr);if(ll)return{ll,gr,ex:true};}
+ if(!ISO2ITU){ISO2ITU={};for(const k in ITU)if(!ISO2ITU[ITU[k]])ISO2ITU[ITU[k]]=k;}const it=ISO2ITU[tr.dataset.c],ll=it&&ITUGEO[it];return ll?{ll,gr:'',ex:false}:null;}
+function dRow(row,grid,al){const tr=document.createElement('tr');if(al)tr.style.background='#5b1d2b';const c=country(row[3]);if(grid&&row[3])GRIDS[row[3]]=grid;if(c)tr.dataset.c=c[2];
  tr.innerHTML='<td>'+row[0]+'</td><td>'+row[1]+'</td><td>'+row[2]+'</td><td><b>'+row[3]+'</b></td><td>'+(c?FLAG(c[2])+' '+c[1]:row[4])+'</td><td class="km" style="white-space:nowrap;color:var(--muted)"></td><td>'+String(row[5]).replace(/</g,'&lt;')+'</td>';
  if(grid)tr.dataset.g=grid;return tr;}
 // R6: distance and direction from My locator to the locator a station sends
 function dKm(){const q=grid2ll(($('dqth').value||'').toUpperCase());const tb=$('dtab').tBodies[0];
- for(const tr of tb.rows){const c=tr.querySelector('.km');if(!c)continue;const p=tr.dataset.g?grid2ll(tr.dataset.g):null;
-  if(!q||!p){c.textContent='';continue;}const r=Math.PI/180,dl=(p[1]-q[1])*r;
+ for(const tr of tb.rows){const c=tr.querySelector('.km');if(!c)continue;const w=dWhere(tr),p=w&&w.ll;
+  if(!q||!p){c.textContent='';continue;}c.title=w.ex?'From the locator '+w.gr:'Approximate: to the capital of the country';const r=Math.PI/180,dl=(p[1]-q[1])*r;
   const b=Math.atan2(Math.sin(dl)*Math.cos(p[0]*r),Math.cos(q[0]*r)*Math.sin(p[0]*r)-Math.sin(q[0]*r)*Math.cos(p[0]*r)*Math.cos(dl))/r;
-  c.textContent=Math.round(gcKm(q,p)).toLocaleString('en-US')+' km '+Math.round((b+360)%360)+'\u00b0';}}
+  c.textContent=(w.ex?'':'~')+Math.round(gcKm(q,p)).toLocaleString('en-US')+' km '+Math.round((b+360)%360)+'\u00b0';}}
 function dKeep(){try{sessionStorage.setItem('dlog',JSON.stringify(DLOG.slice(0,200)));}catch(e){}}
 function dRestore(){try{const a=JSON.parse(sessionStorage.getItem('dlog')||'[]');const tb=$('dtab').tBodies[0];
  a.forEach(r=>{DLOG.push(r);tb.appendChild(dRow(r,parseMsg(String(r[5])).grid,false));});}catch(e){}}
@@ -640,9 +644,13 @@ function dDecodes(d){dInit();DGC=null;$('dmode').textContent=d.m+' · '+d.r.leng
  while(tb.rows.length>200)tb.deleteRow(-1);dKeep();if(ring)dBeep();dDraw();}
 function dDraw(){const g=$('dpts');if(!g)return;dKm();const q=grid2ll(($('dqth').value||'').toUpperCase());let h='',seen={};
  const P=([la,lo])=>[(lo+180)*2,(90-la)*2];
- [...$('dtab').tBodies[0].rows].slice(0,60).forEach(tr=>{const gr=tr.dataset.g;if(!gr||seen[gr])return;seen[gr]=1;const ll=grid2ll(gr);if(!ll)return;const [x,y]=P(ll);
-  if(q){const [qx,qy]=P(q);h+='<line x1="'+qx+'" y1="'+qy+'" x2="'+x+'" y2="'+y+'" stroke="#108AB1" stroke-width="1" opacity=".7"/>';}
-  h+='<circle cx="'+x+'" cy="'+y+'" r="4" fill="#06D7A0"><title>'+tr.cells[3].textContent+' '+gr+'</title></circle>';});
+ // The newest station on top in yellow; stations without a locator at their country's capital, hollow and dashed
+ const rows=[...$('dtab').tBodies[0].rows].slice(0,60);let top='';
+ rows.forEach((tr,i)=>{const call=tr.cells[3].textContent;if(!call||seen[call])return;seen[call]=1;const w=dWhere(tr);if(!w)return;const [x,y]=P(w.ll),nw=i===0;
+  if(q){const [qx,qy]=P(q);h+='<line x1="'+qx+'" y1="'+qy+'" x2="'+x+'" y2="'+y+'" stroke="'+(nw?'#FFD167':'#108AB1')+'" stroke-width="'+(nw?1.6:1)+'" opacity="'+(nw?.95:.55)+'"'+(w.ex?'':' stroke-dasharray="3 3"')+'/>';}
+  const dot='<circle cx="'+x+'" cy="'+y+'" r="'+(nw?5:4)+'" '+(w.ex?'fill="'+(nw?'#FFD167':'#06D7A0')+'"':'fill="none" stroke="'+(nw?'#FFD167':'#06D7A0')+'" stroke-width="1.5"')+'><title>'+call+(w.ex?' '+w.gr:' (country, approximate)')+'</title></circle>';
+  if(nw)top=dot;else h+=dot;});
+ h+=top;
  if(q){const [qx,qy]=P(q);h+='<circle cx="'+qx+'" cy="'+qy+'" r="5" fill="#F04770"/>';}g.innerHTML=h;}
 // The whole decoded text (RTTY, NAVTEX, PSK31): the radio keeps it with its
 // line breaks, and the page asks for what it has not got yet
