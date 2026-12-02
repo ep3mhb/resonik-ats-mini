@@ -278,7 +278,7 @@ function connect(){
  ws.onmessage=e=>{lastMsg=Date.now();
   if(typeof e.data==='string'){const j=JSON.parse(e.data);
    if(j.rc!==undefined){RCS.push(j.rc-Date.now());if(RCS.length>6)RCS.shift();RCO=Math.max(...RCS);drawBeacons();}
-   else if(j.dec||j.dg||j.sp){if(j.dec)dDecodes(j.dec);if(j.dg)dText(j.dg);if(j.sp){if(j.tn)DGC={c:j.tn,h:0};dSpec(j.sp);}if(j.fx)dFax(j.fx);if(j.sv)dSstv(j.sv);}else if(j.dgt)dtMore(j.dgt);else if(j.oa)oaPart(j);else if(j.prop){PR=j.prop;prDraw();}else if(j.p){panel(j);oaMark();}else if(j.bcn)beaconReport(j);else if(j.bv)bview(j.bv);else if(j.seekf)seekShow(j.seekf);else if(j.note)note(j.note);else if(j.scope)scope(j);else if(j.def){if(j.dl)dLists(j.dl);buildSets(j.def);}else if(j.v)vals(j);else if(j.mem)mems(j.mem);else status(j);return;}
+   else if(j.dec||j.dg||j.sp){if(j.dec)dDecodes(j.dec);if(j.dg)dText(j.dg);if(j.sp){if(j.tn)DGC={c:j.tn,h:0};dSpec(j.sp);}if(j.fx)dFax(j.fx);if(j.sv)dSstv(j.sv);}else if(j.dgt)dtMore(j.dgt);else if(j.oa)oaPart(j);else if(j.prop){PR=j.prop;prDraw();}else if(j.p){panel(j);oaMark();if(j.dp===1&&typeof dLayout==='function')dLayout('FT8');}else if(j.bcn)beaconReport(j);else if(j.bv)bview(j.bv);else if(j.seekf)seekShow(j.seekf);else if(j.note)note(j.note);else if(j.scope)scope(j);else if(j.def){if(j.dl)dLists(j.dl);buildSets(j.def);}else if(j.v)vals(j);else if(j.mem)mems(j.mem);else status(j);return;}
   const b=new Uint8Array(e.data);
   if(b[0]===1){const y=b[1],n=b[2];let o=3,p=y*320*4;
    for(let i=0;i<n*320;i++,o+=2,p+=4){const v=(b[o]<<8)|b[o+1];
@@ -670,7 +670,8 @@ function dAlarm(call,ctry){const a=($('dalarm').value||'').trim().toUpperCase();
 // (with a note while it waits), the text modes their text (Mohammad, 2 Dec: SSTV showed FT8's map)
 let DLAY='';function dLayout(m){m=m||'';const k=/^FT/.test(m)?'ft':/SSTV/.test(m)?'sstv':/WEFAX/.test(m)?'fax':'txt';if(k===DLAY)return;DLAY=k;
  const show=(id,on)=>{const e=$(id);if(e)e.style.display=on?'':'none';};const tb=$('dtab');
- show('dmap',k==='ft');if(tb&&tb.parentElement)tb.parentElement.style.display=k==='ft'?'':'none';
+ show('dmap',k==='ft');show('dtxt',k==='txt');   // R6: CW text gone on FT8 (Mohammad, 2 Dec)
+ if(tb&&tb.parentElement)tb.parentElement.style.display=k==='ft'?'':'none';
  if(k==='sstv'){show('dsv',true);if(svLast<0){$('dsvm').textContent='SSTV: waiting for a picture';$('dsvl').textContent='the sender\u2019s VIS code starts it';}}else show('dsv',false);
  if(k!=='fax'){show('dfax',false);show('dfaxsave',false);}}
 function dDecodes(d){dInit();dLayout(d.m||'FT8');DGC=null;$('dmode').textContent=d.m+' · '+d.r.length+' decoded'+(d.k?' · '+d.k+' kHz audio':'');const utc=new Date().toISOString().substr(11,8);let ring=false;const tb=$('dtab').tBodies[0];
