@@ -319,10 +319,13 @@ static void sampler(void *)
       // R6: the note finder (CW page only, at the CW rate)
       int newTone = 0;
       if(!toneAuto && (int32_t)(toneManualUntil - millis()) <= 0) toneAuto = true;
-      if(fs == CW_FS && toneAuto)
+      // The search also makes the passband spectrum for the web waterfall, so
+      // it runs with the tone placed by hand too; only its result waits
+      // (Mohammad, 2 Dec: the waterfall stood still after a click)
+      if(fs == CW_FS)
       {
         for(int i = 0 ; i < n ; i++) { toneHist[toneHistPos] = buf[i]; toneHistPos = (toneHistPos + 1) % TONE_N; }
-        if((toneSince += n) >= CW_FS / 2) { toneSince = 0; newTone = toneSearch(); }
+        if((toneSince += n) >= CW_FS / 2) { toneSince = 0; newTone = toneSearch(); if(!toneAuto) newTone = 0; }
       }
       xSemaphoreTake(lock, portMAX_DELAY);
       if(newTone && abs(newTone - (int)decoder.getTone()) > 15) decoder.setTone(newTone);
@@ -762,6 +765,9 @@ void drawCwPage()
 // finder rests for a minute), and the spectrum of the filter's passband
 //
 int cwTone() { return((int)decoder.getTone()); }
+
+// R6: back to finding the note by itself (after the radio was tuned onto a signal)
+void cwToneAuto() { toneManualUntil = 0; toneAuto = true; }
 
 void cwSetTone(int hz)
 {

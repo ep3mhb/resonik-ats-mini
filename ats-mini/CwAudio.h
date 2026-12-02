@@ -45,6 +45,7 @@ uint32_t audioTimingRestarts();                      // Times the sampler fell b
 uint32_t audioAdcErrors();                           // Failed ADC reads                          // Mean deviation on GPIO11, ADC counts
 
 int cwTone();
+void cwToneAuto();
 void cwSetTone(int hz);        // R6: tone placed by hand (Web Control)
 bool cwWebSpec(String &j);     // R6: passband spectrum for the browser waterfall
 

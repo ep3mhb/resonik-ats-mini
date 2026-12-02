@@ -198,7 +198,7 @@ static void webOnEvent(AsyncWebSocket *, AsyncWebSocketClient *client, AwsEventT
       // decoder's tone moved, which did not help with a 0.5k filter:
       // Mohammad, 2 Dec). CW is received like USB: a tone fa Hz is fa - pitch
       // above the dial.
-      if(currentCmd == CMD_CWDEC) { if(hz >= 100 && hz <= 3000) tuneWanted = currentFrequency + hz - cwPitch(); }
+      if(currentCmd == CMD_CWDEC) { if(hz >= 100 && hz <= 3000) { tuneWanted = currentFrequency + hz - cwPitch(); cwToneAuto(); } }
       else if(currentCmd == CMD_DIGI) digiSetCentre(hz);
       return;
     }
