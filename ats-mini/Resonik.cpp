@@ -164,9 +164,39 @@ void beaconFollow(int8_t idx, uint16_t holdMs)
   else if(beaconHomeSet) beaconReturnAt = (millis() + holdMs) | 1;
 }
 
+// R6: on a beacon frequency in CW the receiver uses the 0.5k filter, which
+// lets in a sixth of the noise of 3.0k and so shows a weak beacon several dB
+// higher (Mohammad, 2 Dec: beacons grey with BW 3.0k). The band's own filter
+// comes back when the radio leaves the beacon frequency or CW. Choosing
+// another filter meanwhile keeps that choice. The narrow filter is not saved.
+static int8_t beaconNarrowBand = -1;     // Band whose filter was narrowed
+static int8_t beaconNarrowSaved = -1;    // Its filter index before
+static bool beaconNarrowTick()
+{
+  bool on = currentMode == CW && ibpBandAt(currentFrequency) >= 0;
+  if(beaconNarrowBand >= 0)
+  {
+    Band &nb = bands[beaconNarrowBand];
+    if(nb.bandwidthIdx != 0) { beaconNarrowBand = -1; return(false); }   // The user chose a filter
+    if(on && bandIdx == beaconNarrowBand) return(false);
+    nb.bandwidthIdx = beaconNarrowSaved;
+    bool here = bandIdx == beaconNarrowBand;
+    beaconNarrowBand = -1;
+    if(here) { bandwidthReapply(); return(true); }
+    return(false);
+  }
+  if(!on || bands[bandIdx].bandwidthIdx == 0) return(false);   // Already 0.5k
+  beaconNarrowBand = bandIdx;
+  beaconNarrowSaved = bands[bandIdx].bandwidthIdx;
+  bands[bandIdx].bandwidthIdx = 0;                              // 0.5k (ssbBandwidths[0])
+  bandwidthReapply();
+  return(true);
+}
+
 // Called from the main loop. Returns true when the screen should be redrawn.
 bool beaconTick()
 {
+  if(beaconNarrowTick()) return(true);
   // R5: following was stopped: back to where the radio was before it
   if(beaconReturnAt && beaconFollowIdx < 0 && (int32_t)(millis() - beaconReturnAt) >= 0)
   {

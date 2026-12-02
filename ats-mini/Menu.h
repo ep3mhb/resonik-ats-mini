@@ -195,6 +195,7 @@ const Step *getCurrentStep();
 const Bandwidth *getCurrentBandwidth();
 const Bandwidth *getDefaultBandwidth();
 bool setBandwidthHz(uint32_t hz);
+void bandwidthReapply();
 // Temporarily select an FM/AM band and bandwidth covering the range; restore
 // receiver settings afterward without requesting a preferences save.
 bool scanBandRange(uint32_t from, uint32_t to, uint32_t step, uint32_t bandwidth,

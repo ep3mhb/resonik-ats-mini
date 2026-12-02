@@ -976,6 +976,10 @@ static int findBandwidth(uint8_t mode, uint32_t hz)
   return -1;
 }
 
+// R6: apply the current band's filter again after its index was changed
+// directly (the beacon filter in Resonik.cpp)
+void bandwidthReapply() { setBandwidth(); }
+
 bool setBandwidthHz(uint32_t hz)
 {
   const int idx = findBandwidth(currentMode, hz);
