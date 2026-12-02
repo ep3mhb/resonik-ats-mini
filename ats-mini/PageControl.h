@@ -188,6 +188,7 @@ button.pop{margin-right:auto;margin-left:6px;padding:2px 8px;font-size:13px;bord
  <div id="mems"></div>
  <div class="row"><button id="msave">Save this station</button><a href="/memory" style="flex:1;text-align:center;padding:12px 0">Edit names</a></div></div></section>
 <section data-tab="bcn"><div class="card"><h2>NCDXF/IARU beacons <span id="bclk" style="float:right;color:var(--muted);font-weight:600"></span></h2>
+ <div id="bckw" class="hint" style="display:none;color:var(--accent);margin:0 0 8px"></div>
  <div class="bfw"><div class="bfh"><b>Follow a beacon</b><span id="bfolt"></span></div>
   <div class="bfr"><select id="bsel"></select><button id="bgo">Start</button><button id="bstop">Stop</button></div></div>
  <div class="bnds" id="bnds"></div>
@@ -276,7 +277,8 @@ function connect(){
  ws.onclose=()=>{st.textContent='offline';st.className='';setTimeout(connect,2000);};
  ws.onmessage=e=>{lastMsg=Date.now();
   if(typeof e.data==='string'){const j=JSON.parse(e.data);
-   if(j.dec||j.dg||j.sp){if(j.dec)dDecodes(j.dec);if(j.dg)dText(j.dg);if(j.sp){if(j.tn)DGC={c:j.tn,h:0};dSpec(j.sp);}if(j.fx)dFax(j.fx);if(j.sv)dSstv(j.sv);}else if(j.dgt)dtMore(j.dgt);else if(j.oa)oaGot(j);else if(j.prop){PR=j.prop;prDraw();}else if(j.p)panel(j);else if(j.bcn)beaconReport(j);else if(j.bv)bview(j.bv);else if(j.seekf)seekShow(j.seekf);else if(j.note)note(j.note);else if(j.scope)scope(j);else if(j.def){if(j.dl)dLists(j.dl);buildSets(j.def);}else if(j.v)vals(j);else if(j.mem)mems(j.mem);else status(j);return;}
+   if(j.rc!==undefined){RCS.push(j.rc-Date.now());if(RCS.length>6)RCS.shift();RCO=Math.max(...RCS);drawBeacons();}
+   else if(j.dec||j.dg||j.sp){if(j.dec)dDecodes(j.dec);if(j.dg)dText(j.dg);if(j.sp){if(j.tn)DGC={c:j.tn,h:0};dSpec(j.sp);}if(j.fx)dFax(j.fx);if(j.sv)dSstv(j.sv);}else if(j.dgt)dtMore(j.dgt);else if(j.oa)oaGot(j);else if(j.prop){PR=j.prop;prDraw();}else if(j.p)panel(j);else if(j.bcn)beaconReport(j);else if(j.bv)bview(j.bv);else if(j.seekf)seekShow(j.seekf);else if(j.note)note(j.note);else if(j.scope)scope(j);else if(j.def){if(j.dl)dLists(j.dl);buildSets(j.def);}else if(j.v)vals(j);else if(j.mem)mems(j.mem);else status(j);return;}
   const b=new Uint8Array(e.data);
   if(b[0]===1){const y=b[1],n=b[2];let o=3,p=y*320*4;
    for(let i=0;i<n*320;i++,o+=2,p+=4){const v=(b[o]<<8)|b[o+1];
@@ -612,7 +614,7 @@ const PFX=[['EP','Iran','IR'],['EQ','Iran','IR'],['A6','UAE','AE'],['A4','Oman',
 ['OH','Finland','FI'],['OG','Finland','FI'],['SM','Sweden','SE'],['SA','Sweden','SE'],['SE','Sweden','SE'],['SK','Sweden','SE'],['LA','Norway','NO'],['LB','Norway','NO'],['OZ','Denmark','DK'],['OU','Denmark','DK'],['OX','Greenland','GL'],['TF','Iceland','IS'],['ES','Estonia','EE'],['YL','Latvia','LV'],['LY','Lithuania','LT'],
 ['K','USA','US'],['W','USA','US'],['N','USA','US'],['AA','USA','US'],['AB','USA','US'],['AC','USA','US'],['AD','USA','US'],['AE','USA','US'],['AF','USA','US'],['AG','USA','US'],['AI','USA','US'],['AJ','USA','US'],['AK','USA','US'],['KH6','Hawaii','US'],['KL','Alaska','US'],['KP4','Puerto Rico','PR'],['VE','Canada','CA'],['VA','Canada','CA'],['VO','Canada','CA'],['VY','Canada','CA'],['XE','Mexico','MX'],['XF','Mexico','MX'],
 ['PY','Brazil','BR'],['PP','Brazil','BR'],['PQ','Brazil','BR'],['PR','Brazil','BR'],['PS','Brazil','BR'],['PT','Brazil','BR'],['PU','Brazil','BR'],['LU','Argentina','AR'],['LW','Argentina','AR'],['CE','Chile','CL'],['CX','Uruguay','UY'],['ZP','Paraguay','PY'],['OA','Peru','PE'],['HK','Colombia','CO'],['YV','Venezuela','VE'],['HC','Ecuador','EC'],['CP','Bolivia','BO'],['TI','Costa Rica','CR'],['HP','Panama','PA'],['CO','Cuba','CU'],['CM','Cuba','CU'],['HI','Dominican Rep.','DO'],
-['JA','Japan','JP'],['JE','Japan','JP'],['JF','Japan','JP'],['JG','Japan','JP'],['JH','Japan','JP'],['JI','Japan','JP'],['JJ','Japan','JP'],['JK','Japan','JP'],['JL','Japan','JP'],['JM','Japan','JP'],['JN','Japan','JP'],['JO','Japan','JP'],['JP','Japan','JP'],['JQ','Japan','JP'],['JR','Japan','JP'],['JS','Japan','JP'],['7J','Japan','JP'],['7K','Japan','JP'],['7L','Japan','JP'],['7M','Japan','JP'],['7N','Japan','JP'],['8J','Japan','JP'],['HL','South Korea','KR'],['DS','South Korea','KR'],['6K','South Korea','KR'],['BV','Taiwan','TW'],['BY','China','CN'],['BG','China','CN'],['BH','China','CN'],['BD','China','CN'],['BA','China','CN'],['BI','China','CN'],['VR','Hong Kong','HK'],['XX9','Macao','MO'],['HS','Thailand','TH'],['E2','Thailand','TH'],['9M','Malaysia','MY'],['9V','Singapore','SG'],['YB','Indonesia','ID'],['YC','Indonesia','ID'],['YD','Indonesia','ID'],['DU','Philippines','PH'],['DV','Philippines','PH'],['DW','Philippines','PH'],['XV','Vietnam','VN'],['3W','Vietnam','VN'],['XU','Cambodia','KH'],['S2','Bangladesh','BD'],['9N','Nepal','NP'],
+['JA','Japan','JP'],['JE','Japan','JP'],['JF','Japan','JP'],['JG','Japan','JP'],['JH','Japan','JP'],['JI','Japan','JP'],['JJ','Japan','JP'],['JK','Japan','JP'],['JL','Japan','JP'],['JM','Japan','JP'],['JN','Japan','JP'],['JO','Japan','JP'],['JP','Japan','JP'],['JQ','Japan','JP'],['JR','Japan','JP'],['JS','Japan','JP'],['7J','Japan','JP'],['7K','Japan','JP'],['7L','Japan','JP'],['7M','Japan','JP'],['7N','Japan','JP'],['8J','Japan','JP'],['HL','South Korea','KR'],['DS','South Korea','KR'],['6K','South Korea','KR'],['BV','Taiwan','TW'],['BY','China','CN'],['BG','China','CN'],['BH','China','CN'],['BD','China','CN'],['BA','China','CN'],['BI','China','CN'],['VR','Hong Kong','HK'],['XX9','Macao','MO'],['HS','Thailand','TH'],['E2','Thailand','TH'],['9M','Malaysia','MY'],['9V','Singapore','SG'],['YB','Indonesia','ID'],['YC','Indonesia','ID'],['YD','Indonesia','ID'],['YE','Indonesia','ID'],['YF','Indonesia','ID'],['YG','Indonesia','ID'],['YH','Indonesia','ID'],['PK','Indonesia','ID'],['PL','Indonesia','ID'],['PM','Indonesia','ID'],['PN','Indonesia','ID'],['PO','Indonesia','ID'],['7A','Indonesia','ID'],['7B','Indonesia','ID'],['7C','Indonesia','ID'],['7D','Indonesia','ID'],['7E','Indonesia','ID'],['7F','Indonesia','ID'],['7G','Indonesia','ID'],['7H','Indonesia','ID'],['7I','Indonesia','ID'],['8A','Indonesia','ID'],['8B','Indonesia','ID'],['8C','Indonesia','ID'],['8D','Indonesia','ID'],['8E','Indonesia','ID'],['8F','Indonesia','ID'],['8G','Indonesia','ID'],['8H','Indonesia','ID'],['8I','Indonesia','ID'],['DU','Philippines','PH'],['DV','Philippines','PH'],['DW','Philippines','PH'],['XV','Vietnam','VN'],['3W','Vietnam','VN'],['XU','Cambodia','KH'],['S2','Bangladesh','BD'],['9N','Nepal','NP'],
 ['VK','Australia','AU'],['ZL','New Zealand','NZ'],['ZS','South Africa','ZA'],['ZR','South Africa','ZA'],['ZU','South Africa','ZA'],['5Z','Kenya','KE'],['5H','Tanzania','TZ'],['5X','Uganda','UG'],['9J','Zambia','ZM'],['Z2','Zimbabwe','ZW'],['V5','Namibia','NA'],['A2','Botswana','BW'],['7Q','Malawi','MW'],['C9','Mozambique','MZ'],['5R','Madagascar','MG'],['3B8','Mauritius','MU'],['FR','Reunion','RE'],['ET','Ethiopia','ET'],['ST','Sudan','SD'],['5A','Libya','LY'],['3V','Tunisia','TN'],['7X','Algeria','DZ'],['CN','Morocco','MA'],['6W','Senegal','SN'],['9G','Ghana','GH'],['5N','Nigeria','NG'],['TJ','Cameroon','CM'],['D2','Angola','AO'],['9Q','DR Congo','CD']];
 const FLAG=c=>c?String.fromCodePoint(...[...c].map(x=>127397+x.charCodeAt(0))):'';
 function country(call){if(!call)return null;call=call.replace(/[<>]/g,'');let base=call;const p=call.split('/');
@@ -626,8 +628,10 @@ const DLOG=[];let dmapReady=false,dSlot=0;
 // R6: the decodes survive a reload of the page (a screenshot, the Status page) for this browser tab
 // R6: where to put a station on the map: the locator it sent (now or earlier), or else its country (approximate)
 const GRIDS={};let ISO2ITU=null;
+// Capitals of countries the broadcasters' table does not have
+const XGEO={KH:[11.6,104.9],CR:[9.9,-84.1],CD:[-4.3,15.3],DO:[18.5,-69.9],GL:[64.2,-51.7],LI:[47.1,9.5],MO:[22.2,113.5],MW:[-14,33.8],ME:[42.4,19.3],MK:[42,21.4],PA:[9,-79.5],ZA:[-25.7,28.2],LK:[6.9,79.9]};
 function dWhere(tr){const call=tr.cells[3].textContent,gr=tr.dataset.g||GRIDS[call];if(gr){const ll=grid2ll(gr);if(ll)return{ll,gr,ex:true};}
- if(!ISO2ITU){ISO2ITU={};for(const k in ITU)if(!ISO2ITU[ITU[k]])ISO2ITU[ITU[k]]=k;}const it=ISO2ITU[tr.dataset.c],ll=it&&ITUGEO[it];return ll?{ll,gr:'',ex:false}:null;}
+ if(!ISO2ITU){ISO2ITU={};for(const k in ITU)if(!ISO2ITU[ITU[k]])ISO2ITU[ITU[k]]=k;}const it=ISO2ITU[tr.dataset.c],ll=it&&ITUGEO[it]||XGEO[tr.dataset.c];return ll?{ll,gr:'',ex:false}:null;}
 function dRow(row,grid,al){const tr=document.createElement('tr');if(al)tr.style.background='#5b1d2b';const c=country(row[3]);if(grid&&row[3])GRIDS[row[3]]=grid;if(c)tr.dataset.c=c[2];
  tr.innerHTML='<td>'+row[0]+'</td><td>'+row[1]+'</td><td>'+row[2]+'</td><td><b>'+row[3]+'</b></td><td>'+(c?FLAG(c[2])+' '+c[1]:row[4])+'</td><td class="km" style="white-space:nowrap;color:var(--muted)"></td><td>'+String(row[5]).replace(/</g,'&lt;')+'</td>';
  if(grid)tr.dataset.g=grid;return tr;}
@@ -746,15 +750,23 @@ function dSstv(v){const box=$('dsv'),c=$('dsvc');box.style.display='';const x=c.
  $('dsvl').textContent=(svLast+1)+' / '+v.h+' lines';}
 function dFax(rows){const c=$('dfax');c.style.display='';$('dfaxsave').style.display='';const x=c.getContext('2d'),w=c.width,h=c.height,lh=2;
  rows.forEach(r=>{const im=x.getImageData(0,lh,w,h-lh);x.putImageData(im,0,0);const n=r.length;for(let i=0;i<n;i++){const v=r[i];x.fillStyle='rgb('+v+','+v+','+v+')';x.fillRect(Math.floor(i*w/n),h-lh,Math.ceil(w/n),lh);}});}
+// R6: the radio's clock, as the radio reports it every 3 seconds (the
+// largest of the last few differences: the network only ever delays them).
+// The countdown runs on it, so it ends when the radio moves; a clock more
+// than 0.7 s off this computer's is shown, with a button to set it
+let RCS=[],RCO=0,RCW='';function rnow(){return Date.now()+RCO;}
+function rcSet(){send('!clock '+(Date.now()+30));RCS=[];RCO=0;}
 function drawBeacons(){if(!document.querySelector('section[data-tab="bcn"].on'))return;
+ {const d=RCS.length>=2&&Math.abs(RCO)>=700?(RCO/1000):0,w=d?'The radio\'s clock is '+Math.abs(d).toFixed(1)+' s '+(d<0?'behind':'ahead of')+' this computer, so it reaches each beacon '+(d<0?'late':'early')+'. <button onclick="rcSet()">Set the radio\'s clock from this computer</button>':'';
+  if(w!==RCW){RCW=w;const e=$('bckw');e.innerHTML=w;e.style.display=w?'':'none';}}
  {const fi=V&&V.v?V.v[15360]-2:-1,on=fi>=0&&!!BC[fi],e=$('bfolt'),now=Date.now();let t='Not following',hot=false;
-  if(on){const u=Math.floor(now/1000),k=(Math.floor((u%180)/10)-fi+18)%18;   // k: which of its five bands, 5.. = silent
+  if(on){const u=Math.floor(rnow()/1000),k=(Math.floor((u%180)/10)-fi+18)%18;   // k: which of its five bands, 5.. = silent
    t='Following '+BC[fi][0]+' ('+BC[fi][1]+') \u00b7 '+(k<5?'on '+(BF[k]/1000).toFixed(3)+' MHz now':'back in '+((18-k)*10-u%10)+' s, waiting on 14.100 MHz');}
   else if(bMsg&&now-bMsgT<8000){t=bMsg;hot=true;}
   else if(bWait&&now-bWait<2500)t='Starting\u2026';
   e.textContent=t;e.style.color=hot?'var(--accent)':'';
   $('bstop').disabled=!on;if(on&&document.activeElement!==$('bsel'))$('bsel').value=fi;}
- const utc=Math.floor(Date.now()/1000),left=10-utc%10;
+ const utc=Math.floor(rnow()/1000),left=10-utc%10;
  $('bclk').textContent=new Date(utc*1000).toISOString().substr(11,8)+' UTC';
  // Which band is the radio on? Its heard colours are shown
  if(P){const k=BF.findIndex(f=>Math.abs(P.f-f*1000)<=1000);if(k>=0)bSel=k;}

@@ -136,6 +136,7 @@ static std::atomic<bool> netJobBusy{false};
 static void netJobStart(uint8_t jobs);
 static std::atomic<int8_t> httpTimeResult{-1};   // -1 none yet, 0 failed, 1 epoch ready
 static std::atomic<uint32_t> httpTimeEpoch{0};
+static std::atomic<uint32_t> httpTimeAtMs{0};    // R6: millis() when the reply came
 
 //
 // RESONIK R6: one NTP exchange with a round-trip correction, for the decoder
@@ -248,6 +249,7 @@ static void netJobWork(void *)
         uint32_t epoch = 0;
         bool ok = getWiFiStatus() >= 2 && httpTimeSync(&epoch);
         httpTimeEpoch = epoch;
+        httpTimeAtMs = millis();
         httpTimeResult = ok ? 1 : 0;
       }
       if(jobs & NET_JOB_NTP) quickNtpSync();
@@ -460,7 +462,9 @@ bool netTickTime()
     {
       // Result of a web time request made in the background
       int8_t result = httpTimeResult.exchange(-1);
-      if(result == 1 && clockSetEpoch(httpTimeEpoch.load()))
+      // R6: the Date header is cut to whole seconds, so on average the time
+      // is half a second later; and the main loop may take it up a while after
+      if(result == 1 && clockSetEpochMs((uint64_t)httpTimeEpoch.load() * 1000 + 500 + (millis() - httpTimeAtMs.load())))
       {
         httpTimeTried = HTTP_TIME_TRIES;   // Done for this connection
         changed = true;

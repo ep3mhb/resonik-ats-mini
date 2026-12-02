@@ -88,6 +88,8 @@ static std::atomic<int8_t> seekWanted{0};        // +1 up, -1 down
 static std::atomic<bool> scopeWanted{false};
 static std::atomic<bool> screenWanted{false};
 static std::atomic<bool> eibiWanted{false};       // R6: "Load EiBi" pressed on the On air tab     // The radio's screen: only when the page shows it
+static std::atomic<uint64_t> clockWanted{0};      // R6: "!clock <ms>": the computer's UTC time
+static std::atomic<uint32_t> clockWantedAt{0};
 static std::atomic<bool> decWanted{false};        // R5: decodes, only while the Decodes tab is shown
 static std::atomic<uint32_t> lastInputMs{0};      // R5: when the page last sent something
 static std::atomic<bool> defWanted{true};         // Settings list (on connect and on request)
@@ -201,6 +203,17 @@ static void webOnEvent(AsyncWebSocket *, AsyncWebSocketClient *client, AwsEventT
       String j;
       propagationJson(j);
       client->text(j);
+      return;
+    }
+    // R6: "!clock <ms>": set the radio's clock from the computer's (Beacons tab)
+    if(len >= 8 && !memcmp(data, "!clock ", 7))
+    {
+      char text[20];
+      size_t n = len - 7 < sizeof(text) - 1 ? len - 7 : sizeof(text) - 1;
+      memcpy(text, data + 7, n);
+      text[n] = 0;
+      uint64_t ms = strtoull(text, nullptr, 10);
+      if(ms > 1700000000000ULL) { clockWantedAt = millis(); clockWanted = ms; }
       return;
     }
     // R6: "!eibiload": download the EiBi schedule (in the main loop, as the menu does)
@@ -929,6 +942,27 @@ bool webControlTick()
   // Commands, at most a few per loop pass
   bool redraw = false;
   // R6: the On air tab's Load EiBi: the radio's screen shows the progress
+  // R6: the computer's clock for the radio, and the radio's clock for the
+  // page every 3 seconds, so its beacon countdown runs with the radio
+  {
+    uint64_t ms = clockWanted.exchange(0);
+    if(ms)
+    {
+      clockSetEpochMs(ms + (millis() - clockWantedAt.load()));
+      webControlNote("Clock", "set from this computer");
+      redraw = true;
+    }
+    static uint32_t lastClock = 0;
+    if(clockAvailable() && now - lastClock > 3000)
+    {
+      lastClock = now;
+      struct timeval tv;
+      gettimeofday(&tv, nullptr);
+      char j[40];
+      snprintf(j, sizeof(j), "{\"rc\":%llu}", (unsigned long long)tv.tv_sec * 1000 + tv.tv_usec / 1000);
+      wsSend(String(j));
+    }
+  }
   if(eibiWanted.exchange(false))
   {
     if(decoderPageOpen()) webControlNote("EiBi", "close the decoder page first");

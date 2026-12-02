@@ -423,6 +423,19 @@ bool clockUpdate()
   return(true);
 }
 
+// R6: the same, to the millisecond. The beacons change every 10 seconds and
+// FT8 needs the clock within a second; whole seconds left it up to two
+// seconds late (Mohammad, 2 Dec: beacon follow moved 2 s after the page)
+bool clockSetEpochMs(uint64_t ms)
+{
+  bool changed = !clockHasBeenSet || (uint64_t)time(NULL) / 60 != ms / 60000;
+  struct timeval tv = { (time_t)(ms / 1000), (suseconds_t)((ms % 1000) * 1000) };
+  if(settimeofday(&tv, NULL)) return(false);
+  clockHasBeenSet = true;
+  if(changed) identifyFrequency(currentFrequency);
+  return(changed);
+}
+
 bool clockSetEpoch(uint32_t epoch)
 {
   time_t now = epoch;
