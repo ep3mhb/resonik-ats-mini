@@ -19,6 +19,8 @@ static bool patchBusy = false;
 static int pendingSelection = -1;
 static uint8_t loadedSlot = 255;
 static uint8_t loadedMode = 255;
+// RESONIK R7: names of the custom sets, kept in /patch-name-N.txt
+static char patchNames[PATCH_SET_COUNT + 1][PATCH_NAME_MAX + 1] = {};
 
 struct PatchLock
 {
@@ -29,6 +31,66 @@ struct PatchLock
 static String patchPath(uint8_t slot, uint8_t mode, bool temporary = false)
 {
   return String("/patch-") + patchModeNames[mode] + "-" + String(slot) + (temporary? ".tmp" : ".bin");
+}
+
+static String patchNamePath(uint8_t slot)
+{
+  return String("/patch-name-") + String(slot) + ".txt";
+}
+
+// Letters, digits, space and - _ . + / ( ) ; up to PATCH_NAME_MAX characters
+static bool patchNameValid(const String &name)
+{
+  if(name.length() > PATCH_NAME_MAX) return false;
+  for(size_t i = 0; i < name.length(); i++)
+  {
+    char c = name[i];
+    if(!isalnum((unsigned char)c) && !strchr(" -_.+/()", c)) return false;
+  }
+  return true;
+}
+
+static void patchNameLoad(uint8_t slot)
+{
+  patchNames[slot][0] = 0;
+  File file = LittleFS.open(patchNamePath(slot), "r");
+  if(!file) return;
+  String name = file.readString();
+  file.close();
+  name.trim();
+  if(patchNameValid(name)) strlcpy(patchNames[slot], name.c_str(), sizeof(patchNames[slot]));
+}
+
+const char *patchSetName(uint8_t slot)
+{
+  if(slot > PATCH_SET_COUNT) slot = 0;
+  return slot && patchNames[slot][0]? patchNames[slot] : patchSetNames[slot];
+}
+
+bool patchesRename(uint8_t slot, const String &newName, const char *&error)
+{
+  if(!slot || slot > PATCH_SET_COUNT) { error = "Invalid patch slot."; return false; }
+  String name = newName;
+  name.trim();
+  if(!patchNameValid(name))
+  {
+    error = "Name: up to 7 letters, digits, spaces or - _ . + / ( )";
+    return false;
+  }
+  if(name == patchNames[slot]) return true;
+  bool ok;
+  if(name.isEmpty())
+    ok = !LittleFS.exists(patchNamePath(slot)) || LittleFS.remove(patchNamePath(slot));
+  else
+  {
+    File file = LittleFS.open(patchNamePath(slot), "w");
+    ok = file && file.print(name) == name.length();
+    file.close();
+  }
+  if(!ok) { error = "Could not save the name. Check free storage."; return false; }
+  PatchLock lock;
+  strlcpy(patchNames[slot], name.c_str(), sizeof(patchNames[slot]));
+  return true;
 }
 
 static bool patchRemoveFiles(uint8_t slot, bool temporary)
@@ -45,7 +107,11 @@ static bool patchRemoveFiles(uint8_t slot, bool temporary)
 void patchesInit()
 {
   patchMutex = xSemaphoreCreateMutex();
-  for(uint8_t slot = 1; slot <= PATCH_SET_COUNT; slot++) patchRemoveFiles(slot, true);
+  for(uint8_t slot = 1; slot <= PATCH_SET_COUNT; slot++)
+  {
+    patchRemoveFiles(slot, true);
+    patchNameLoad(slot);
+  }
   if(dspPatchesIdx != DSP_PATCHES_DEFAULT && !patchesModes(dspPatchesIdx))
   {
     dspPatchesIdx = DSP_PATCHES_DEFAULT;
@@ -201,6 +267,12 @@ bool patchesDelete(uint8_t slot, const char *&error)
   }
   bool ok = patchRemoveFiles(slot, false);
   if(!ok) error = "Could not delete all patches. Try again.";
+  // RESONIK R7: a deleted set loses its name too
+  else
+  {
+    LittleFS.remove(patchNamePath(slot));
+    patchNames[slot][0] = 0;
+  }
   {
     PatchLock lock;
     patchBusy = false;
@@ -243,6 +315,11 @@ bool dspPatchLoaded()
   uint8_t slot = dspPatchesIdx;
   if(slot > PATCH_SET_COUNT || (slot && !LittleFS.exists(patchPath(slot, mode)))) slot = 0;
   return(mode == loadedMode && slot == loadedSlot);
+}
+
+bool dspCustomSsbPatch()
+{
+  return(loadedMode == PATCH_SSB && loadedSlot && loadedSlot <= PATCH_SET_COUNT);
 }
 
 void loadDSPPatch(uint8_t bandwidth, bool draw)

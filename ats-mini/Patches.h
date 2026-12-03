@@ -9,6 +9,11 @@
 enum PatchMode : uint8_t { PATCH_AM, PATCH_SSB, PATCH_MODE_COUNT };
 extern const char *const patchModeNames[PATCH_MODE_COUNT];
 extern const char *const patchSetNames[PATCH_SET_COUNT + 1];
+// RESONIK R7: user name of a patch set (up to PATCH_NAME_MAX characters);
+// "Default" and "Custom N" when no name is set
+#define PATCH_NAME_MAX 7
+const char *patchSetName(uint8_t slot);
+bool patchesRename(uint8_t slot, const String &name, const char *&error);
 
 void patchesInit();
 bool patchesTick();
@@ -18,6 +23,8 @@ uint8_t patchesModes(uint8_t slot);
 bool patchesSelect(uint8_t slot);
 void loadDSPPatch(uint8_t bandwidth, bool draw = true);
 bool dspPatchLoaded();
+// RESONIK R6.1: true when an uploaded (not Default) SSB patch is in the chip
+bool dspCustomSsbPatch();
 bool patchesDelete(uint8_t slot, const char *&error);
 bool patchesRequestSelection(uint8_t slot, const char *&error);
 

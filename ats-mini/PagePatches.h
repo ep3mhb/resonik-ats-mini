@@ -25,6 +25,7 @@ static const char pagePatchSet[] PROGMEM = R"HTML(<FORM METHOD="POST" ACTION="/p
   <INPUT TYPE="HIDDEN" NAME="action" VALUE="upload">
   <TABLE COLUMNS="2">
     <TR><TH COLSPAN="2" CLASS="HEADING">{{name}}</TH></TR>
+    <TR><TD CLASS="LABEL"><LABEL FOR="patchname{{slot}}">Name</LABEL></TD><TD><INPUT TYPE="TEXT" ID="patchname{{slot}}" NAME="name" VALUE="{{custom}}" PLACEHOLDER="{{default}}" MAXLENGTH="7" SIZE="9" {{namedisabled}}><BR><SMALL>Up to 7 characters, shown on the radio; empty for &quot;{{default}}&quot;</SMALL></TD></TR>
     <TR><TD CLASS="LABEL">Installed Patches</TD><TD>{{installed}}</TD></TR>
     <TR><TD CLASS="LABEL"><LABEL FOR="patchmode{{slot}}">Mode</LABEL></TD><TD><SELECT ID="patchmode{{slot}}" NAME="mode" {{disabled}}>{{{options}}}</SELECT></TD></TR>
     <TR>
@@ -32,7 +33,7 @@ static const char pagePatchSet[] PROGMEM = R"HTML(<FORM METHOD="POST" ACTION="/p
       <TD><INPUT TYPE="FILE" ID="patchfile{{slot}}" NAME="patch" ACCEPT=".bin" {{disabled}}><BR><SMALL>One .bin file at a time; maximum size: 32 KiB</SMALL></TD>
     </TR>
     {{{delete}}}
-    <TR><TH COLSPAN="2" CLASS="HEADING"><INPUT TYPE="SUBMIT" VALUE="Save" {{disabled}}></TH></TR>
+    <TR><TH COLSPAN="2" CLASS="HEADING"><INPUT TYPE="SUBMIT" VALUE="Save" {{namedisabled}}></TH></TR>
   </TABLE>
 </FORM>
 )HTML";

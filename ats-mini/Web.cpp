@@ -1435,6 +1435,9 @@ static void webPatchesComplete(AsyncWebServerRequest *request)
     const char *error = nullptr;
     if(slot.length() != 1 || slot[0] < '0' || slot[0] > '3') error = "Invalid patch slot.";
     else if(action == "select") patchesRequestSelection(slot[0] - '0', error);
+    // RESONIK R7: Save without a file only renames the set
+    else if(action == "upload" && request->hasParam("name", true))
+      patchesRename(slot[0] - '0', request->getParam("name", true)->value(), error);
     else error = "Upload one complete .bin patch.";
     if(error) return request->send(400, "text/plain", error);
     return request->redirect("/patches");
@@ -1443,6 +1446,14 @@ static void webPatchesComplete(AsyncWebServerRequest *request)
   state->finish();
   if(state->error)
     return request->send(400, "text/plain", state->error);
+  // RESONIK R7: the name is saved with the uploaded patch
+  String slot = request->hasParam("slot", true)? request->getParam("slot", true)->value() : "";
+  if(request->hasParam("name", true) && slot.length() == 1 && slot[0] >= '1' && slot[0] <= '3')
+  {
+    const char *error = nullptr;
+    if(!patchesRename(slot[0] - '0', request->getParam("name", true)->value(), error))
+      return request->send(400, "text/plain", error);
+  }
   request->redirect("/patches");
 }
 
@@ -1461,7 +1472,7 @@ static void webPatchesPage(AsyncWebServerRequest *request)
       {
         if(slot && !patchesModes(slot)) continue;
         pageAppend(out, pagePatchOption, {
-          {"value", String(slot)}, {"selected", slot == selected? "SELECTED" : ""}, {"label", patchSetNames[slot]}
+          {"value", String(slot)}, {"selected", slot == selected? "SELECTED" : ""}, {"label", patchSetName(slot)}
         });
       }
     }},
@@ -1477,8 +1488,12 @@ static void webPatchesPage(AsyncWebServerRequest *request)
           installed += patchModeNames[mode];
           installed += (modes & (1U << mode))? ": uploaded" : ": Default";
         }
+        const char *name = patchSetName(slot);
+        bool custom = strcmp(name, patchSetNames[slot]);
+        String heading = custom? String(name) + " (" + patchSetNames[slot] + ")" : String(name);
         pageAppend(out, pagePatchSet, {
-          {"slot", String(slot)}, {"name", patchSetNames[slot]}, {"installed", installed}, {"disabled", disabled}
+          {"slot", String(slot)}, {"name", heading}, {"installed", installed}, {"disabled", disabled},
+          {"custom", custom? name : ""}, {"default", patchSetNames[slot]}, {"namedisabled", busy? "DISABLED" : ""}
         }, {
           {"options", [](String &out) {
             for(uint8_t mode = 0; mode < PATCH_MODE_COUNT; mode++)

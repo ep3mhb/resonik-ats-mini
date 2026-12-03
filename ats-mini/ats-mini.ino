@@ -562,7 +562,18 @@ bool updateFrequency(int64_t newFreq, bool wrap)
 
   uint16_t receiverFreq = getReceiverFrequency(newFreq);
   bool carrierChanged = !isSSB() || receiverFreq != getReceiverFrequency(currentFrequency);
-  if(carrierChanged && !rx.setFrequencyConfirmed(receiverFreq)) return false;
+  // RESONIK R6.1 (GitHub #6): uploaded SSB patches such as NeekeetosNee's V2
+  // keep the audio running while the chip retunes, so the carrier step every
+  // 28 kHz chirped and the AGC reset made the noise "breathe". Mute the chip
+  // for that moment and leave the AGC alone. Default patch: as before.
+  bool customSsb = isSSB() && carrierChanged && dspCustomSsbPatch();
+  bool quiet = customSsb && !muteOn(MUTE_TEMP, 2);
+  if(quiet) rx.setAudioMute(true);
+  if(carrierChanged && !rx.setFrequencyConfirmed(receiverFreq))
+  {
+    if(quiet) rx.setAudioMute(false);
+    return false;
+  }
 
   currentFrequency = isSSB()? newFreq : freqToHz(receiverFreq, currentMode);
   // SSB: set the BFO straight after the carrier change, so the chip has the
@@ -571,7 +582,13 @@ bool updateFrequency(int64_t newFreq, bool wrap)
   if(isSSB())
   {
     applyBFO();
-    if(carrierChanged) doAgc(0);
+    if(carrierChanged && !customSsb) doAgc(0);
+  }
+  if(quiet)
+  {
+    // Let the patch's filters settle on the new carrier before unmuting
+    delay(SSB_RETUNE_MUTE_MS);
+    rx.setAudioMute(false);
   }
   band->currentFreq = currentFrequency;
   return true;

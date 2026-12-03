@@ -3046,12 +3046,12 @@ static void drawDspPatches(int x, int y, int sx)
     uint8_t slot = slots[item];
     if(i == 0)
     {
-      drawZoomedMenu(patchSetNames[slot]);
+      drawZoomedMenu(patchSetName(slot));
       spr.setTextColor(TH.menu_hl_text, TH.menu_hl_bg);
     }
     else spr.setTextColor(TH.menu_item);
     spr.setTextDatum(MC_DATUM);
-    spr.drawString(patchSetNames[slot], 40+x+(sx/2), 64+y+(i*16), FONT_SMALL);
+    spr.drawString(patchSetName(slot), 40+x+(sx/2), 64+y+(i*16), FONT_SMALL);
   }
 }
 
