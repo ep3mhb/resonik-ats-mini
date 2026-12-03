@@ -384,12 +384,13 @@ void loadDSPPatch(uint8_t bandwidth, bool draw)
 
   if(mode == PATCH_SSB)
   {
-    if(draw) drawMessage("Loading SSB");
+    // R6.1: the set's own name, so the user sees which patch is loading
+    if(draw) drawMessage((String("Loading ") + patchSetName(content? slot : 0)).c_str());
     rx.loadPatch(content? content : ssb_patch_content, content? size : sizeof(ssb_patch_content), bandwidth);
   }
   else if(content)
   {
-    if(draw) drawMessage("Loading AM");
+    if(draw) drawMessage((String("Loading ") + patchSetName(slot)).c_str());
     rx.loadAMPatch(content, size);
   }
   else if(mode == PATCH_AM && loadedMode == PATCH_AM && loadedSlot != 0 && loadedSlot != 255)
