@@ -398,10 +398,14 @@ uint16_t getReceiverFrequency(uint32_t freq)
   if(isSSB())
   {
     const Band *band = getCurrentBand();
-    const uint32_t spacing = 2 * MAX_BFO;
+    // R6.1: an uploaded SSB patch (V2) changed the sound level across the
+    // +-14 kHz BFO range (Mohammad, 3 Dec): a smaller range for it, the
+    // retunes are muted
+    const uint32_t half = dspCustomSsbPatch()? SSB_PATCH_BFO : MAX_BFO;
+    const uint32_t spacing = 2 * half;
     // CW: the display shows the signal; listen cwPitch() below it to hear the tone
     if(currentMode == CW) freq -= cwPitch();
-    freq = ((freq + MAX_BFO) / spacing) * spacing;
+    freq = ((freq + half) / spacing) * spacing;
     freq = constrain(freq, band->minimumFreq, band->maximumFreq);
   }
   return freqFromHz(freq, currentMode);

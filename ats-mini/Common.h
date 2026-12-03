@@ -119,6 +119,7 @@ static constexpr const lgfx::IFont* FONT_DIGITS  = &lgfx::fonts::Font7;  // 48px
 
 // BFO and Calibration limits (MAX_BFO + MAX_CAL <= 16000)
 #define MAX_BFO       14000  // Maximum SSB offset from the receiver frequency, in Hz
+#define SSB_PATCH_BFO 5000     // RESONIK R6.1: BFO range with an uploaded SSB patch
 #define SSB_RETUNE_MUTE_MS 30  // RESONIK R6.1: mute while an uploaded SSB patch retunes
 #define MAX_CAL       2000   // Maximum range for currentCAL = +/- MAX_CAL
 
