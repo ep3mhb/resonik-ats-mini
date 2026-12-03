@@ -398,14 +398,12 @@ uint16_t getReceiverFrequency(uint32_t freq)
   if(isSSB())
   {
     const Band *band = getCurrentBand();
-    // R6.1: an uploaded SSB patch (V2) changed the sound level across the
-    // +-14 kHz BFO range (Mohammad, 3 Dec): a smaller range for it, the
-    // retunes are muted
-    const uint32_t half = dspCustomSsbPatch()? SSB_PATCH_BFO : MAX_BFO;
-    const uint32_t spacing = 2 * half;
+    // R7: a +-5 kHz range for uploaded patches was tried (3 Dec) and did not
+    // stop V2's level drift, which comes from the patch itself
+    const uint32_t spacing = 2 * MAX_BFO;
     // CW: the display shows the signal; listen cwPitch() below it to hear the tone
     if(currentMode == CW) freq -= cwPitch();
-    freq = ((freq + half) / spacing) * spacing;
+    freq = ((freq + MAX_BFO) / spacing) * spacing;
     freq = constrain(freq, band->minimumFreq, band->maximumFreq);
   }
   return freqFromHz(freq, currentMode);
@@ -566,7 +564,7 @@ bool updateFrequency(int64_t newFreq, bool wrap)
 
   uint16_t receiverFreq = getReceiverFrequency(newFreq);
   bool carrierChanged = !isSSB() || receiverFreq != getReceiverFrequency(currentFrequency);
-  // RESONIK R6.1 (GitHub #6): uploaded SSB patches such as NeekeetosNee's V2
+  // RESONIK R7 (GitHub #6): uploaded SSB patches such as NeekeetosNee's V2
   // keep the audio running while the chip retunes, so the carrier step every
   // 28 kHz chirped and the AGC reset made the noise "breathe". Mute the chip
   // for that moment and leave the AGC alone. Default patch: as before.

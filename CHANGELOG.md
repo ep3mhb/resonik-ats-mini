@@ -4,6 +4,31 @@ RESONIK edition: <https://resonik.mikroutik.com> · Upstream user manual: <https
 
 <!-- towncrier release notes start -->
 
+## 2.48-r7 (2026-12-03)
+
+RESONIK edition, R7: DSP patch sets you can name and choose from Web Control, decoders that always run on the Default patch, and quieter SSB tuning with uploaded patches (GitHub #6). Update over Wi-Fi: Menu → System → Update FW, or the Install button on https://resonik.mikroutik.com. Settings, memories and uploaded patches are kept.
+
+Uploaded DSP patches (such as the experimental V1 and V2 patches shared in ats-mini discussion #377) are made by other people and are not supported by RESONIK. With the V2 SSB patch, FT8 decoded nothing on a V4B and weak signals were harder to hear; use Default for the best results.
+
+
+### Added
+
+- **Patch set names**: on the Patches web page, each Custom set has a **Name** of up to 7 characters (letters, digits, spaces and - _ . + / ( )). The name shows on the radio in Menu → System → DSP Patches, in Web Control and in the loading message. Leave it empty for "Custom 1" to "Custom 3". Save without a file to rename a set, also the active one; deleting a set removes its name.
+- **Web Control → Settings → Receiver → DSP patches**: choose Default or one of your patch sets from the browser; empty sets are marked "(empty)".
+- **Loading message with the patch's name**: the radio shows "Loading" and the name of the patch it loads (for example "Loading Default" or "Loading SSB V2"); the box widens to fit a longer name.
+
+
+### Changed
+
+- **Decoders always use the Default patch**: FT8/FT4/FT2, CW, RTTY, NAVTEX, PSK31, WEFAX, SSTV and the CW strip switch to the Default DSP patch while they run, and your chosen patch comes back when you close them. An uploaded patch gave no FT8 decodes in a test on a V4B.
+- **Choosing a patch set while in SSB** now loads it at once; before, it took effect only after a change to AM or FM.
+
+
+### Fixed
+
+- **SSB tuning with an uploaded patch** ([#6](https://github.com/ep3mhb/resonik-ats-mini/issues/6)): no more chirp every 28 kHz and no AGC reset at that point. With patches such as V2, which keep the sound on while the chip retunes, the radio now mutes for 30 ms around the retune. The sound level can still drift with V2; that comes from the patch.
+
+
 ## 2.48-r6 (2026-12-03)
 
 RESONIK edition, Phase 6: maps, propagation and images. On Air (the broadcasters on the air now), your locator on the radio, propagation with a Kp forecast, SSTV pictures, FT2, FT8 Hop and an FT8 clock that corrects itself, a CW decoder that finds the note, a QR code for Web Control, a cleaner waterfall with distances on the Decodes map, and ats-mini 2.48. Update over Wi-Fi: Menu → System → Update FW, or the Install button on https://resonik.mikroutik.com. Settings and memories are kept; load EiBi once again to see the countries in On Air.

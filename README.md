@@ -15,13 +15,23 @@ adding features for shortwave listeners and radio amateurs.
 > **Based on ats-mini 2.48.** The "commits behind" count that GitHub shows above comes from upstream's history rewrite,
 > not from missing changes: the ats-mini 2.47 and 2.48 changes are in RESONIK.
 
-> **Latest release: [v2.48-r6](https://github.com/ep3mhb/resonik-ats-mini/releases/latest)** (R6, 3 December 2026).
+> **Latest release: [v2.48-r7](https://github.com/ep3mhb/resonik-ats-mini/releases/latest)** (R7, 3 December 2026).
 
 Website, browser installer and manual: **<https://resonik.mikroutik.com>**
 
 What is coming in each release: [roadmap (PDF)](website/resonik-roadmap.pdf) · [نقشه‌ی راه فارسی (PDF)](website/resonik-roadmap-fa.pdf) · [خارطة الطريق بالعربية (PDF)](website/resonik-roadmap-ar.pdf), source in `docs/roadmap/`.
 
-## What v2.48-r6 adds
+## What v2.48-r7 adds
+
+- **DSP patch sets with names** (up to 7 characters, on the Patches web page), shown on the radio, in Web Control and
+  in the loading message ("Loading SSB V2")
+- **Choose the DSP patch in Web Control** (Settings → Receiver → DSP patches)
+- **Decoders always run on the Default patch**; your chosen patch comes back when you close them
+- **Quieter SSB tuning with uploaded patches**: no chirp every 28 kHz ([#6](https://github.com/ep3mhb/resonik-ats-mini/issues/6))
+- Uploaded patches (such as V1/V2 from ats-mini discussion #377) are experimental, made by others and **not supported**
+- Manuals (English, Persian, Arabic): a DSP patches section
+
+## Also included (from v2.48-r6)
 
 - **On Air** (Menu → Ham & SWL → On Air): the broadcasters on the air now, from the EiBi schedule, click to tune; in Web
   Control an **On air** tab with flags, filters, distance and direction from your locator
@@ -114,7 +124,7 @@ The `lilygo-t-embed` variant is only for the LILYGO T-Embed SI4732.
 - **In the browser:** <https://resonik.mikroutik.com>, Install button (Chrome or Edge on a computer).
 - **From a RESONIK version:** Menu → System → Update FW (on r1: Settings → Update FW).
 - **From the official ats-mini firmware:** by USB, once; after that, Settings → Update FW works.
-- **By USB:** download `resonik-ats-mini-v2.48-r6-ospi.zip` (or `-qspi`) from the release, unzip, and flash with
+- **By USB:** download `resonik-ats-mini-v2.48-r7-ospi.zip` (or `-qspi`) from the release, unzip, and flash with
   esptool-js / esptool as described in the upstream [flashing guide](https://esp32-si4732.github.io/ats-mini/flash.html):
   `ats-mini.ino.bootloader.bin` at 0x0, `ats-mini.ino.partitions.bin` at 0x8000, `boot_app0.bin` at 0xe000 and
   `ats-mini.ino.bin` at 0x10000. Your settings are kept.

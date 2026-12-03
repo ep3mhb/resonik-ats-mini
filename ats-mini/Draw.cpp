@@ -108,7 +108,7 @@ void drawZoomedMenu(const char *text, bool force)
 {
   if (!zoomMenu && !force) return;
 
-  // R6.1: the box grows (centred) for a longer text, such as
+  // R7: the box grows (centred) for a longer text, such as
   // "Loading SSB V2" with a user's patch name; 154 px as before otherwise
   int center = RDS_OFFSET_X + 5;
   int w = max(154, (int)spr.textWidth(text, FONT_LARGE) + 16);

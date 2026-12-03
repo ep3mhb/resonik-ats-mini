@@ -23,12 +23,12 @@ uint8_t patchesModes(uint8_t slot);
 bool patchesSelect(uint8_t slot);
 void loadDSPPatch(uint8_t bandwidth, bool draw = true);
 bool dspPatchLoaded();
-// RESONIK R6.1: true when an uploaded (not Default) SSB patch is in the chip
+// RESONIK R7: true when an uploaded (not Default) SSB patch is in the chip
 bool dspCustomSsbPatch();
-// RESONIK R6.1: decoders (FT8/FT4, CW, Digital, SSTV, CW strip) need the
+// RESONIK R7: decoders (FT8/FT4, CW, Digital, SSTV, CW strip) need the
 // Default patch; on = a decoder is running, off = back to the chosen set
 void patchesDecoderDefault(bool on);
-// R6.1: true when the patch for this mode (AM/SSB) is not the one in the chip
+// R7: true when the patch for this mode (AM/SSB) is not the one in the chip
 bool dspPatchNeedsLoad(uint8_t mode);
 bool patchesDelete(uint8_t slot, const char *&error);
 bool patchesRequestSelection(uint8_t slot, const char *&error);

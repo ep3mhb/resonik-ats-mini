@@ -530,7 +530,7 @@ bool cwAudioTick()
     netInit(wifiModeIdx);
   }
 
-  // R6.1: the decoders run on the Default DSP patch (an uploaded one such as
+  // R7: the decoders run on the Default DSP patch (an uploaded one such as
   // V2 comes back when they close)
   patchesDecoderDefault(page || cwStripShown());
 

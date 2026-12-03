@@ -33,7 +33,7 @@ static constexpr const lgfx::IFont* FONT_DIGITS  = &lgfx::fonts::Font7;  // 48px
 #define AUTHORS_LINE6  "Fork work: epiHATR, jokubasver, mattafaak"
 
 #define VER_APP        248  // Upstream ats-mini version this edition is based on
-#define VER_RESONIK      6  // RESONIK release number on top of VER_APP (v2.48-r6)
+#define VER_RESONIK      7  // RESONIK release number on top of VER_APP (v2.48-r7)
 #define VER_FULL       (VER_APP * 100 + VER_RESONIK)  // Used for OTA version comparison
 #define VER_PRERELEASE   0  // 1 in beta/rc builds (set by the build workflow): the release with the same number is newer (GitHub #3)
 #define VER_BUILD        ""  // The commit a build was made from, seven characters (set by the build workflow); empty when built by hand
@@ -119,8 +119,7 @@ static constexpr const lgfx::IFont* FONT_DIGITS  = &lgfx::fonts::Font7;  // 48px
 
 // BFO and Calibration limits (MAX_BFO + MAX_CAL <= 16000)
 #define MAX_BFO       14000  // Maximum SSB offset from the receiver frequency, in Hz
-#define SSB_PATCH_BFO 5000     // RESONIK R6.1: BFO range with an uploaded SSB patch
-#define SSB_RETUNE_MUTE_MS 30  // RESONIK R6.1: mute while an uploaded SSB patch retunes
+#define SSB_RETUNE_MUTE_MS 30  // RESONIK R7: mute while an uploaded SSB patch retunes
 #define MAX_CAL       2000   // Maximum range for currentCAL = +/- MAX_CAL
 
 // Network connection modes

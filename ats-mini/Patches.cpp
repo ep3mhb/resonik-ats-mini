@@ -19,7 +19,7 @@ static bool patchBusy = false;
 static int pendingSelection = -1;
 static uint8_t loadedSlot = 255;
 static uint8_t loadedMode = 255;
-static bool decoderDefault = false;   // R6.1: see patchesDecoderDefault()
+static bool decoderDefault = false;   // R7: see patchesDecoderDefault()
 // RESONIK R7: names of the custom sets, kept in /patch-name-N.txt
 static char patchNames[PATCH_SET_COUNT + 1][PATCH_NAME_MAX + 1] = {};
 
@@ -306,7 +306,7 @@ bool patchesTick()
   return true;
 }
 
-// R6.1: the patch set for AM or SSB now: Default while a decoder runs
+// R7: the patch set for AM or SSB now: Default while a decoder runs
 static uint8_t dspWantedSlot(uint8_t patchMode)
 {
   uint8_t slot = decoderDefault? 0 : dspPatchesIdx;
@@ -325,7 +325,7 @@ bool dspPatchLoaded()
   return(mode == loadedMode && slot == loadedSlot);
 }
 
-// RESONIK R6.1: an uploaded patch (NeekeetosNee V2) gave no FT8 decodes on
+// RESONIK R7: an uploaded patch (NeekeetosNee V2) gave no FT8 decodes on
 // Mohammad's V4B (3 Dec), though the waterfall showed the signals; the
 // decoders run on the Default patch while they are open
 bool dspPatchNeedsLoad(uint8_t mode)
@@ -384,7 +384,7 @@ void loadDSPPatch(uint8_t bandwidth, bool draw)
 
   if(mode == PATCH_SSB)
   {
-    // R6.1: the set's own name, so the user sees which patch is loading
+    // R7: the set's own name, so the user sees which patch is loading
     if(draw) drawMessage((String("Loading ") + patchSetName(content? slot : 0)).c_str());
     rx.loadPatch(content? content : ssb_patch_content, content? size : sizeof(ssb_patch_content), bandwidth);
   }

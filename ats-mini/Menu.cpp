@@ -2279,7 +2279,7 @@ void selectBand(uint8_t idx, bool drawLoadingPatch)
   uint8_t newMode = bands[newIdx].bandMode;
   bool ssbNow = currentMode == LSB || currentMode == USB || currentMode == CW;
   bool ssbNext = newMode == LSB || newMode == USB || newMode == CW;
-  // R6.1: not when another DSP patch must be loaded (decoder pages, a new
+  // R7: not when another DSP patch must be loaded (decoder pages, a new
   // patch set chosen in SSB): that needs the full setup below
   if(ssbNow && ssbNext && !dspPatchNeedsLoad(newMode))
   {
@@ -3901,7 +3901,7 @@ void webMenuDef(String &j)
   wjItem(j, CMD_AGC, "Receiver", "AGC / attenuator", "a"); j += '}';   // Range changes with the mode
   wjItem(j, CMD_AUTOATT, "Receiver", "Auto attenuation", "l"); j += ",\"o\":"; wjList(j, autoAttDesc, ITEM_COUNT(autoAttDesc)); j += '}';
   {
-    // RESONIK R6.1: the active patch set, by the names given on the Patches page
+    // RESONIK R7: the active patch set, by the names given on the Patches page
     static char patchLabels[PATCH_SET_COUNT + 1][24];
     const char *pl[PATCH_SET_COUNT + 1];
     for(uint8_t slot = 0; slot <= PATCH_SET_COUNT; slot++)
