@@ -812,6 +812,14 @@ table.subj td { font-size: 8.6pt; padding: 1.2mm 2mm; width: 25%; }
     <li>A long station name from the EiBi schedule now ends in <b>…</b> on the main screen, instead of being cut at the edge.</li>
     <li>The decoders' text gets a frequency mark when you retune (sections 17 and 24).</li>
   </ul>
+  <h3>DSP patches: Default and uploaded patches <span class="tag r6" style="font-size:8pt">R6.1</span></h3>
+  <p>The radio's SSB comes from a patch that RESONIK loads into the SI4732 chip. RESONIK has one built in, <b>Default</b>, and every RESONIK feature is made and tested with it. On the <b>Patches</b> web page you can also upload up to three other patch sets (Custom 1 to 3), give each a name of up to 7 characters, and choose one in <span class="ui">Menu → System → DSP Patches</span> or in Web Control (Settings → Receiver).</p>
+  <div class="note"><b>RESONIK does not support uploaded patches.</b> They are experimental files made by other people, for example the V1 and V2 patches by NeekeetosNee shared in ats-mini discussion #377. They come as binary files only: as far as we know, no source code and no licence are published with them, and RESONIK does not include them. With the V2 SSB patch on a V4B, FT8 decoded nothing and weak signals were harder to hear (test of 3 December 2026). Use them at your own risk, and go back to <b>Default</b> if anything behaves strangely.</div>
+  <ul>
+    <li>The decoders (FT8/FT4, CW, RTTY, NAVTEX, PSK31, WEFAX, SSTV and the CW strip) always run on the Default patch. Your chosen patch comes back when you close them; the radio shows <b>Loading SSB</b> for about a second.</li>
+    <li>With an uploaded SSB patch, RESONIK mutes the sound for a moment every 28 kHz, while it retunes the chip, so tuning stays quiet.</li>
+    <li>To go back: <span class="ui">Menu → System → DSP Patches → Default</span>. A factory reset also removes the uploaded patches.</li>
+  </ul>
 </section>
 
 <!-- 31 -->
@@ -840,6 +848,7 @@ table.subj td { font-size: 8.6pt; padding: 1.2mm 2mm; width: 25%; }
     <tr><td>Propagation shows an error</td><td>The page says why: connect Wi-Fi, set the clock (section 7), or click to try again later</td></tr>
     <tr><td>On Air is empty or shows no countries</td><td>Set the clock and load EiBi again (section 14)</td></tr>
     <tr><td>The radio's web page does not open</td><td>The address is at the top of <span class="ui">Menu → System → Wi-Fi</span>; the phone or computer must be on the same network</td></tr>
+    <tr><td>Weak signals are hard to hear, or a decoder stays silent, after uploading a DSP patch</td><td><span class="ui">Menu → System → DSP Patches → Default</span>; uploaded patches are not supported (section 30)</td></tr>
   </table>
 
 </section>

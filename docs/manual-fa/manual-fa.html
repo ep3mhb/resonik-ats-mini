@@ -809,6 +809,14 @@ table.subj td { font-size: 8.6pt; padding: 1.2mm 2mm; width: 25%; }
     <li>نام بلند ایستگاه از برنامه‌ی <bdi>EiBi</bdi> اکنون در صفحه‌ی اصلی با <bdi>…</bdi> تمام می‌شود، به جای این‌که در لبه‌ی صفحه بریده شود.</li>
     <li>متن دیکودرها پس از تغییر فرکانس یک علامت فرکانس می‌گیرد (بخش‌های ۱۷ و ۲۴).</li>
   </ul>
+  <h3>پچ‌های <bdi>DSP</bdi>: پیش‌فرض و پچ‌های بارگذاری‌شده <span class="tag r6" style="font-size:8pt"><bdi>R6.1</bdi></span></h3>
+  <p>صدای <bdi>SSB</bdi> رادیو از پچی می‌آید که <bdi>RESONIK</bdi> در تراشه‌ی <bdi>SI4732</bdi> بار می‌کند. یک پچ در <bdi>RESONIK</bdi> ساخته شده، <bdi>Default</bdi>، و همه‌ی امکانات <bdi>RESONIK</bdi> با همین پچ ساخته و آزمایش شده‌اند. در صفحه‌ی وب <bdi>Patches</bdi> می‌توانید تا سه مجموعه پچ دیگر هم بارگذاری کنید (<bdi>Custom 1</bdi> تا <bdi>3</bdi>)، برای هرکدام نامی تا ۷ حرف بگذارید و یکی را در <span class="ui"><bdi>Menu</bdi> ← <bdi>System</bdi> ← <bdi>DSP Patches</bdi></span> یا در <bdi>Web Control</bdi> (<bdi>Settings</bdi> ← <bdi>Receiver</bdi>) انتخاب کنید.</p>
+  <div class="note"><b><bdi>RESONIK</bdi> از پچ‌های بارگذاری‌شده پشتیبانی نمی‌کند.</b> این‌ها فایل‌های آزمایشی ساخته‌ی دیگران هستند، مثلاً پچ‌های <bdi>V1</bdi> و <bdi>V2</bdi> از <bdi>NeekeetosNee</bdi> که در بحث شماره‌ی <bdi>#377</bdi> پروژه‌ی <bdi>ats-mini</bdi> منتشر شده‌اند. فقط به صورت فایل دودویی هستند: تا جایی که می‌دانیم، نه کد منبع و نه مجوزی همراهشان منتشر نشده و <bdi>RESONIK</bdi> آن‌ها را در خود ندارد. با پچ <bdi>SSB</bdi> نسخه‌ی <bdi>V2</bdi> روی <bdi>V4B</bdi>، دیکودر <bdi>FT8</bdi> هیچ چیزی دیکود نکرد و سیگنال‌های ضعیف سخت‌تر شنیده شدند (آزمایش ۳ دسامبر ۲۰۲۶). مسئولیت استفاده با خودتان است؛ اگر چیزی عجیب رفتار کرد، به <b><bdi>Default</bdi></b> برگردید.</div>
+  <ul>
+    <li>دیکودرها (<bdi>FT8/FT4</bdi>، <bdi>CW</bdi>، <bdi>RTTY</bdi>، <bdi>NAVTEX</bdi>، <bdi>PSK31</bdi>، <bdi>WEFAX</bdi>، <bdi>SSTV</bdi> و نوار <bdi>CW</bdi>) همیشه با پچ <bdi>Default</bdi> کار می‌کنند. با بستن آن‌ها پچ انتخابی شما برمی‌گردد؛ رادیو حدود یک ثانیه <b><bdi>Loading SSB</bdi></b> نشان می‌دهد.</li>
+    <li>با پچ <bdi>SSB</bdi> بارگذاری‌شده، <bdi>RESONIK</bdi> هر ۲۸ کیلوهرتز، هنگامی که تراشه را دوباره تنظیم می‌کند، صدا را لحظه‌ای قطع می‌کند تا تنظیم بی‌صدا بماند.</li>
+    <li>برای برگشت: <span class="ui"><bdi>Menu</bdi> ← <bdi>System</bdi> ← <bdi>DSP Patches</bdi> ← <bdi>Default</bdi></span>. بازگشت به تنظیمات کارخانه هم پچ‌های بارگذاری‌شده را پاک می‌کند.</li>
+  </ul>
 </section>
 
 <!-- 31 -->
@@ -834,6 +842,7 @@ table.subj td { font-size: 8.6pt; padding: 1.2mm 2mm; width: 25%; }
     <tr><td>یک دیکودر <bdi>No signal</bdi> نشان می‌دهد</td><td>آن‌جا چیزی دریافت نمی‌شود: سیگنال‌های بخش ۲۶ را امتحان کنید، اول <bdi>FT8</bdi></td></tr>
     <tr><td>رادیو خودبه‌خود دوباره راه افتاد</td><td>خط <bdi>Last restart</bdi> را در صفحه‌ی <bdi>Status</bdi> وب رادیو یادداشت کنید (بخش ۲۷)</td></tr>
     <tr><td><bdi>FT8</bdi> چیزی دیکود نمی‌کند</td><td>باند دیگری را امتحان کنید (۲۰ یا ۱۰ متر در روز، ۴۰ متر در شب)؛ رادیو را کنار پنجره ببرید و شارژر را جدا کنید</td></tr>
+    <tr><td>پس از بارگذاری پچ <bdi>DSP</bdi>، سیگنال‌های ضعیف سخت شنیده می‌شوند یا دیکودر چیزی نشان نمی‌دهد</td><td><span class="ui"><bdi>Menu</bdi> ← <bdi>System</bdi> ← <bdi>DSP Patches</bdi> ← <bdi>Default</bdi></span>؛ پچ‌های بارگذاری‌شده پشتیبانی نمی‌شوند (بخش ۳۰)</td></tr>
   </table>
 </section>
 

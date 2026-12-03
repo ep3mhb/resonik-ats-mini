@@ -823,6 +823,14 @@ table.subj td { font-size: 8.6pt; padding: 1.2mm 2mm; width: 25%; }
     <li>اسم المحطة الطويل من جدول <bdi>EiBi</bdi> ينتهي الآن بـ <bdi>…</bdi> على الشاشة الرئيسية بدل أن يُقطع عند حافّتها.</li>
     <li>يحصل نص مفكّكات الترميز على علامة تردد بعد إعادة التوليف (القسمان 17 و24).</li>
   </ul>
+  <h3>رقع <bdi>DSP</bdi>: الافتراضية والرقع المرفوعة <span class="tag r6" style="font-size:8pt"><bdi>R6.1</bdi></span></h3>
+  <p>يأتي <bdi>SSB</bdi> في الراديو من رقعة يحمّلها <bdi>RESONIK</bdi> في شريحة <bdi>SI4732</bdi>. في <bdi>RESONIK</bdi> رقعة مدمجة واحدة، <bdi>Default</bdi>، وكل ميزات <bdi>RESONIK</bdi> صُنعت واختُبرت بها. في صفحة الويب <bdi>Patches</bdi> يمكنك أيضًا رفع حتى ثلاث مجموعات رقع أخرى (<bdi>Custom 1</bdi> إلى <bdi>3</bdi>)، وإعطاء كل منها اسمًا حتى 7 أحرف، واختيار واحدة في <span class="ui"><bdi>Menu</bdi> ← <bdi>System</bdi> ← <bdi>DSP Patches</bdi></span> أو في <bdi>Web Control</bdi> (<bdi>Settings</bdi> ← <bdi>Receiver</bdi>).</p>
+  <div class="note"><b>لا يدعم <bdi>RESONIK</bdi> الرقع المرفوعة.</b> إنها ملفات تجريبية صنعها آخرون، مثل رقعتَي <bdi>V1</bdi> و<bdi>V2</bdi> من <bdi>NeekeetosNee</bdi> المنشورتين في النقاش رقم <bdi>#377</bdi> لمشروع <bdi>ats-mini</bdi>. تأتي كملفات ثنائية فقط: على حد علمنا لم يُنشر معها أي كود مصدري ولا ترخيص، ولا يتضمّنها <bdi>RESONIK</bdi>. مع رقعة <bdi>SSB</bdi> الإصدار <bdi>V2</bdi> على <bdi>V4B</bdi> لم يفكّ <bdi>FT8</bdi> أي شيء وصارت الإشارات الضعيفة أصعب سماعًا (اختبار 3 ديسمبر 2026). استخدامها على مسؤوليتك، وارجع إلى <b><bdi>Default</bdi></b> إذا تصرّف شيء بغرابة.</div>
+  <ul>
+    <li>تعمل مفكّكات الترميز (<bdi>FT8/FT4</bdi> و<bdi>CW</bdi> و<bdi>RTTY</bdi> و<bdi>NAVTEX</bdi> و<bdi>PSK31</bdi> و<bdi>WEFAX</bdi> و<bdi>SSTV</bdi> وشريط <bdi>CW</bdi>) دائمًا على رقعة <bdi>Default</bdi>. تعود رقعتك المختارة عند إغلاقها؛ ويعرض الراديو <b><bdi>Loading SSB</bdi></b> نحو ثانية.</li>
+    <li>مع رقعة <bdi>SSB</bdi> مرفوعة، يكتم <bdi>RESONIK</bdi> الصوت لحظة كل 28 كيلوهرتز أثناء إعادة توليف الشريحة، فيبقى التوليف هادئًا.</li>
+    <li>للعودة: <span class="ui"><bdi>Menu</bdi> ← <bdi>System</bdi> ← <bdi>DSP Patches</bdi> ← <bdi>Default</bdi></span>. وإعادة ضبط المصنع تحذف الرقع المرفوعة أيضًا.</li>
+  </ul>
 </section>
 
 <!-- 31 -->
@@ -849,6 +857,7 @@ table.subj td { font-size: 8.6pt; padding: 1.2mm 2mm; width: 25%; }
     <tr><td>أعاد الراديو تشغيل نفسه</td><td>دوّن <b><bdi>Last restart</bdi></b> في صفحة الويب <bdi>Status</bdi> (القسم 27)</td></tr>
     <tr><td><bdi>FT8</bdi> لا يفكّ شيئًا</td><td>جرّب نطاقًا آخر (<bdi>20</bdi> أو <bdi>10&nbsp;m</bdi> نهارًا، و<bdi>40&nbsp;m</bdi> ليلًا)؛ وخذ الراديو إلى نافذة وانزع الشاحن</td></tr>
     <tr><td>صفحة الويب للراديو لا تُفتح</td><td>العنوان في أعلى <span class="ui"><bdi>Menu</bdi> ← <bdi>System</bdi> ← <bdi>Wi-Fi</bdi></span>؛ ويجب أن يكون الهاتف أو الحاسوب على الشبكة نفسها</td></tr>
+    <tr><td>الإشارات الضعيفة صعبة السماع، أو مفكّك الترميز صامت، بعد رفع رقعة <bdi>DSP</bdi></td><td><span class="ui"><bdi>Menu</bdi> ← <bdi>System</bdi> ← <bdi>DSP Patches</bdi> ← <bdi>Default</bdi></span>؛ الرقع المرفوعة غير مدعومة (القسم 30)</td></tr>
   </table>
 
 </section>
