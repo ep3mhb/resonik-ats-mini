@@ -108,11 +108,17 @@ void drawZoomedMenu(const char *text, bool force)
 {
   if (!zoomMenu && !force) return;
 
-  spr.fillSmoothRoundRect(RDS_OFFSET_X - 72 + 1, RDS_OFFSET_Y - 3 + 1, 152, 26, 4, TH.menu_bg);
+  // R6.1: the box grows (centred) for a longer text, such as
+  // "Loading SSB V2" with a user's patch name; 154 px as before otherwise
+  int center = RDS_OFFSET_X + 5;
+  int w = max(154, (int)spr.textWidth(text, FONT_LARGE) + 16);
+  w = min(w, (int)spr.width() - 4);
+  int x = constrain(center - w / 2, 2, (int)spr.width() - 2 - w);
+  spr.fillSmoothRoundRect(x + 1, RDS_OFFSET_Y - 3 + 1, w - 2, 26, 4, TH.menu_bg);
   spr.setTextDatum(TC_DATUM);
   spr.setTextColor(TH.menu_item);
-  spr.drawString(text, RDS_OFFSET_X + 5, RDS_OFFSET_Y, FONT_LARGE);
-  spr.drawRoundRect(RDS_OFFSET_X - 72, RDS_OFFSET_Y - 3, 154, 28, 4, TH.menu_border);
+  spr.drawString(text, x + w / 2, RDS_OFFSET_Y, FONT_LARGE);
+  spr.drawRoundRect(x, RDS_OFFSET_Y - 3, w, 28, 4, TH.menu_border);
 }
 
 //
