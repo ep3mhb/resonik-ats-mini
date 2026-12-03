@@ -28,6 +28,8 @@ bool dspCustomSsbPatch();
 // RESONIK R6.1: decoders (FT8/FT4, CW, Digital, SSTV, CW strip) need the
 // Default patch; on = a decoder is running, off = back to the chosen set
 void patchesDecoderDefault(bool on);
+// R6.1: true when the patch for this mode (AM/SSB) is not the one in the chip
+bool dspPatchNeedsLoad(uint8_t mode);
 bool patchesDelete(uint8_t slot, const char *&error);
 bool patchesRequestSelection(uint8_t slot, const char *&error);
 

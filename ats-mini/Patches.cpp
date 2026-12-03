@@ -306,6 +306,14 @@ bool patchesTick()
   return true;
 }
 
+// R6.1: the patch set for AM or SSB now: Default while a decoder runs
+static uint8_t dspWantedSlot(uint8_t patchMode)
+{
+  uint8_t slot = decoderDefault? 0 : dspPatchesIdx;
+  if(slot > PATCH_SET_COUNT || (slot && !LittleFS.exists(patchPath(slot, patchMode)))) slot = 0;
+  return slot;
+}
+
 // Only inactive slots can change; selection is blocked during file operations.
 // RESONIK R4: true when the patch loadDSPPatch() would choose for the current
 // mode is already in the chip, so a band change can skip the full setup
@@ -313,14 +321,20 @@ bool dspPatchLoaded()
 {
   if(currentMode == FM) return(false);
   uint8_t mode = isSSB()? PATCH_SSB : PATCH_AM;
-  uint8_t slot = decoderDefault? 0 : dspPatchesIdx;
-  if(slot > PATCH_SET_COUNT || (slot && !LittleFS.exists(patchPath(slot, mode)))) slot = 0;
+  uint8_t slot = dspWantedSlot(mode);
   return(mode == loadedMode && slot == loadedSlot);
 }
 
 // RESONIK R6.1: an uploaded patch (NeekeetosNee V2) gave no FT8 decodes on
 // Mohammad's V4B (3 Dec), though the waterfall showed the signals; the
 // decoders run on the Default patch while they are open
+bool dspPatchNeedsLoad(uint8_t mode)
+{
+  if(mode == FM) return false;
+  uint8_t patchMode = (mode == LSB || mode == USB || mode == CW)? PATCH_SSB : PATCH_AM;
+  return !(patchMode == loadedMode && dspWantedSlot(patchMode) == loadedSlot);
+}
+
 void patchesDecoderDefault(bool on)
 {
   if(on == decoderDefault) return;
@@ -344,8 +358,7 @@ void loadDSPPatch(uint8_t bandwidth, bool draw)
     return;
   }
   uint8_t mode = isSSB()? PATCH_SSB : PATCH_AM;
-  uint8_t slot = dspPatchesIdx;
-  if(slot > PATCH_SET_COUNT || (slot && !LittleFS.exists(patchPath(slot, mode)))) slot = 0;
+  uint8_t slot = dspWantedSlot(mode);
   if(mode == loadedMode && slot == loadedSlot) return;
 
   uint8_t *content = nullptr;

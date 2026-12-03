@@ -2279,7 +2279,9 @@ void selectBand(uint8_t idx, bool drawLoadingPatch)
   uint8_t newMode = bands[newIdx].bandMode;
   bool ssbNow = currentMode == LSB || currentMode == USB || currentMode == CW;
   bool ssbNext = newMode == LSB || newMode == USB || newMode == CW;
-  if(ssbNow && ssbNext)
+  // R6.1: not when another DSP patch must be loaded (decoder pages, a new
+  // patch set chosen in SSB): that needs the full setup below
+  if(ssbNow && ssbNext && !dspPatchNeedsLoad(newMode))
   {
     bool audible = !muteOn(MUTE_TEMP, 2);
     if(audible) rx.setAudioMute(true);
