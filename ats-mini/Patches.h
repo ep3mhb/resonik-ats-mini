@@ -25,6 +25,9 @@ void loadDSPPatch(uint8_t bandwidth, bool draw = true);
 bool dspPatchLoaded();
 // RESONIK R6.1: true when an uploaded (not Default) SSB patch is in the chip
 bool dspCustomSsbPatch();
+// RESONIK R6.1: decoders (FT8/FT4, CW, Digital, SSTV, CW strip) need the
+// Default patch; on = a decoder is running, off = back to the chosen set
+void patchesDecoderDefault(bool on);
 bool patchesDelete(uint8_t slot, const char *&error);
 bool patchesRequestSelection(uint8_t slot, const char *&error);
 

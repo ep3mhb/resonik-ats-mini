@@ -312,9 +312,23 @@ bool dspPatchLoaded()
 {
   if(currentMode == FM) return(false);
   uint8_t mode = isSSB()? PATCH_SSB : PATCH_AM;
-  uint8_t slot = dspPatchesIdx;
+  uint8_t slot = decoderDefault? 0 : dspPatchesIdx;
   if(slot > PATCH_SET_COUNT || (slot && !LittleFS.exists(patchPath(slot, mode)))) slot = 0;
   return(mode == loadedMode && slot == loadedSlot);
+}
+
+// RESONIK R6.1: an uploaded patch (NeekeetosNee V2) gave no FT8 decodes on
+// Mohammad's V4B (3 Dec), though the waterfall showed the signals; the
+// decoders run on the Default patch while they are open
+static bool decoderDefault = false;
+
+void patchesDecoderDefault(bool on)
+{
+  if(on == decoderDefault) return;
+  decoderDefault = on;
+  // Only a reload when the chosen set is an uploaded one and the chip is in AM/SSB
+  if(!dspPatchesIdx || currentMode == FM) return;
+  selectBand(bandIdx);
 }
 
 bool dspCustomSsbPatch()

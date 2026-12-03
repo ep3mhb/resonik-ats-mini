@@ -7,6 +7,7 @@
 // screen simply waits until Wi-Fi is off (for instance after the time sync).
 
 #include "Common.h"
+#include "Patches.h"
 #include "Diag.h"
 #include "TcpMode.h"
 #include "Themes.h"
@@ -528,6 +529,10 @@ bool cwAudioTick()
     wifiPaused = false;
     netInit(wifiModeIdx);
   }
+
+  // R6.1: the decoders run on the Default DSP patch (an uploaded one such as
+  // V2 comes back when they close)
+  patchesDecoderDefault(page || cwStripShown());
 
   timedSampling = wifiOn();
   bool need = (page && (!wifiOn() || wifiInUse())) || (cwStripShown() && !wifiOn()) || (webAudio && !page);
