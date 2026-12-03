@@ -43,7 +43,7 @@
   <main>
     <section>
       <div class="wrap doc">
-        <p class="kicker" style="color:var(--muted)">Manual · firmware v2.48-r6</p>
+        <p class="kicker" style="color:var(--muted)">Manual · firmware v2.48-r7</p>
         <h1 style="font-size:2.2rem;margin:.3rem 0 1rem">Using the RESONIK additions</h1>
         <p><a href="resonik-manual-en.pdf"><b>Full user manual (PDF, A4)</b></a> · <a href="resonik-manual-fa.pdf" lang="fa" dir="rtl">راهنمای کاربری فارسی (PDF، A4)</a> · <a href="resonik-manual-ar.pdf" lang="ar" dir="rtl">دليل المستخدم بالعربية (PDF، A4)</a></p>
         <p class="lead">This page covers what RESONIK adds. Everything else — bands, modes, memories, seek and scan, EiBi schedules, RDS, Wi-Fi and Bluetooth — works as in the official firmware and is described in the <a href="https://esp32-si4732.github.io/ats-mini/manual.html" rel="noopener">ats-mini user manual</a>.</p>
@@ -81,6 +81,16 @@
           <li><a href="#update">Updates</a></li>
           <li><a href="#learn">Learning the digital modes <small>r5</small></a></li>
         </ul>
+
+        <h2 id="r7">New in R7 <small>v2.48-r7</small></h2>
+        <ul>
+          <li><b>DSP patch names</b>: on the Patches web page, give each Custom set a name of up to 7 characters. It shows in <span class="ui">Menu → System → DSP Patches</span>, in Web Control and while loading ("Loading SSB V2").</li>
+          <li><b>Web Control → Settings → Receiver → DSP patches</b>: choose Default or one of your sets from the browser.</li>
+          <li><b>Decoders always on Default</b>: FT8/FT4, CW, Digital and SSTV switch to the Default patch while they run; your patch comes back when you close them.</li>
+          <li><b>Quieter SSB tuning with uploaded patches</b>: no chirp every 28 kHz (GitHub #6).</li>
+          <li><b>Uploaded patches are not supported</b>: they are experimental files made by others, binary only. With the V2 patch, FT8 decoded nothing and weak signals were harder to hear. Use Default for the best results.</li>
+        </ul>
+        <p>The PDF manual has the details: chapter 30.</p>
 
         <h2 id="r6">New in R6 <small>v2.48-r6</small></h2>
         <ul>
