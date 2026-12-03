@@ -31,6 +31,7 @@ h2 .num { color: var(--blue); margin-left: 3mm; }
 .tag.r4 { background: #C77700; }
 .tag.r5 { background: #0A8F6B; }
 .tag.r6 { background: #6B3FA0; }
+.tag.r7 { background: #B8433A; }
 figure img.web { width: 118mm; border-radius: 2mm; box-shadow: 0 0 0 0.4mm #555; }
 figure img.phone { width: 58mm; border-radius: 3mm; border: 1.5mm solid #111; box-shadow: 0 0 0 0.4mm #555; }
 h2 .tag { font-size: 9pt; padding: 0 2mm; margin-right: 3mm; }
@@ -111,6 +112,7 @@ table.subj td { font-size: 8.6pt; padding: 1.2mm 2mm; width: 25%; }
 .toc small.r4 { color: #C77700; }
 .toc small.r5 { color: #0A8F6B; }
 .toc small.r6 { color: #6B3FA0; }
+.toc small.r7 { color: #B8433A; }
 .small { font-size: 9pt; color: var(--muted); }
 .ui { white-space: normal; }
 </style>
@@ -166,13 +168,13 @@ table.subj td { font-size: 8.6pt; padding: 1.2mm 2mm; width: 25%; }
     <li><span class="n">27</span>إشعار الإصدار الجديد والنسخة الاحتياطية وصفحة <bdi>Status</bdi><small class="r5">R5</small></li>
     <li><span class="n">28</span>محدِّد موقعك و<bdi>On Air</bdi> والانتشار<small class="r6">R6</small></li>
     <li><span class="n">29</span>صور <bdi>SSTV</bdi> و<bdi>FT2</bdi><small class="r6">R6</small></li>
-    <li><span class="n">30</span>تغييرات أخرى في <bdi>R6</bdi><small class="r6">R6</small></li>
+    <li><span class="n">30</span>تغييرات أخرى في <bdi>R6</bdi> و<bdi>R7</bdi><small class="r6">R6</small></li>
     <li><span class="n">31</span>الملاحظات وحل المشكلات</li>
     <li><span class="n">أ</span>تعلّم الأنماط الرقمية<small class="r5">R5</small></li>
     <li><span class="n">32</span>المساهمون والترخيص</li>
   </ol>
   <div class="note">كُتب هذا الدليل للبرنامج الثابت <bdi>{{VERSION}}</bdi> ويُحدَّث مع كل إصدار. أحدث نسخة منه موجودة دائمًا في <bdi>resonik.mikroutik.com</bdi>. يظهر إصدار البرنامج الثابت في راديوك في <span class="ui"><bdi>Menu</bdi> ← <bdi>System</bdi> ← <bdi>About</bdi></span>.</div>
-  <p class="small">الأقسام المعلّمة بـ <b style="color:var(--pink)">R2</b> متاحة منذ <bdi>v2.45-r2</bdi>، و<b style="color:#108AB1">R3</b> منذ <bdi>v2.45-r3</bdi>، و<b style="color:#C77700">R4</b> منذ <bdi>v2.45-r4</bdi>، و<b style="color:#0A8F6B">R5</b> منذ <bdi>v2.46-r5</bdi>، و<b style="color:#6B3FA0">R6</b> منذ <bdi>v2.48-r6</bdi>. تُكتب بنود القائمة كما تظهر على شاشة الراديو.</p>
+  <p class="small">الأقسام المعلّمة بـ <b style="color:var(--pink)">R2</b> متاحة منذ <bdi>v2.45-r2</bdi>، و<b style="color:#108AB1">R3</b> منذ <bdi>v2.45-r3</bdi>، و<b style="color:#C77700">R4</b> منذ <bdi>v2.45-r4</bdi>، و<b style="color:#0A8F6B">R5</b> منذ <bdi>v2.46-r5</bdi>، و<b style="color:#6B3FA0">R6</b> منذ <bdi>v2.48-r6</bdi>، و<b style="color:#B8433A">R7</b> منذ <bdi>v2.48-r7</bdi>. تُكتب بنود القائمة كما تظهر على شاشة الراديو.</p>
 </section>
 
 <!-- 1 -->
@@ -809,7 +811,7 @@ table.subj td { font-size: 8.6pt; padding: 1.2mm 2mm; width: 25%; }
 
 <!-- 30 -->
 <section class="chapter">
-  <h2><span class="num">30</span>تغييرات أخرى في <bdi>R6</bdi><span class="tag r6">R6</span></h2>
+  <h2><span class="num">30</span>تغييرات أخرى في <bdi>R6</bdi> و<bdi>R7</bdi><span class="tag r6">R6</span></h2>
   <p>بُني <bdi>R6</bdi> على <bdi>ats-mini 2.48</bdi> ويأتي بإعداداته الجديدة.</p>
   <table>
     <tr><th style="width:28%">الإعداد</th><th>ماذا يفعل</th></tr>
@@ -823,7 +825,7 @@ table.subj td { font-size: 8.6pt; padding: 1.2mm 2mm; width: 25%; }
     <li>اسم المحطة الطويل من جدول <bdi>EiBi</bdi> ينتهي الآن بـ <bdi>…</bdi> على الشاشة الرئيسية بدل أن يُقطع عند حافّتها.</li>
     <li>يحصل نص مفكّكات الترميز على علامة تردد بعد إعادة التوليف (القسمان 17 و24).</li>
   </ul>
-  <h3>رقع <bdi>DSP</bdi>: الافتراضية والرقع المرفوعة <span class="tag r6" style="font-size:8pt"><bdi>R6.1</bdi></span></h3>
+  <h3>رقع <bdi>DSP</bdi>: الافتراضية والرقع المرفوعة <span class="tag r7" style="font-size:8pt"><bdi>R7</bdi></span></h3>
   <p>يأتي <bdi>SSB</bdi> في الراديو من رقعة يحمّلها <bdi>RESONIK</bdi> في شريحة <bdi>SI4732</bdi>. في <bdi>RESONIK</bdi> رقعة مدمجة واحدة، <bdi>Default</bdi>، وكل ميزات <bdi>RESONIK</bdi> صُنعت واختُبرت بها. في صفحة الويب <bdi>Patches</bdi> يمكنك أيضًا رفع حتى ثلاث مجموعات رقع أخرى (<bdi>Custom 1</bdi> إلى <bdi>3</bdi>)، وإعطاء كل منها اسمًا حتى 7 أحرف، واختيار واحدة في <span class="ui"><bdi>Menu</bdi> ← <bdi>System</bdi> ← <bdi>DSP Patches</bdi></span> أو في <bdi>Web Control</bdi> (<bdi>Settings</bdi> ← <bdi>Receiver</bdi>).</p>
   <div class="note"><b>لا يدعم <bdi>RESONIK</bdi> الرقع المرفوعة.</b> إنها ملفات تجريبية صنعها آخرون، مثل رقعتَي <bdi>V1</bdi> و<bdi>V2</bdi> من <bdi>NeekeetosNee</bdi> المنشورتين في النقاش رقم <bdi>#377</bdi> لمشروع <bdi>ats-mini</bdi>. تأتي كملفات ثنائية فقط: على حد علمنا لم يُنشر معها أي كود مصدري ولا ترخيص، ولا يتضمّنها <bdi>RESONIK</bdi>. مع رقعة <bdi>SSB</bdi> الإصدار <bdi>V2</bdi> على <bdi>V4B</bdi> لم يفكّ <bdi>FT8</bdi> أي شيء وصارت الإشارات الضعيفة أصعب سماعًا (اختبار 3 ديسمبر 2026). استخدامها على مسؤوليتك، وارجع إلى <b><bdi>Default</bdi></b> إذا تصرّف شيء بغرابة.</div>
   <ul>

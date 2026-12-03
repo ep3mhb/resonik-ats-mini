@@ -21,6 +21,7 @@ h2 .num { color: var(--blue); margin-right: 3mm; }
 .tag.r4 { background: #C77700; }
 .tag.r5 { background: #0A8F6B; }
 .tag.r6 { background: #6B3FA0; }
+.tag.r7 { background: #B8433A; }
 figure img.web { width: 118mm; border-radius: 2mm; box-shadow: 0 0 0 0.4mm #555; }
 figure img.phone { width: 58mm; border-radius: 3mm; border: 1.5mm solid #111; box-shadow: 0 0 0 0.4mm #555; }
 h2 .tag { font-size: 9pt; padding: 0 2mm; margin-left: 3mm; }
@@ -100,6 +101,7 @@ table.subj td { font-size: 8.6pt; padding: 1.2mm 2mm; width: 25%; }
 .toc small.r4 { color: #C77700; }
 .toc small.r5 { color: #0A8F6B; }
 .toc small.r6 { color: #6B3FA0; }
+.toc small.r7 { color: #B8433A; }
 .small { font-size: 9pt; color: var(--muted); }
 .ui { white-space: normal; }
 </style>
@@ -155,13 +157,13 @@ table.subj td { font-size: 8.6pt; padding: 1.2mm 2mm; width: 25%; }
     <li><span class="n">27</span>Update notice, backup and Status page<small class="r5">R5</small></li>
     <li><span class="n">28</span>Your locator, On Air and propagation<small class="r6">R6</small></li>
     <li><span class="n">29</span>SSTV pictures and FT2<small class="r6">R6</small></li>
-    <li><span class="n">30</span>Other changes in R6<small class="r6">R6</small></li>
+    <li><span class="n">30</span>Other changes in R6 and R7<small class="r6">R6</small></li>
     <li><span class="n">31</span>Feedback and troubleshooting</li>
     <li><span class="n">A</span>Learning the digital modes<small class="r5">R5</small></li>
     <li><span class="n">32</span>Credits and licence</li>
   </ol>
   <div class="note">This manual is written for firmware {{VERSION}} and is updated with every release. The latest version is always at resonik.mikroutik.com. Your radio's firmware version is shown in <span class="ui">Menu → System → About</span>.</div>
-  <p class="small">Sections marked <b style="color:var(--pink)">R2</b> are available from v2.45-r2, <b style="color:#108AB1">R3</b> from v2.45-r3 and <b style="color:#C77700">R4</b> from v2.45-r4, <b style="color:#0A8F6B">R5</b> from v2.46-r5 and <b style="color:#6B3FA0">R6</b> from v2.48-r6. Menu items are written as they appear on the radio's screen.</p>
+  <p class="small">Sections marked <b style="color:var(--pink)">R2</b> are available from v2.45-r2, <b style="color:#108AB1">R3</b> from v2.45-r3 and <b style="color:#C77700">R4</b> from v2.45-r4, <b style="color:#0A8F6B">R5</b> from v2.46-r5, <b style="color:#6B3FA0">R6</b> from v2.48-r6 and <b style="color:#B8433A">R7</b> from v2.48-r7. Menu items are written as they appear on the radio's screen.</p>
 </section>
 
 <!-- 1 -->
@@ -798,7 +800,7 @@ table.subj td { font-size: 8.6pt; padding: 1.2mm 2mm; width: 25%; }
 
 <!-- 30 -->
 <section class="chapter">
-  <h2><span class="num">30</span>Other changes in R6<span class="tag r6">R6</span></h2>
+  <h2><span class="num">30</span>Other changes in R6 and R7<span class="tag r6">R6</span></h2>
   <p>R6 is built on ats-mini 2.48 and brings its new settings with it.</p>
   <table>
     <tr><th style="width:28%">Setting</th><th>What it does</th></tr>
@@ -812,7 +814,7 @@ table.subj td { font-size: 8.6pt; padding: 1.2mm 2mm; width: 25%; }
     <li>A long station name from the EiBi schedule now ends in <b>…</b> on the main screen, instead of being cut at the edge.</li>
     <li>The decoders' text gets a frequency mark when you retune (sections 17 and 24).</li>
   </ul>
-  <h3>DSP patches: Default and uploaded patches <span class="tag r6" style="font-size:8pt">R6.1</span></h3>
+  <h3>DSP patches: Default and uploaded patches <span class="tag r7" style="font-size:8pt">R7</span></h3>
   <p>The radio's SSB comes from a patch that RESONIK loads into the SI4732 chip. RESONIK has one built in, <b>Default</b>, and every RESONIK feature is made and tested with it. On the <b>Patches</b> web page you can also upload up to three other patch sets (Custom 1 to 3), give each a name of up to 7 characters, and choose one in <span class="ui">Menu → System → DSP Patches</span> or in Web Control (Settings → Receiver).</p>
   <div class="note"><b>RESONIK does not support uploaded patches.</b> They are experimental files made by other people, for example the V1 and V2 patches by NeekeetosNee shared in ats-mini discussion #377. They come as binary files only: as far as we know, no source code and no licence are published with them, and RESONIK does not include them. With the V2 SSB patch on a V4B, FT8 decoded nothing and weak signals were harder to hear (test of 3 December 2026). Use them at your own risk, and go back to <b>Default</b> if anything behaves strangely.</div>
   <ul>
