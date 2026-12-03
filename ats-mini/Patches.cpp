@@ -19,6 +19,7 @@ static bool patchBusy = false;
 static int pendingSelection = -1;
 static uint8_t loadedSlot = 255;
 static uint8_t loadedMode = 255;
+static bool decoderDefault = false;   // R6.1: see patchesDecoderDefault()
 // RESONIK R7: names of the custom sets, kept in /patch-name-N.txt
 static char patchNames[PATCH_SET_COUNT + 1][PATCH_NAME_MAX + 1] = {};
 
@@ -320,8 +321,6 @@ bool dspPatchLoaded()
 // RESONIK R6.1: an uploaded patch (NeekeetosNee V2) gave no FT8 decodes on
 // Mohammad's V4B (3 Dec), though the waterfall showed the signals; the
 // decoders run on the Default patch while they are open
-static bool decoderDefault = false;
-
 void patchesDecoderDefault(bool on)
 {
   if(on == decoderDefault) return;
