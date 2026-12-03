@@ -3898,6 +3898,17 @@ void webMenuDef(String &j)
   // Receiver
   wjItem(j, CMD_AGC, "Receiver", "AGC / attenuator", "a"); j += '}';   // Range changes with the mode
   wjItem(j, CMD_AUTOATT, "Receiver", "Auto attenuation", "l"); j += ",\"o\":"; wjList(j, autoAttDesc, ITEM_COUNT(autoAttDesc)); j += '}';
+  {
+    // RESONIK R6.1: the active patch set, by the names given on the Patches page
+    static char patchLabels[PATCH_SET_COUNT + 1][24];
+    const char *pl[PATCH_SET_COUNT + 1];
+    for(uint8_t slot = 0; slot <= PATCH_SET_COUNT; slot++)
+    {
+      snprintf(patchLabels[slot], sizeof(patchLabels[slot]), slot && !patchesModes(slot)? "%s (empty)" : "%s", patchSetName(slot));
+      pl[slot] = patchLabels[slot];
+    }
+    wjItem(j, CMD_DSP_PATCHES, "Receiver", "DSP patches (upload and name them on the Patches page)", "l"); j += ",\"o\":"; wjList(j, pl, PATCH_SET_COUNT + 1); j += '}';
+  }
   wjItem(j, CMD_RDS, "Receiver", "RDS", "l");
   n = 0; for(int i = 0; i < (int)ITEM_COUNT(rdsMode); i++) labels[n++] = rdsMode[i].desc;
   j += ",\"o\":"; wjList(j, labels, n); j += '}';
@@ -3970,6 +3981,7 @@ void webMenuVals(String &j)
   kv(CMD_BATTDISP, battDispIdx);
   kv(CMD_DECAUDIO, decAudioIdx);
   kv(CMD_AMP_CLASS, ampClassD ? 1 : 0);
+  kv(CMD_DSP_PATCHES, dspPatchesIdx);
   kv(CMD_FT8HOP, ft8HopIdx);
   kv(CMD_LOGGER, loggerIdx < LOG_CLEAR ? loggerIdx : 0);
   kv(CMD_BRT, currentBrt);
@@ -4069,6 +4081,10 @@ bool webMenuSet(uint16_t cmd, int32_t v)
     case CMD_BATTDISP:   if(v < 0 || v > 3) return(false); battDispIdx = v; prefsRequestSave(SAVE_SETTINGS); break;
     case CMD_DECAUDIO:   if(v < 0 || v > 1) return(false); decAudioIdx = v; prefsRequestSave(SAVE_SETTINGS); break;
     case CMD_AMP_CLASS:  if(v < 0 || v > 1) return(false); if(setAmpClassD(v == 1)) prefsRequestSave(SAVE_SETTINGS); break;
+    case CMD_DSP_PATCHES:
+      if(v < 0 || v > PATCH_SET_COUNT || (v && !patchesModes(v))) return(false);
+      if(!patchesSelect(v)) { statusShow("Patch request busy", "Try again when finished"); return(false); }
+      break;
     case CMD_FT8HOP:     if(v < 0 || v > 1) return(false); ft8HopIdx = v; prefsRequestSave(SAVE_SETTINGS); break;
     case CMD_LOGGER:     if(v < 0 || v >= LOG_CLEAR) return(false); loggerIdx = v; prefsRequestSave(SAVE_SETTINGS); break;
     case CMD_BRT:        doBrt((constrain(v, 10, 255) - (int)currentBrt) / 5); break;
