@@ -10,6 +10,9 @@ An improved firmware for the **ATS Mini** pocket receiver (ESP32-S3 + SI4732): L
 It is built on the open-source [ats-mini](https://github.com/esp32-si4732/ats-mini) firmware and keeps everything it does,
 adding features for shortwave listeners and radio amateurs.
 
+> **Based on ats-mini 2.48.** The "commits behind" count that GitHub shows above comes from upstream's history rewrite,
+> not from missing changes: the ats-mini 2.47 and 2.48 changes are in RESONIK.
+
 > **Latest release: [v2.48-r6](https://github.com/ep3mhb/resonik-ats-mini/releases/latest)** (R6, 3 December 2026).
 
 Website, browser installer and manual: **<https://resonik.mikroutik.com>**
