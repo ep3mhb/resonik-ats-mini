@@ -186,6 +186,90 @@ int eibiOnAir(uint16_t fromKhz, uint16_t toKhz, StationSchedule *out, int max, u
   return(n);
 }
 
+// R8 (EiBi page): is this entry on air at this UTC minute of the day (today)?
+bool eibiIsNow(const StationSchedule *entry, int nowUtcMin)
+{
+  return(entry && entryIsNow(entry, nowUtcMin));
+}
+
+// R8: schedule lines from fromKhz to toKhz (the Full schedule), in frequency
+// order, from the start-th line of that range on; *total is set to the
+// number of lines in the range
+static ssize_t eibiFirstAtLeast(fs::File &file, ssize_t all, uint32_t khz)
+{
+  StationSchedule e;
+  ssize_t left = 0, right = all;
+  while(left < right)
+  {
+    ssize_t mid = (left + right) / 2;
+    if(!file.seek(mid * sizeof(e), fs::SeekSet) || file.read((uint8_t *)&e, sizeof(e)) != sizeof(e)) return(-1);
+    if(e.freq < khz) left = mid + 1; else right = mid;
+  }
+  return(left);
+}
+
+int eibiRange(uint16_t fromKhz, uint16_t toKhz, StationSchedule *out, int max, int *total, int start)
+{
+  if(total) *total = 0;
+  if(!out || max <= 0) return(0);
+  fs::File file = LittleFS.open(EIBI_PATH, "rb");
+  if(!file) return(0);
+  ssize_t all = file.size() / sizeof(StationSchedule);
+  ssize_t lo = eibiFirstAtLeast(file, all, fromKhz), hi = eibiFirstAtLeast(file, all, (uint32_t)toKhz + 1);
+  if(lo < 0 || hi < 0) { file.close(); return(0); }
+  if(total) *total = (int)(hi - lo);
+  int n = 0;
+  ssize_t at = lo + (start > 0 ? start : 0);
+  if(at < hi && file.seek(at * sizeof(StationSchedule), fs::SeekSet))
+  {
+    int want = (int)min((ssize_t)max, hi - at);
+    size_t bytes = file.read((uint8_t *)out, want * sizeof(StationSchedule));
+    n = bytes / sizeof(StationSchedule);
+  }
+  file.close();
+  return(n);
+}
+
+// R8: the schedule file's size, so Web Control knows when it changed
+uint32_t eibiFileSize()
+{
+  fs::File file = LittleFS.open(EIBI_PATH, "rb");
+  if(!file) return(0);
+  uint32_t n = file.size();
+  file.close();
+  return(n);
+}
+
+// R8: minutes from now (UTC) to the next start or end of a broadcast from
+// fromKhz to toKhz, 1..1440; 0 when there is no schedule or no clock
+int eibiNextChange(uint16_t fromKhz, uint16_t toKhz)
+{
+  if(!clockAvailable()) return(0);
+  fs::File file = LittleFS.open(EIBI_PATH, "rb");
+  if(!file) return(0);
+  time_t t = time(NULL);
+  struct tm tm;
+  gmtime_r(&t, &tm);
+  int now = tm.tm_hour * 60 + tm.tm_min, best = 0;
+  StationSchedule e;
+  while(file.read((uint8_t *)&e, sizeof(e)) == sizeof(e))
+  {
+    if(e.freq < fromKhz) continue;
+    if(e.freq > toKhz) break;
+    if(e.start_h < 0 || e.end_h < 0) continue;
+    // The minute after the end: the station is listed up to its end minute
+    int marks[2] = { e.start_h * 60 + e.start_m, (e.end_h * 60 + e.end_m + 1) % 1440 };
+    for(int m : marks)
+    {
+      int d = (m - now + 1440) % 1440;
+      if(!d) d = 1440;
+      if(!best || d < best) best = d;
+    }
+  }
+  file.close();
+  return(best);
+}
+
 const StationSchedule *eibiNext(uint16_t freq, uint8_t hour, uint8_t minute, size_t *offset)
 {
   // Will return this static entry

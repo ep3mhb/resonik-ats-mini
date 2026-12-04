@@ -164,7 +164,7 @@ static const char *menu[] =
   "Freq Entry",
   "Band View",
   "Auto-Store",
-  "On Air",
+  "EiBi",          // R8: the EiBi page (On Air, Full schedule, search, settings)
   "Settings",
 };
 
@@ -3985,6 +3985,9 @@ void webMenuVals(String &j)
   kv(CMD_AMP_CLASS, ampClassD ? 1 : 0);
   kv(CMD_DSP_PATCHES, dspPatchesIdx);
   kv(CMD_FT8HOP, ft8HopIdx);
+  kv(CMD_EIBI_REFRESH, eibiRefreshIdx);   // R8: EiBi page settings
+  kv(CMD_EIBI_TIMES, eibiTimesIdx);
+  kv(CMD_EIBI_RANGE, eibiRangeIdx);
   kv(CMD_LOGGER, loggerIdx < LOG_CLEAR ? loggerIdx : 0);
   kv(CMD_BRT, currentBrt);
   kv(CMD_THEME, themeIdx);
@@ -4088,6 +4091,9 @@ bool webMenuSet(uint16_t cmd, int32_t v)
       if(!patchesSelect(v)) { statusShow("Patch request busy", "Try again when finished"); return(false); }
       break;
     case CMD_FT8HOP:     if(v < 0 || v > 1) return(false); ft8HopIdx = v; prefsRequestSave(SAVE_SETTINGS); break;
+    case CMD_EIBI_REFRESH: if(v < 0 || v >= EIBI_REFRESH_COUNT) return(false); eibiRefreshIdx = v; prefsRequestSave(SAVE_SETTINGS); break;
+    case CMD_EIBI_TIMES:   if(v < 0 || v > 1) return(false); eibiTimesIdx = v; prefsRequestSave(SAVE_SETTINGS); break;
+    case CMD_EIBI_RANGE:   if(v < 0 || v > 1) return(false); eibiRangeIdx = v; prefsRequestSave(SAVE_SETTINGS); break;
     case CMD_LOGGER:     if(v < 0 || v >= LOG_CLEAR) return(false); loggerIdx = v; prefsRequestSave(SAVE_SETTINGS); break;
     case CMD_BRT:        doBrt((constrain(v, 10, 255) - (int)currentBrt) / 5); break;
     case CMD_THEME:      if(v < 0 || v >= getTotalThemes()) return(false); doTheme(v - themeIdx); break;

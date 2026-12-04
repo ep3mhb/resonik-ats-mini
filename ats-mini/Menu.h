@@ -78,6 +78,9 @@
 #define CMD_FT8HOP     0x5400 // RESONIK R6: FT8 Hop setting
 #define CMD_ONAIR      0x5300 // RESONIK R6: On Air page (EiBi stations now)
 #define CMD_AMP_CLASS  0x5200 // Upstream 0x3900: speaker amplifier class AB or D
+#define CMD_EIBI_REFRESH 0x5500 // RESONIK R8: EiBi page settings (Web Control only;
+#define CMD_EIBI_TIMES   0x5600 //   on the radio they are rows of the EiBi page)
+#define CMD_EIBI_RANGE   0x5700
 
 // RESONIK R5: setup wizard (Menu.cpp)
 extern uint8_t wizardDone;

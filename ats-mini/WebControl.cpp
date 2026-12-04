@@ -28,6 +28,7 @@
 #include "Beacons.h"
 #include "Locator.h"
 #include "EIBI.h"
+#include "OnAir.h"
 #include <esp_heap_caps.h>
 
 // R6: a JSON string, quoted and escaped
@@ -223,14 +224,18 @@ static void webOnEvent(AsyncWebSocket *, AsyncWebSocketClient *client, AwsEventT
     }
     // R6: "!eibiload": download the EiBi schedule (in the main loop, as the menu does)
     if(len >= 9 && !memcmp(data, "!eibiload", 9)) { eibiWanted = true; return; }
-    // R6: "!onair": the EiBi stations on air now, LW to 30 MHz
+    // R6: "!onair": the EiBi stations on air now, in parts of 400 (one list of
+    // 1000 stopped near 6 MHz in the evening: Mohammad, 2 Dec). R8: in the
+    // range of the EiBi page's Range setting (from 150 kHz, the lowest the
+    // radio can tune), with the settings, the time zone and the next change
     if(len >= 6 && !memcmp(data, "!onair", 6))
     {
-      // R6: the whole list, in parts of 400 (one list of 1000 stopped near
-      // 6 MHz in the evening: Mohammad, 2 Dec). From 150 kHz, the lowest the
-      // radio can tune (BPL on 100 kHz was listed but could not be tuned).
       const int max = 400;
       StationSchedule *list = (StationSchedule *)heap_caps_malloc(max * sizeof(StationSchedule), MALLOC_CAP_SPIRAM);
+      uint16_t fromK, toK;
+      char rname[12];
+      eibiRangeNow(&fromK, &toK, rname, sizeof(rname));
+      int nxt = eibiRefreshIdx == 2 ? eibiNextChange(fromK, toK) : 0;
       uint32_t pos = 0;
       int part = 0;
       do
@@ -238,7 +243,7 @@ static void webOnEvent(AsyncWebSocket *, AsyncWebSocketClient *client, AwsEventT
         String j;
         j.reserve(40 * 1024);
         j = "{\"oa\":[";
-        int n = list ? eibiOnAir(150, 30000, list, max, &pos) : 0;
+        int n = list ? eibiOnAir(fromK, toK, list, max, &pos) : 0;
         for(int i = 0 ; i < n ; i++)
         {
           const StationSchedule &e = list[i];
@@ -249,12 +254,53 @@ static void webOnEvent(AsyncWebSocket *, AsyncWebSocketClient *client, AwsEventT
           wjEsc(j, e.itu); j += ','; wjEsc(j, e.target); j += ','; wjEsc(j, t); j += ']';
         }
         j += "],\"oap\":"; j += part++;
-        j += ",\"oaend\":"; j += (pos && part < 20) ? 0 : 1;
-        j += ",\"oaok\":"; j += eibiAvailable() ? (clockAvailable() ? 1 : 2) : 0; j += '}';
+        j += ",\"oaend\":"; j += (pos && part < 30) ? 0 : 1;
+        j += ",\"oaok\":"; j += eibiAvailable() ? (clockAvailable() ? 1 : 2) : 0;
+        j += ",\"tzm\":"; j += getCurrentUTCOffset() * 15;
+        j += ",\"etm\":"; j += eibiTimesIdx;
+        j += ",\"erf\":"; j += eibiRefreshIdx;
+        j += ",\"erg\":"; j += eibiRangeIdx;
+        j += ",\"ern\":"; wjEsc(j, rname);
+        j += ",\"nxt\":"; j += nxt;
+        j += '}';
         client->text(j);
       }
-      while(pos && part < 20);
+      while(pos && part < 30);
       if(list) heap_caps_free(list);
+      return;
+    }
+    // R8: "!eibiall N": the Full schedule, 400 lines from line N of the
+    // range; the page asks for the next part when one arrives
+    if(len >= 8 && !memcmp(data, "!eibiall", 8))
+    {
+      int start = 0;
+      if(len > 9) start = atoi(String((const char *)data + 9, len - 9).c_str());
+      const int max = 400;
+      StationSchedule *list = (StationSchedule *)heap_caps_malloc(max * sizeof(StationSchedule), MALLOC_CAP_SPIRAM);
+      uint16_t fromK, toK;
+      eibiRangeNow(&fromK, &toK, nullptr, 0);
+      int total = 0;
+      int n = list ? eibiRange(fromK, toK, list, max, &total, start) : 0;
+      String j;
+      j.reserve(40 * 1024);
+      j = "{\"ea\":[";
+      for(int i = 0 ; i < n ; i++)
+      {
+        const StationSchedule &e = list[i];
+        if(i) j += ',';
+        j += '['; j += e.freq; j += ','; wjEsc(j, e.name); j += ','; wjEsc(j, e.lang); j += ',';
+        wjEsc(j, e.itu); j += ','; wjEsc(j, e.target); j += ',';
+        j += e.start_h; j += ','; j += e.start_m; j += ','; j += e.end_h; j += ','; j += e.end_m; j += ','; j += e.days; j += ']';
+      }
+      j += "],\"eas\":"; j += start;
+      j += ",\"eat\":"; j += total;
+      j += ",\"eaid\":"; j += eibiFileSize() + fromK * 7u + toK;
+      j += ",\"eaok\":"; j += eibiAvailable() ? 1 : 0;
+      j += ",\"tzm\":"; j += getCurrentUTCOffset() * 15;
+      j += ",\"etm\":"; j += eibiTimesIdx;
+      j += '}';
+      if(list) heap_caps_free(list);
+      client->text(j);
       return;
     }
     if(len >= 5 && !memcmp(data, "!dec", 4))

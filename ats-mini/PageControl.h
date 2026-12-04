@@ -129,7 +129,16 @@ section[data-tab]>:first-child{margin-top:0}
 .nvc select{width:100%;min-width:0;height:38px;box-sizing:border-box}
 .nvc select:disabled{opacity:.45}
 button.pop{margin-right:auto;margin-left:6px;padding:2px 8px;font-size:13px;border-radius:6px;background:#0b2631;color:var(--muted);flex:0 0 auto}body.pop button.pop{display:none}
-#oatab{width:100%;font-size:13px;border-collapse:collapse;margin-top:8px}#oatab th,#oatab td{text-align:left;padding:4px 8px 4px 0;white-space:nowrap}#oatab th{color:var(--muted);font-size:12px;font-weight:600}#oatab td:nth-child(2),#oatab td:nth-child(3),#oatab td:nth-child(4),#oatab td:nth-child(6){white-space:normal}.oaw{overflow-x:auto;max-width:100%}#oatab tbody tr{cursor:pointer}#oatab tr.on td{color:var(--accent);font-weight:600}
+#oatab{width:100%;font-size:13px;border-collapse:collapse;margin-top:8px}
+#eatab{width:100%;font-size:13px;border-collapse:collapse;margin-top:8px}
+#eatab th,#eatab td{text-align:left;padding:4px 8px 4px 0;white-space:nowrap}
+#eatab th{color:var(--muted);font-size:12px;font-weight:600}
+#eatab td:nth-child(2){white-space:normal}
+#eatab tbody tr{cursor:pointer}
+#eatab tr.on td{color:var(--accent);font-weight:600}
+.eseg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}.eseg button{white-space:nowrap;border:0;background:transparent;color:var(--muted);padding:6px 12px;font:600 13px system-ui,sans-serif;cursor:pointer}.eseg button.on{background:#0e4a5e;color:var(--text)}
+.esum{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:6px;margin:8px 0}.esum div{background:#06171e;border:1px solid var(--line);border-radius:8px;padding:6px 8px}.esum b{display:block;font-size:16px}.esum span{color:var(--muted);font-size:11px}
+.eset{display:flex;flex-wrap:wrap;gap:6px;align-items:center;color:var(--muted);font-size:12px;margin:8px 0}.esp{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}.eset select{padding:4px 6px;width:auto;flex:0 0 auto;min-width:0}#oatab th,#oatab td{text-align:left;padding:4px 8px 4px 0;white-space:nowrap}#oatab th{color:var(--muted);font-size:12px;font-weight:600}#oatab td:nth-child(2),#oatab td:nth-child(3),#oatab td:nth-child(4),#oatab td:nth-child(6){white-space:normal}.oaw{overflow-x:auto;max-width:100%}#oatab tbody tr{cursor:pointer}#oatab tr.on td{color:var(--accent);font-weight:600}
 @media(max-width:560px){#oatab{font-size:12px}#oatab th:nth-child(6),#oatab td:nth-child(6),#oatab th:nth-child(7),#oatab td:nth-child(7){display:none}}
 #nvtab{width:100%;font-size:13px;border-collapse:collapse;margin-top:8px}
 #nvtab th,#nvtab td{text-align:left;padding:4px 8px 4px 0;white-space:nowrap}
@@ -158,7 +167,7 @@ button.pop{margin-right:auto;margin-left:6px;padding:2px 8px;font-size:13px;bord
  <div class="psr"><div id="ps"></div><div id="clk" title="The radio's clock"></div><button id="shot" type="button" title="Save a picture of the radio's screen, without leaving this page" style="flex:0 0 auto;padding:4px 10px;font-size:13px;line-height:1.3;border:1px solid var(--line);border-radius:8px;background:#06171e;color:var(--text);cursor:pointer">&#128247; Screenshot</button></div><div id="rt"></div>
  <div id="note" style="display:none;position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:30;width:max-content;max-width:92vw;box-sizing:border-box;padding:8px 14px;border-radius:10px;background:#06171e;color:var(--accent);font-size:13px;text-align:center;box-shadow:0 0 0 1px var(--line),0 6px 18px rgba(0,0,0,.5)"></div>
 </div>
-<nav class="tabs" id="tabs"><button data-t="rx" class="on">Receiver</button><button data-t="mem">Memory</button><button data-t="bcn">Beacons</button><button data-t="oa">On air</button><button data-t="dec">Decodes</button><button data-t="set">Settings</button><button data-t="more">More</button></nav>
+<nav class="tabs" id="tabs"><button data-t="rx" class="on">Receiver</button><button data-t="mem">Memory</button><button data-t="bcn">Beacons</button><button data-t="oa">EiBi</button><button data-t="dec">Decodes</button><button data-t="set">Settings</button><button data-t="more">More</button></nav>
 <section data-tab="rx" class="on">
 <div class="row" style="margin-top:0">
  <button class="big" data-hold="r" title="Left arrow: one step down">&#9664;</button>
@@ -204,10 +213,19 @@ button.pop{margin-right:auto;margin-left:6px;padding:2px 8px;font-size:13px;bord
  <svg id="pkp" viewBox="0 0 360 80" style="width:100%;margin-top:10px"></svg>
  <p style="color:var(--muted);font-size:12px;margin:6px 0 0">Band conditions: hamqsl.com (N0NBH). Kp forecast: NOAA SWPC. The shaded part of the map is night; the line is the grey line. "Best bands" is an estimate from the day or night along each path.</p></div>
 </section>
-<section data-tab="oa"><div class="card"><h2 style="display:flex;justify-content:space-between;align-items:baseline;gap:12px">On air now <button class="pop" onclick="popOut('oa')" title="Open in its own window">&#x2197;</button><span style="display:flex;align-items:baseline;gap:10px;margin-left:auto"><span id="oast" style="color:var(--muted);font-weight:600"></span><button id="oaload" type="button" title="Download the season's EiBi schedule to the radio over its Wi-Fi (about half a minute; the radio shows the progress). The same as Menu → Ham &amp; SWL → Load EiBi" style="flex:0 0 auto;padding:5px 12px;font-size:13px;border:1px solid var(--line);border-radius:8px;background:#06171e;color:var(--text);cursor:pointer">&#11015; Load EiBi</button></span></h2>
+<section data-tab="oa"><div class="card"><h2 style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:6px 12px">EiBi <button class="pop" onclick="popOut('oa')" title="Open in its own window">&#x2197;</button><span class="eseg"><button id="ev0" class="on" type="button">On air now</button><button id="ev1" type="button">Full schedule</button></span><span style="display:flex;align-items:baseline;gap:10px;margin-left:auto"><span id="oast" style="color:var(--muted);font-weight:600"></span><button id="oare" type="button" title="Read the list from the radio again" style="flex:0 0 auto;padding:5px 10px;font-size:13px;border:1px solid var(--line);border-radius:8px;background:#06171e;color:var(--text);cursor:pointer">&#x21bb;</button><button id="oaload" type="button" title="Download the season's EiBi schedule to the radio over its Wi-Fi (about half a minute; the radio shows the progress). The same as Menu → Ham &amp; SWL → Load EiBi" style="flex:0 0 auto;padding:5px 12px;font-size:13px;border:1px solid var(--line);border-radius:8px;background:#06171e;color:var(--text);cursor:pointer">&#11015; Load EiBi</button></span></h2>
+ <div class="eset"><span class="esp">Refresh <select id="erf"><option value="0">When opened</option><option value="1">Quarter hour</option><option value="2">At schedule changes</option><option value="3">Every minute</option></select></span><span class="esp">Times <select id="etm"><option value="0">Local (radio's time zone)</option><option value="1">UTC</option></select></span><span class="esp">Range <select id="erg"><option value="0">All LW-SW</option><option value="1">Current band</option></select></span><span id="ern"></span></div>
+ <div id="oav">
  <div class="row" style="flex-wrap:wrap;gap:6px"><select id="oab" style="flex:1;min-width:90px"></select><select id="oal" style="flex:1;min-width:90px"></select><select id="oac" style="flex:1;min-width:110px"></select><select id="oas" style="flex:1;min-width:110px"><option value="f">By frequency</option><option value="d">By distance</option><option value="h">Likely heard now</option></select><input id="oaq" placeholder="Search station, country or kHz" style="flex:2;min-width:120px;padding:9px 8px;border-radius:8px;border:1px solid var(--line);background:#06171e;color:var(--text);font:600 14px system-ui,sans-serif"></div>
- <div class="oaw"><table id="oatab"><thead><tr><th>kHz</th><th>Station</th><th>Lang</th><th>Country</th><th title="From your locator to the broadcaster's country (its capital: the transmitter can be elsewhere)">km &middot; dir</th><th>To</th><th>UTC</th></tr></thead><tbody></tbody></table></div>
- <p style="color:var(--muted);font-size:12px;margin:8px 0 0">From the EiBi schedule on the radio. Click a station to tune there. The dot is an estimate of whether a station can be heard here now (green likely, yellow perhaps, grey unlikely), from the distance, day or night along the path and the band conditions; <b>Likely heard now</b> lists only those. <b>Load EiBi</b> (top right) downloads the schedule to the radio over its Wi-Fi, as Menu &rarr; Ham &amp; SWL &rarr; Load EiBi does: once after updating to R6, and at each new season (end of March and October).</p></div></section>
+ <div class="oaw"><table id="oatab"><thead><tr><th>kHz</th><th>Station</th><th>Lang</th><th>Country</th><th title="From your locator to the broadcaster's country (its capital: the transmitter can be elsewhere)">km &middot; dir</th><th>To</th><th id="oatz">Local</th></tr></thead><tbody></tbody></table></div>
+ </div>
+ <div id="eav" style="display:none">
+ <div class="esum" id="easum"></div>
+ <div class="row" style="flex-wrap:wrap;gap:6px"><select id="eab" style="flex:1;min-width:90px"></select><select id="eal" style="flex:1;min-width:90px"></select><select id="eac" style="flex:1;min-width:110px"></select><select id="ead" style="flex:1;min-width:90px"><option value="">Any day</option><option value="0">Monday</option><option value="1">Tuesday</option><option value="2">Wednesday</option><option value="3">Thursday</option><option value="4">Friday</option><option value="5">Saturday</option><option value="6">Sunday</option></select><select id="eah" style="flex:1;min-width:90px"></select><select id="eas" style="flex:1;min-width:110px"><option value="f">By frequency</option><option value="n">By station</option><option value="c">By country</option><option value="d">By distance</option></select><label style="display:flex;align-items:center;gap:4px;color:var(--muted);font-size:13px"><input type="checkbox" id="eao"> On air now only</label><input id="eaq" placeholder="Search station, country, language or kHz" style="flex:2;min-width:140px;padding:9px 8px;border-radius:8px;border:1px solid var(--line);background:#06171e;color:var(--text);font:600 14px system-ui,sans-serif"></div>
+ <div class="oaw"><table id="eatab"><thead><tr><th>kHz</th><th>Station</th><th>Lang</th><th>Country</th><th>To</th><th id="eatz">Local</th><th>Days</th><th>km &middot; dir</th></tr></thead><tbody></tbody></table></div>
+ <div id="eamore" style="color:var(--muted);font-size:12px;margin:8px 0 0"></div>
+ </div>
+ <p style="color:var(--muted);font-size:12px;margin:8px 0 0">From the EiBi schedule on the radio. Click a station to tune there. <b>On air now</b>: the stations broadcasting now; the dot is an estimate of whether a station can be heard here now (green likely, yellow perhaps, grey unlikely); <b>Likely heard now</b> lists only those. <b>Full schedule</b>: every line of the schedule, on air or not (green dot: on air now). <b>Refresh</b>, <b>Times</b> and <b>Range</b> are the same settings as on the radio (Menu &rarr; Ham &amp; SWL &rarr; EiBi). <b>Load EiBi</b> downloads the season's schedule to the radio over its Wi-Fi: at each new season (end of March and October).</p></div></section>
 <section data-tab="dec"><div class="card"><h2 style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 12px">Decodes <button class="pop" onclick="popOut('dec')" title="Open in its own window">&#x2197;</button><span id="dmode" style="color:var(--muted);font-weight:600">Choose a decoder and press Start</span></h2>
 <div class="bfw"><div class="bfh"><b>Decoder on the radio</b><span id="dpst"></span></div>
  <div class="dpr"><select id="dpsel" aria-label="Decoder"></select><select id="dpch" aria-label="Band"></select><button id="dpgo">Start</button><button id="dpstop">Stop</button></div>
@@ -273,12 +291,12 @@ function connect(){
  lastMsg=Date.now();
  ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/ws');
  ws.binaryType='arraybuffer';
- ws.onopen=()=>{st.textContent='live';st.className='on';if(scrOpen)ws.send('!screen1');if(document.querySelector('section[data-tab="dec"].on')){ws.send('!dec1');ws.send('!dtext '+DT.n);}if(listening){ws.send('!audio1');ws.send('!mute'+document.getElementById('sil').value);}if(document.querySelector('section[data-tab="oa"].on'))oaAsk();if(document.querySelector('section[data-tab="bcn"].on'))prAsk();};
+ ws.onopen=()=>{st.textContent='live';st.className='on';if(scrOpen)ws.send('!screen1');if(document.querySelector('section[data-tab="dec"].on')){ws.send('!dec1');ws.send('!dtext '+DT.n);}if(listening){ws.send('!audio1');ws.send('!mute'+document.getElementById('sil').value);}if(document.querySelector('section[data-tab="oa"].on')){if(EV)eaAsk();else oaAsk();}if(document.querySelector('section[data-tab="bcn"].on'))prAsk();};
  ws.onclose=()=>{st.textContent='offline';st.className='';setTimeout(connect,2000);};
  ws.onmessage=e=>{lastMsg=Date.now();
   if(typeof e.data==='string'){const j=JSON.parse(e.data);
    if(j.rc!==undefined){RCS.push(j.rc-Date.now());if(RCS.length>6)RCS.shift();RCO=Math.max(...RCS);drawBeacons();}
-   else if(j.dec||j.dg||j.sp){if(j.dec)dDecodes(j.dec);if(j.dg)dText(j.dg);if(j.sp){if(j.tn)DGC={c:j.tn,h:0};dSpec(j.sp);}if(j.fx)dFax(j.fx);if(j.sv)dSstv(j.sv);}else if(j.dgt)dtMore(j.dgt);else if(j.oa)oaPart(j);else if(j.prop){PR=j.prop;prDraw();}else if(j.p){panel(j);oaMark();if(j.dp===1&&typeof dLayout==='function')dLayout('FT8');}else if(j.bcn)beaconReport(j);else if(j.bv)bview(j.bv);else if(j.seekf)seekShow(j.seekf);else if(j.note)note(j.note);else if(j.scope)scope(j);else if(j.def){if(j.dl)dLists(j.dl);buildSets(j.def);}else if(j.v)vals(j);else if(j.mem)mems(j.mem);else status(j);return;}
+   else if(j.dec||j.dg||j.sp){if(j.dec)dDecodes(j.dec);if(j.dg)dText(j.dg);if(j.sp){if(j.tn)DGC={c:j.tn,h:0};dSpec(j.sp);}if(j.fx)dFax(j.fx);if(j.sv)dSstv(j.sv);}else if(j.dgt)dtMore(j.dgt);else if(j.oa)oaPart(j);else if(j.ea)eaPart(j);else if(j.prop){PR=j.prop;prDraw();}else if(j.p){panel(j);oaMark();if(j.dp===1&&typeof dLayout==='function')dLayout('FT8');}else if(j.bcn)beaconReport(j);else if(j.bv)bview(j.bv);else if(j.seekf)seekShow(j.seekf);else if(j.note)note(j.note);else if(j.scope)scope(j);else if(j.def){if(j.dl)dLists(j.dl);buildSets(j.def);}else if(j.v)vals(j);else if(j.mem)mems(j.mem);else status(j);return;}
   const b=new Uint8Array(e.data);
   if(b[0]===1){const y=b[1],n=b[2];let o=3,p=y*320*4;
    for(let i=0;i<n*320;i++,o+=2,p+=4){const v=(b[o]<<8)|b[o+1];
@@ -415,10 +433,10 @@ $('scr').addEventListener('toggle',e=>{scrOpen=$('scr').open;send(scrOpen?'!scre
 // Tabs (remembered in this browser)
 function showTab(t){document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
  document.querySelectorAll('section[data-tab]').forEach(x=>x.classList.toggle('on',x.dataset.tab===t));
- if(!POP)try{localStorage.setItem('rtab',t);}catch(e){}if(t==='bcn')drawBeacons();if(t==='oa')oaAsk();if(t==='bcn'){prAsk();prDraw();}try{if(ws&&ws.readyState===1)ws.send(t==='dec'?'!dec1':'!dec0');if(t==='dec'){dtAsk();nvDraw();}}catch(e){}}
+ if(!POP)try{localStorage.setItem('rtab',t);}catch(e){}if(t==='bcn')drawBeacons();if(t==='oa'){if(EV)eaAsk();else oaAsk();}if(t==='bcn'){prAsk();prDraw();}try{if(ws&&ws.readyState===1)ws.send(t==='dec'?'!dec1':'!dec0');if(t==='dec'){dtAsk();nvDraw();}}catch(e){}}
 document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>showTab(b.dataset.t));
 try{const t=localStorage.getItem('rtab');if(t&&!POP&&document.querySelector('section[data-tab="'+t+'"]'))showTab(t);}catch(e){}
-if(POP&&document.querySelector('section[data-tab="'+POP+'"]')){document.body.classList.add('pop');showTab(POP);[...document.querySelector('main').children].forEach(el=>{if(!el.matches('section[data-tab="'+POP+'"]'))el.style.display='none';});const b=document.querySelector('.rk-brand');if(b)b.style.display='none';document.title=({dec:'Decodes',oa:'On air',bcn:'Beacons and propagation'})[POP]+' \u00b7 RESONIK';}
+if(POP&&document.querySelector('section[data-tab="'+POP+'"]')){document.body.classList.add('pop');showTab(POP);[...document.querySelector('main').children].forEach(el=>{if(!el.matches('section[data-tab="'+POP+'"]'))el.style.display='none';});const b=document.querySelector('.rk-brand');if(b)b.style.display='none';document.title=({dec:'Decodes',oa:'EiBi',bcn:'Beacons and propagation'})[POP]+' \u00b7 RESONIK';}
 // Beacons: schedule from the clock, as on the radio
 const BC=[['4U1UN','New York',40.75,-73.97],['VE8AT','Eureka, Canada',79.99,-85.9],['W6WX','California',37.16,-121.9],['KH6RS','Hawaii',20.75,-156.4],
  ['ZL6B','New Zealand',-41.06,175.6],['VK6RBP','Australia',-32.1,116.0],['JA2IGY','Japan',34.46,136.78],['RR9O','Siberia',54.98,82.9],['VR2B','Hong Kong',22.27,114.15],
@@ -483,11 +501,15 @@ function prDraw(){const m=$('mnight');if(m)m.setAttribute('d',nightPath());if(!P
 function prAsk(){if(ws&&ws.readyState===1){ws.send('!prop');prT=Date.now();}}
 setInterval(()=>{if(document.querySelector('section[data-tab="bcn"].on')){if(Date.now()-prT>300000)prAsk();prDraw();}},10000);
 function oaAsk(){if(ws&&ws.readyState===1){ws.send('!onair');if(!PR)ws.send('!prop');oaT=Date.now();$('oast').textContent='Loading...';}}
-setInterval(()=>{if(document.querySelector('section[data-tab="oa"].on')&&Date.now()-oaT>60000)oaAsk();},5000);
+// R8: refresh as the EiBi Refresh setting says (shared with the radio): 0 when opened (and the refresh button),
+// 1 at :00 :15 :30 :45, 2 at the next start or end of a broadcast (the radio says when), 3 every minute
+let ES={tzm:0,etm:0,erf:0,erg:0,ern:'',nxt:0},oaQ=-1,EV=0;
+function oaDue(){if(EV!==0)return false;const n=Date.now();if(ES.erf===3)return n-oaT>60000;if(ES.erf===1){const q=Math.floor(n/9e5);return oaQ>=0&&q!==oaQ;}if(ES.erf===2)return ES.nxt>0&&n-oaT>=ES.nxt*6e4-(new Date(oaT).getUTCSeconds()*1000)+1500;return false;}
+setInterval(()=>{if(document.querySelector('section[data-tab="oa"].on')&&oaDue())oaAsk();},5000);
 function oaBand(k){const b=OAB.find(x=>k>=x[1]&&k<=x[2]);return b?b[0]:'Other';}
 // R6: the list comes in parts of 400; it is shown when the last one is in
 let OAP=[];function oaPart(j){if(!j.oap)OAP=[];OAP=OAP.concat(j.oa);if(j.oaend===0){$('oast').textContent='Loading... '+OAP.length;return;}j.oa=OAP;OAP=[];oaGot(j);}
-function oaGot(j){OA=j.oa;oaOk=j.oaok;const fill=(id,vals,all)=>{const e=$(id),v=e.value;e.innerHTML='<option value="">'+all+'</option>'+vals.map(x=>'<option value="'+esc(x[0])+'">'+esc(x[1])+'</option>').join('');e.value=vals.some(x=>x[0]===v)?v:'';};
+function oaGot(j){OA=j.oa;oaOk=j.oaok;oaQ=Math.floor(Date.now()/9e5);esGot(j);const fill=(id,vals,all)=>{const e=$(id),v=e.value;e.innerHTML='<option value="">'+all+'</option>'+vals.map(x=>'<option value="'+esc(x[0])+'">'+esc(x[1])+'</option>').join('');e.value=vals.some(x=>x[0]===v)?v:'';};
  const bands=[...new Set(OA.map(x=>oaBand(x[0])))];fill('oab',OAB.map(x=>x[0]).concat(['Other']).filter(b=>bands.includes(b)).map(b=>[b,b]),'All bands');
  fill('oal',[...new Set(OA.map(x=>x[2]).filter(x=>x))].map(l=>[l,OALANG[l]?OALANG[l]+' ('+l+')':l]).sort((a,b)=>a[1].localeCompare(b[1])),'All languages');
  fill('oac',[...new Set(OA.map(x=>x[3]).filter(x=>x))].sort().map(c=>[c,(ITU[c]?FLAG(ITU[c])+' ':'')+oaName(c)]).sort((a,b)=>oaName(a[0]).localeCompare(oaName(b[0]))),'All countries');oaDraw();}
@@ -515,11 +537,61 @@ function oaDraw(){const tb=$('oatab').querySelector('tbody');if(!tb)return;const
  let rows2=rows;if($('oas').value==='d')rows.sort((a,b)=>(a[1]?a[1].km:1e9)-(b[1]?b[1].km:1e9));
  if($('oas').value==='h'){rows2=rows.map(r=>[r[0],r[1],oaHeard(r[0],r[1])]).filter(r=>r[2]>=1).sort((a,b)=>b[2]-a[2]||a[1].km-b[1].km);rows.length=0;rows2.forEach(r=>rows.push(r));}
  const cur=P&&P.f?Math.round(P.f/1000):0;
- tb.innerHTML=rows.slice(0,400).map(([x,g])=>{const hd=oaHeard(x,g);return'<tr data-k="'+x[0]+'"'+(x[0]===cur?' class="on"':'')+'><td style="white-space:nowrap">'+(hd>=0?'<span title="'+['Unlikely to be heard here now','Perhaps heard here now','Likely heard here now'][hd]+' (an estimate)" style="color:'+['#5b6b72','#f5c542','#06D7A0'][hd]+'">&#9679;</span> ':'')+x[0]+'</td><td>'+esc(x[1])+'</td><td title="'+esc(x[2])+'">'+esc(oaLang(x[2]))+'</td><td title="'+esc(x[3])+'">'+(ITU[x[3]]?FLAG(ITU[x[3]])+' ':'')+esc(oaName(x[3]))+'</td><td>'+(g?'~'+g.km.toLocaleString()+' \u00b7 '+g.deg+'\u00b0':'')+'</td><td title="'+esc(x[4])+'">'+esc(oaTo(x[4]))+'</td><td>'+esc(x[5])+'</td></tr>';}).join('');
+ tb.innerHTML=rows.map(([x,g])=>{const hd=oaHeard(x,g);return'<tr data-k="'+x[0]+'"'+(x[0]===cur?' class="on"':'')+'><td style="white-space:nowrap">'+(hd>=0?'<span title="'+['Unlikely to be heard here now','Perhaps heard here now','Likely heard here now'][hd]+' (an estimate)" style="color:'+['#5b6b72','#f5c542','#06D7A0'][hd]+'">&#9679;</span> ':'')+x[0]+'</td><td>'+esc(x[1])+'</td><td title="'+esc(x[2])+'">'+esc(oaLang(x[2]))+'</td><td title="'+esc(x[3])+'">'+(ITU[x[3]]?FLAG(ITU[x[3]])+' ':'')+esc(oaName(x[3]))+'</td><td>'+(g?'~'+g.km.toLocaleString()+' \u00b7 '+g.deg+'\u00b0':'')+'</td><td title="'+esc(x[4])+'">'+esc(oaTo(x[4]))+'</td><td>'+esc(oaHM(x[5]))+'</td></tr>';}).join('');
  $('oast').textContent=oaOk===0?'No EiBi schedule on the radio: press Load EiBi':oaOk===2?'Radio clock not set':rows.length+' of '+OA.length+' stations';}
 ['oab','oal','oac','oas'].forEach(i=>$(i).onchange=oaDraw);$('oaq').oninput=oaDraw;
 $('oatab').addEventListener('click',e=>{const r=e.target.closest('tr[data-k]');if(r){send('F'+(+r.dataset.k*1000)+'\n');$('oatab').querySelectorAll('tr.on').forEach(t=>t.classList.remove('on'));r.classList.add('on');}});
 // R6: the row of the frequency the radio is on, as the radio reports it
+// R8: EiBi settings from the radio; times shown in the radio's time zone (Times: Local) or UTC
+function esGot(j){['tzm','etm','erf','erg','nxt'].forEach(k=>{if(j[k]!==undefined)ES[k]=j[k];});if(j.ern!==undefined)ES.ern=j.ern;
+ ['erf','etm','erg'].forEach(k=>{const e=$(k);if(e&&document.activeElement!==e)e.value=ES[k];});$('ern').textContent=ES.erg?'('+ES.ern+')':'';
+ const t=ES.etm?'UTC':'Local';$('oatz').textContent=t;$('eatz').textContent=t;}
+function tLoc(h,m){if(h<0)return null;let t=h*60+m;if(!ES.etm)t=((t+ES.tzm)%1440+1440)%1440;return String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0');}
+function oaHM(s){const m=/^(-?\d\d)(\d\d)-(-?\d\d)(\d\d)$/.exec(s||'');if(!m)return s||'';const a=tLoc(+m[1],+m[2]),b=tLoc(+m[3],+m[4]);return a&&b?a+'-'+b:'24 h';}
+[['erf',21760],['etm',22016],['erg',22272]].forEach(([id,c])=>{$(id).onchange=()=>{setv(c,+$(id).value);ES[id]=+$(id).value;EA=[];EAid=0;setTimeout(()=>{EV?eaAsk():oaAsk();},300);};});
+$('oare').onclick=()=>{if(EV){EA=[];EAid=0;eaAsk();}else oaAsk();};
+function evShow(v){EV=v;$('ev0').classList.toggle('on',!v);$('ev1').classList.toggle('on',!!v);$('oav').style.display=v?'none':'';$('eav').style.display=v?'':'none';if(v){if(!EA.length||EAload)eaAsk();else eaDraw();}else oaAsk();}
+$('ev0').onclick=()=>evShow(0);$('ev1').onclick=()=>evShow(1);
+// R8: the Full schedule: every schedule line in the Range, fetched in parts of 400 (the page asks for the next
+// part when one arrives) and kept until the schedule or the range changes
+let EA=[],EAid=0,EAload=false,EAn=0;
+const EADAY=['Mo','Tu','We','Th','Fr','Sa','Su'];
+function eaAsk(){if(!(ws&&ws.readyState===1))return;EAload=true;EAn=0;$('oast').textContent='Loading...';ws.send('!eibiall 0');}
+function eaPart(j){esGot(j);if(!j.eaok){EA=[];EAload=false;eaDraw();$('oast').textContent='No EiBi schedule on the radio: press Load EiBi';return;}
+ if(j.eas===0){if(EAid&&j.eaid===EAid&&EA.length===j.eat){EAload=false;eaDraw();return;}EA=[];EAid=j.eaid;}
+ if(j.eaid!==EAid)return;EA=EA.concat(j.ea);const nx=j.eas+j.ea.length;
+ if(j.ea.length&&nx<j.eat){$('oast').textContent='Loading... '+EA.length+' of '+j.eat;ws.send('!eibiall '+nx);return;}
+ EAload=false;eaFill();eaDraw();}
+function eaFill(){const fill=(id,vals,all)=>{const e=$(id),v=e.value;e.innerHTML='<option value="">'+all+'</option>'+vals.map(x=>'<option value="'+esc(x[0])+'">'+esc(x[1])+'</option>').join('');e.value=vals.some(x=>x[0]===v)?v:'';};
+ const bands=[...new Set(EA.map(x=>oaBand(x[0])))];fill('eab',OAB.map(x=>x[0]).concat(['Other']).filter(b=>bands.includes(b)).map(b=>[b,b]),'All bands');
+ fill('eal',[...new Set(EA.map(x=>x[2]).filter(x=>x))].map(l=>[l,OALANG[l]?OALANG[l]+' ('+l+')':l]).sort((a,b)=>a[1].localeCompare(b[1])),'All languages');
+ fill('eac',[...new Set(EA.map(x=>x[3]).filter(x=>x))].sort().map(c=>[c,(ITU[c]?FLAG(ITU[c])+' ':'')+oaName(c)]).sort((a,b)=>oaName(a[0]).localeCompare(oaName(b[0]))),'All countries');
+ const h=$('eah'),hv=h.value;h.innerHTML='<option value="">Any time</option>'+[...Array(24).keys()].map(i=>'<option value="'+i+'">'+String(i).padStart(2,'0')+':00-'+String(i).padStart(2,'0')+':59</option>').join('');h.value=hv;
+ const fr=EA.map(x=>x[0]);$('easum').innerHTML=EA.length?[['Entries',EA.length.toLocaleString()],['Stations',new Set(EA.map(x=>x[1])).size.toLocaleString()],['Frequencies',new Set(fr).size.toLocaleString()],['Range kHz',Math.min(...fr)+'-'+Math.max(...fr)],['Languages',new Set(EA.map(x=>x[2]).filter(x=>x)).size],['Countries',new Set(EA.map(x=>x[3]).filter(x=>x)).size]].map(c=>'<div><span>'+c[0]+'</span><b>'+c[1]+'</b></div>').join(''):'';}
+// On air now: the same rule as the radio (a broadcast past midnight belongs to the day it started)
+function eaNow(x,now,dayBit){const d=x[9]&127;if(x[5]<0||x[7]<0)return(d&dayBit)!==0;const a=x[5]*60+x[6],b=x[7]*60+x[8];
+ if(a<=b)return now>=a&&now<=b&&(d&dayBit)!==0;if(now>=a)return(d&dayBit)!==0;if(now<=b){const y=dayBit===1?64:dayBit>>1;return(d&y)!==0;}return false;}
+// Broadcasting at some time in this local (or UTC) hour
+function eaHour(x,h){if(x[5]<0||x[7]<0)return true;const off=ES.etm?0:ES.tzm;let a=(x[5]*60+x[6]+off+1440)%1440,b=(x[7]*60+x[8]+off+1440)%1440;const s=h*60,e=h*60+59;
+ if(a<=b)return a<=e&&b>=s;return a<=e||b>=s;}
+function eaDays(d){d&=127;if(d===127||!d)return'Daily';if(d===31)return'Mo-Fr';if(d===96)return'Sa-Su';return EADAY.filter((_,i)=>d&(1<<i)).join(' ');}
+let EAR=[],EAshown=0;
+function eaDraw(){const tb=$('eatab').tBodies[0];if(!tb)return;const b=$('eab').value,l=$('eal').value,c=$('eac').value,dy=$('ead').value,hr=$('eah').value,on=$('eao').checked,q=$('eaq').value.trim().toLowerCase(),srt=$('eas').value;
+ const t=new Date(),now=t.getUTCHours()*60+t.getUTCMinutes(),dayBit=1<<((t.getUTCDay()+6)%7);
+ EAR=EA.filter(x=>(!b||oaBand(x[0])===b)&&(!l||x[2]===l)&&(!c||x[3]===c)&&(dy===''||(x[9]&(1<<+dy))||!(x[9]&127))&&(hr===''||eaHour(x,+hr))&&(!on||eaNow(x,now,dayBit))&&(!q||x[1].toLowerCase().split(/[\s,()'./-]+/).some(w=>w&&w.startsWith(q))||x[1].toLowerCase().includes(q)||String(x[0]).startsWith(q)||oaHit(x[3],q)||(x[3]||'').toLowerCase()===q||(x[2]||'').toLowerCase()===q||oaLang(x[2]).toLowerCase().startsWith(q))).map(x=>[x,null,eaNow(x,now,dayBit)]);
+ if(srt==='n')EAR.sort((a,b)=>a[0][1].localeCompare(b[0][1])||a[0][0]-b[0][0]);
+ else if(srt==='c')EAR.sort((a,b)=>oaName(a[0][3]).localeCompare(oaName(b[0][3]))||a[0][0]-b[0][0]);
+ else if(srt==='d'){EAR.forEach(r=>r[1]=oaGeo(r[0]));EAR.sort((a,b)=>(a[1]?a[1].km:1e9)-(b[1]?b[1].km:1e9)||a[0][0]-b[0][0]);}
+ tb.innerHTML='';EAshown=0;eaMore();
+ $('oast').textContent=EAload?'Loading...':EA.length?EAR.length.toLocaleString()+' of '+EA.length.toLocaleString()+' lines':'';}
+// Rows are added 300 at a time as the list scrolls into view (all of them, no limit)
+function eaMore(){const tb=$('eatab').tBodies[0],cur=P&&P.f?Math.round(P.f/1000):0;const part=EAR.slice(EAshown,EAshown+300);EAshown+=part.length;
+ tb.insertAdjacentHTML('beforeend',part.map(([x,g,n])=>{if(!g)g=oaGeo(x);const a=tLoc(x[5],x[6]),z=tLoc(x[7],x[8]);
+  return'<tr data-k="'+x[0]+'"'+(x[0]===cur?' class="on"':'')+'><td style="white-space:nowrap">'+(n?'<span title="On air now" style="color:#06D7A0">&#9679;</span> ':'')+x[0]+'</td><td>'+esc(x[1])+'</td><td title="'+esc(x[2])+'">'+esc(oaLang(x[2]))+'</td><td title="'+esc(x[3])+'">'+(ITU[x[3]]?FLAG(ITU[x[3]])+' ':'')+esc(oaName(x[3]))+'</td><td title="'+esc(x[4])+'">'+esc(oaTo(x[4]))+'</td><td>'+(a&&z?a+'-'+z:'24 h')+'</td><td>'+eaDays(x[9])+'</td><td>'+(g?'~'+g.km.toLocaleString()+' · '+g.deg+'°':'')+'</td></tr>';}).join(''));
+ $('eamore').textContent=EAshown<EAR.length?'Showing '+EAshown.toLocaleString()+' of '+EAR.length.toLocaleString()+': scroll down for more':'';}
+try{new IntersectionObserver(e=>{if(e[0].isIntersecting&&EAshown<EAR.length)eaMore();}).observe($('eamore'));}catch(e){}
+['eab','eal','eac','ead','eah','eas','eao'].forEach(i=>$(i).onchange=eaDraw);$('eaq').oninput=eaDraw;
+$('eatab').addEventListener('click',e=>{const r=e.target.closest('tr[data-k]');if(r){send('F'+(+r.dataset.k*1000)+'\n');$('eatab').querySelectorAll('tr.on').forEach(t=>t.classList.remove('on'));r.classList.add('on');}});
 let oaF=0;function oaMark(){const f=P&&P.f?Math.round(P.f/1000):0;if(f===oaF)return;oaF=f;const tb=$('oatab').tBodies[0];if(tb)[...tb.rows].forEach(t=>t.classList.toggle('on',+t.dataset.k===f));}
 // R6: live signal and SNR graph, three minutes
 const SG=[];let sgOn=true,sgT=0;try{sgOn=localStorage.getItem('sgr')!=='0';}catch(e){}

@@ -11,6 +11,7 @@
 #include "Memories.h"
 #include "Resonik.h"
 #include "UpdateNotice.h"
+#include "OnAir.h"
 #include <LittleFS.h>
 #include "nvs_flash.h"
 
@@ -260,6 +261,9 @@ void prefsSave(uint32_t items)
     prefs.putUChar("Wizard",      wizardDone);     // Setup wizard done (RESONIK R5)
     prefs.putString("Qth",        qthLocator);     // My locator (RESONIK R6)
     prefs.putUChar("Ft8Hop",      ft8HopIdx);      // FT8 Hop (RESONIK R6)
+    prefs.putUChar("EibiRef",     eibiRefreshIdx); // EiBi page: Refresh (RESONIK R8)
+    prefs.putUChar("EibiTim",     eibiTimesIdx);   // EiBi page: Times, 0 Local 1 UTC (RESONIK R8)
+    prefs.putUChar("EibiRng",     eibiRangeIdx);   // EiBi page: Range, 0 All LW-SW 1 Current band (RESONIK R8)
     prefs.putUChar("DecAudio",    decAudioIdx);    // Decoder Audio: 0 3 kHz, 1 6 kHz (RESONIK R5)
     prefs.putUChar("FreqLock",    freqLock);       // Frequency lock (RESONIK R3)
     prefs.putUChar("BcnNames",    beaconNames);    // Beacon names on beacon frequencies (RESONIK R4)
@@ -385,6 +389,9 @@ bool prefsLoad(uint32_t items)
       if(locValid(q.c_str())) { strncpy(qthLocator, q.c_str(), 6); qthLocator[6] = 0; }
     }
     ft8HopIdx      = prefs.getUChar("Ft8Hop", 0) ? 1 : 0;     // FT8 Hop (RESONIK R6)
+    eibiRefreshIdx = prefs.getUChar("EibiRef", 0) % EIBI_REFRESH_COUNT;   // RESONIK R8
+    eibiTimesIdx   = prefs.getUChar("EibiTim", 0) ? 1 : 0;                 // RESONIK R8
+    eibiRangeIdx   = prefs.getUChar("EibiRng", 0) ? 1 : 0;                 // RESONIK R8
     freqLock       = prefs.getUChar("FreqLock", freqLock) ? 1 : 0;
     beaconNames    = prefs.getUChar("BcnNames", beaconNames) ? 1 : 0;
     // Wi-Fi and Bluetooth power in dBm (the original's settings, v2.47). A
