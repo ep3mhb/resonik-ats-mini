@@ -18,6 +18,7 @@
 #include "EIBI.h"
 #include "Resonik.h"
 #include "OnAir.h"
+#include "EibiNames.h"
 #include <esp_heap_caps.h>
 
 #define OA_MIN_KHZ 150
@@ -32,22 +33,44 @@ const char *const eibiRefreshDesc[EIBI_REFRESH_COUNT] = { "When opened", "Quarte
 const char *const eibiTimesDesc[2] = { "Local", "UTC" };
 const char *const eibiRangeDesc[2] = { "All LW-SW", "Current band" };
 
-enum OaPage : uint8_t { OA_HUB, OA_LIST, OA_KEYS };
+enum OaPage : uint8_t { OA_HUB, OA_LIST, OA_SEARCH, OA_KEYS, OA_PICK };
 enum OaHub : uint8_t { H_ONAIR, H_FULL, H_SEARCH, H_REFRESH, H_TIMES, H_RANGE, H_LOAD, H_COUNT };
 static const char *const hubLabel[H_COUNT] = { "On Air", "Full schedule", "Search", "Refresh", "Times", "Range", "Load EiBi" };
+// The Search menu: criteria that combine, then Start search
+enum OaSearch : uint8_t { S_STATION, S_LANG, S_CTY, S_FREQ, S_TGT, S_HOUR, S_LOOK, S_START, S_CLEAR, S_COUNT };
+static const char *const searchLabel[S_COUNT] = { "Station", "Language", "Country", "Frequency", "Target", "On air at", "Look in", "Start search", "Clear all" };
 
 static OaPage page = OA_HUB;
 static int hubSel = H_ONAIR;
+static int searchSel = S_STATION;
 static bool full = false;                // The list shown: Full schedule or On Air
 
 static StationSchedule *list = nullptr;  // The lines of the list (PSRAM)
 static uint16_t *match = nullptr;        // Indexes of the lines that match the search
 static int count = 0, total = 0, mcount = 0;
 static int sel = 0;                      // 0 = the Search row, 1.. = matches
+static bool loadedFull = false;          // Which list is in memory
 static uint16_t fromK = OA_MIN_KHZ, toK = OA_MAX_KHZ;
 static char rangeName[12];
-static char query[24];
-static uint8_t qlen = 0;
+
+// Search criteria ("" or -1 = any)
+static char qName[24];                   // Part of the station name
+static uint8_t qNameLen = 0;
+static char qFreq[8];                    // Start of the frequency in kHz
+static uint8_t qFreqLen = 0;
+static char qLang[6];                    // Language code (a line in "A,F" counts for A and for F)
+static char qCty[32];                    // Country name (codes with the same name together)
+static char qTgt[8];                     // Target area code
+static int8_t qHour = -1;                // On air some time in this hour (local or UTC as Times says)
+static bool lookFull = true;             // Look in: Full schedule (or On Air)
+
+// Choosing from a list: language, country, target or hour
+enum OaPick : uint8_t { P_LANG, P_CTY, P_TGT, P_HOUR };
+struct OaOpt { char key[32]; const char *label; };
+#define OA_OPTS 700
+static OaOpt *opts = nullptr;
+static int optCount = 0, optSel = 0;
+static OaPick pickKind = P_LANG;
 
 // Refresh: when the On Air list was read, and when it is read next
 static uint32_t loadedAt = 0;
@@ -55,11 +78,13 @@ static int lastQuarter = -1;
 static uint32_t nextChangeAt = 0;
 
 //
-// Keyboard: four rows of ten characters, then five action keys
+// Keyboard: four rows of ten characters, then four action keys; types the
+// station name or the frequency
 //
 static const char *const keyRows[4] = { "1234567890", "QWERTYUIOP", "ASDFGHJKL-", "ZXCVBNM./'" };
-enum { K_SPACE = 40, K_DEL, K_CLEAR, K_SHOW, K_BACK, K_COUNT };
+enum { K_SPACE = 40, K_DEL, K_CLEAR, K_DONE, K_COUNT };
 static int keySel = 0;
+static bool keyFreq = false;             // Typing the frequency (else the station name)
 
 static int nowUtcMin()
 {
@@ -103,23 +128,55 @@ static bool hasCi(const char *s, const char *q)
   return(false);
 }
 
-// Station name (any part), country code (its start), language code (all of
-// it) or frequency (its start)
+#define NAMES(t) t, sizeof(t) / sizeof(t[0])
+static const char *langName(const char *code) { return(eibiNameOf(NAMES(eibiLangNames), code)); }
+static const char *tgtName(const char *code)  { return(eibiNameOf(NAMES(eibiTargetNames), code)); }
+// A country's name, or its code when the table has none
+static const char *ctyName(const char *code)
+{
+  const char *n = code[0] ? eibiNameOf(NAMES(eibiCountryNames), code) : nullptr;
+  return(n ? n : code);
+}
+
+// Does the line's language field ("A", "A,F", "E/R") hold this code?
+static bool hasLang(const char *field, const char *code)
+{
+  char b[8];
+  strlcpy(b, field, sizeof(b));
+  for(char *t = strtok(b, ",/") ; t ; t = strtok(nullptr, ",/")) if(!strcmp(t, code)) return(true);
+  return(false);
+}
+
+// On air some time in this hour (local time or UTC, as Times says)
+static bool inHour(const StationSchedule &e, int h)
+{
+  if(e.start_h < 0 || e.end_h < 0) return(true);
+  int off = eibiTimesIdx ? 0 : getCurrentUTCOffset() * 15;
+  int a = ((e.start_h * 60 + e.start_m + off) % 1440 + 1440) % 1440;
+  int b = ((e.end_h * 60 + e.end_m + off) % 1440 + 1440) % 1440;
+  int s0 = h * 60, s1 = h * 60 + 59;
+  return(a <= b ? (a <= s1 && b >= s0) : (a <= s1 || b >= s0));
+}
+
+static int criteria()
+{
+  return((qNameLen > 0) + (qLang[0] != 0) + (qCty[0] != 0) + (qFreqLen > 0) + (qTgt[0] != 0) + (qHour >= 0));
+}
+
 static bool matches(const StationSchedule &e)
 {
-  if(!qlen) return(true);
-  bool digits = true;
-  for(uint8_t i = 0 ; i < qlen ; i++) if(!isdigit((unsigned char)query[i])) digits = false;
-  if(digits)
+  if(qNameLen && !hasCi(e.name, qName)) return(false);
+  if(qLang[0] && !hasLang(e.lang, qLang)) return(false);
+  if(qCty[0] && strcmp(ctyName(e.itu), qCty)) return(false);
+  if(qFreqLen)
   {
     char f[8];
     snprintf(f, sizeof(f), "%u", e.freq);
-    return(!strncmp(f, query, qlen));
+    if(strncmp(f, qFreq, qFreqLen)) return(false);
   }
-  if(hasCi(e.name, query)) return(true);
-  if(e.itu[0] && !strncasecmp(e.itu, query, qlen)) return(true);
-  if(e.lang[0] && !strcasecmp(e.lang, query)) return(true);
-  return(false);
+  if(qTgt[0] && strcmp(e.target, qTgt)) return(false);
+  if(qHour >= 0 && !inHour(e, qHour)) return(false);
+  return(true);
 }
 
 static void filter()
@@ -157,6 +214,7 @@ static void load()
   if(!list || !match) { count = total = mcount = 0; return; }
   if(full) count = eibiRange(fromK, toK, list, OA_MAX, &total);
   else total = count = eibiOnAir(fromK, toK, list, OA_MAX);
+  loadedFull = full;
   filter();
   loadedAt = millis();
   lastQuarter = nowUtcMin() / 15;
@@ -168,19 +226,33 @@ static void freeLists()
 {
   if(list) { heap_caps_free(list); list = nullptr; }
   if(match) { heap_caps_free(match); match = nullptr; }
+  if(opts) { heap_caps_free(opts); opts = nullptr; }
   count = total = mcount = 0;
+}
+
+// The list the search looks in, in memory
+static void ensureData(bool fullSchedule)
+{
+  if(list && match && loadedFull == fullSchedule && count) { full = fullSchedule; filter(); return; }
+  full = fullSchedule;
+  setRange();
+  load();
 }
 
 static void openList(bool fullSchedule)
 {
-  full = fullSchedule;
-  setRange();
-  load();
+  ensureData(fullSchedule);
   // Start on the station nearest the frequency in use
   sel = mcount ? 1 : 0;
   uint32_t k = currentFrequency / 1000;
   for(int i = 0 ; i < mcount ; i++) if(list[match[i]].freq <= k) sel = i + 1;
   page = OA_LIST;
+}
+
+static void openSearch()
+{
+  ensureData(lookFull);
+  page = OA_SEARCH;
 }
 
 void onAirOpen()
@@ -196,32 +268,120 @@ static void leave()
   currentCmd = CMD_NONE;
 }
 
+//
+// Choosing a language, country, target area or hour from a list
+//
+static int optCmp(const void *a, const void *b)
+{
+  const OaOpt *x = (const OaOpt *)a, *y = (const OaOpt *)b;
+  return(strcasecmp(x->label ? x->label : x->key, y->label ? y->label : y->key));
+}
+
+static void addOpt(const char *key, const char *label)
+{
+  if(!key[0] || optCount >= OA_OPTS) return;
+  for(int i = 1 ; i < optCount ; i++) if(!strcmp(opts[i].key, key)) return;
+  strlcpy(opts[optCount].key, key, sizeof(opts[optCount].key));
+  opts[optCount++].label = label;
+}
+
+static void openPick(OaPick kind)
+{
+  if(!opts) opts = (OaOpt *)heap_caps_malloc(OA_OPTS * sizeof(OaOpt), MALLOC_CAP_SPIRAM);
+  if(!opts) return;
+  pickKind = kind;
+  optCount = 0;
+  addOpt("*", "Any");        // Option 0
+  if(kind == P_HOUR)
+  {
+    static char hours[24][16];
+    for(int h = 0 ; h < 24 ; h++)
+    {
+      snprintf(hours[h], sizeof(hours[h]), "%02d:00-%02d:59", h, h);
+      char k[4];
+      snprintf(k, sizeof(k), "%d", h);
+      addOpt(k, hours[h]);
+    }
+  }
+  else
+  {
+    for(int i = 0 ; i < count ; i++)
+    {
+      const StationSchedule &e = list[i];
+      if(kind == P_LANG)
+      {
+        char b[8];
+        strlcpy(b, e.lang, sizeof(b));
+        for(char *t = strtok(b, ",/") ; t ; t = strtok(nullptr, ",/")) addOpt(t, langName(t));
+      }
+      else if(kind == P_CTY) { if(e.itu[0]) addOpt(ctyName(e.itu), nullptr); }
+      else if(e.target[0]) addOpt(e.target, tgtName(e.target));
+    }
+    if(optCount > 2) qsort(opts + 1, optCount - 1, sizeof(OaOpt), optCmp);
+  }
+  // Start on the current choice
+  const char *cur = kind == P_LANG ? qLang : kind == P_CTY ? qCty : kind == P_TGT ? qTgt : nullptr;
+  char hk[4];
+  if(kind == P_HOUR && qHour >= 0) { snprintf(hk, sizeof(hk), "%d", qHour); cur = hk; }
+  optSel = 0;
+  if(cur && cur[0]) for(int i = 1 ; i < optCount ; i++) if(!strcmp(opts[i].key, cur)) { optSel = i; break; }
+  page = OA_PICK;
+}
+
+static void choosePick()
+{
+  const char *k = optSel ? opts[optSel].key : "";
+  switch(pickKind)
+  {
+    case P_LANG: strlcpy(qLang, k, sizeof(qLang)); break;
+    case P_CTY:  strlcpy(qCty, k, sizeof(qCty)); break;
+    case P_TGT:  strlcpy(qTgt, k, sizeof(qTgt)); break;
+    case P_HOUR: qHour = optSel ? (int8_t)atoi(k) : -1; break;
+  }
+  filter();
+  page = OA_SEARCH;
+}
+
 void onAirTurn(int enc)
 {
   if(!enc) return;
   switch(page)
   {
-    case OA_HUB:  hubSel = ((hubSel + enc) % H_COUNT + H_COUNT) % H_COUNT; break;
-    case OA_LIST: sel = ((sel + enc) % (mcount + 1) + (mcount + 1)) % (mcount + 1); break;
-    case OA_KEYS: keySel = ((keySel + enc) % K_COUNT + K_COUNT) % K_COUNT; break;
+    case OA_HUB:    hubSel = ((hubSel + enc) % H_COUNT + H_COUNT) % H_COUNT; break;
+    case OA_LIST:   sel = ((sel + enc) % (mcount + 1) + (mcount + 1)) % (mcount + 1); break;
+    case OA_SEARCH: searchSel = ((searchSel + enc) % S_COUNT + S_COUNT) % S_COUNT; break;
+    case OA_KEYS:   keySel = ((keySel + enc) % K_COUNT + K_COUNT) % K_COUNT; break;
+    case OA_PICK:   if(optCount) optSel = ((optSel + enc) % optCount + optCount) % optCount; break;
   }
 }
 
 static void typeKey(int k)
 {
+  char *buf = keyFreq ? qFreq : qName;
+  uint8_t &len = keyFreq ? qFreqLen : qNameLen;
+  size_t cap = keyFreq ? sizeof(qFreq) : sizeof(qName);
   if(k < 40)
   {
-    if(qlen + 1 < sizeof(query)) { query[qlen++] = keyRows[k / 10][k % 10]; query[qlen] = 0; filter(); }
+    char c = keyRows[k / 10][k % 10];
+    if(keyFreq && !isdigit((unsigned char)c)) return;     // Frequency: digits only
+    if(len + 1 < cap) { buf[len++] = c; buf[len] = 0; filter(); }
     return;
   }
   switch(k)
   {
-    case K_SPACE: if(qlen && qlen + 1 < sizeof(query)) { query[qlen++] = ' '; query[qlen] = 0; filter(); } break;
-    case K_DEL:   if(qlen) { query[--qlen] = 0; filter(); } break;
-    case K_CLEAR: qlen = 0; query[0] = 0; filter(); break;
-    case K_SHOW:  sel = mcount ? 1 : 0; page = OA_LIST; break;
-    case K_BACK:  page = OA_LIST; break;
+    case K_SPACE: if(!keyFreq && len && len + 1 < cap) { buf[len++] = ' '; buf[len] = 0; filter(); } break;
+    case K_DEL:   if(len) { buf[--len] = 0; filter(); } break;
+    case K_CLEAR: len = 0; buf[0] = 0; filter(); break;
+    case K_DONE:  page = OA_SEARCH; break;
   }
+}
+
+static void clearAll()
+{
+  qName[0] = qFreq[0] = qLang[0] = qCty[0] = qTgt[0] = 0;
+  qNameLen = qFreqLen = 0;
+  qHour = -1;
+  filter();
 }
 
 void onAirClick(bool shortPress)
@@ -234,29 +394,47 @@ void onAirClick(bool shortPress)
       {
         case H_ONAIR:   openList(false); break;
         case H_FULL:    openList(true); break;
-        // Search from the menu: the keyboard at once, over the Full schedule
-        case H_SEARCH:  openList(true); keySel = qlen ? K_SHOW : 0; page = OA_KEYS; break;
+        case H_SEARCH:  searchSel = S_STATION; openSearch(); break;
         case H_REFRESH: eibiRefreshIdx = (eibiRefreshIdx + 1) % EIBI_REFRESH_COUNT; prefsRequestSave(SAVE_SETTINGS); break;
         case H_TIMES:   eibiTimesIdx = !eibiTimesIdx; prefsRequestSave(SAVE_SETTINGS); break;
-        case H_RANGE:   eibiRangeIdx = !eibiRangeIdx; prefsRequestSave(SAVE_SETTINGS); break;
+        case H_RANGE:   eibiRangeIdx = !eibiRangeIdx; freeLists(); prefsRequestSave(SAVE_SETTINGS); break;
         case H_LOAD:    freeLists(); eibiLoadSchedule(); break;
       }
       break;
     case OA_LIST:
-      if(shortPress) { freeLists(); page = OA_HUB; return; }
-      if(!sel) { keySel = qlen ? K_SHOW : 0; page = OA_KEYS; return; }
+      if(shortPress) { page = OA_HUB; return; }
+      if(!sel) { lookFull = full; searchSel = S_STATION; openSearch(); return; }
       tuneToFrequency((uint32_t)list[match[sel - 1]].freq * 1000, AM);
       break;
+    case OA_SEARCH:
+      if(shortPress) { page = OA_HUB; return; }
+      switch(searchSel)
+      {
+        case S_STATION: keyFreq = false; keySel = 11; page = OA_KEYS; break;
+        case S_FREQ:    keyFreq = true;  keySel = 0;  page = OA_KEYS; break;
+        case S_LANG:    openPick(P_LANG); break;
+        case S_CTY:     openPick(P_CTY); break;
+        case S_TGT:     openPick(P_TGT); break;
+        case S_HOUR:    openPick(P_HOUR); break;
+        case S_LOOK:    lookFull = !lookFull; ensureData(lookFull); break;
+        case S_START:   ensureData(lookFull); sel = mcount ? 1 : 0; page = OA_LIST; break;
+        case S_CLEAR:   clearAll(); break;
+      }
+      break;
     case OA_KEYS:
-      if(shortPress) { page = OA_LIST; return; }
+      if(shortPress) { page = OA_SEARCH; return; }
       typeKey(keySel);
+      break;
+    case OA_PICK:
+      if(shortPress) { page = OA_SEARCH; return; }
+      choosePick();
       break;
   }
 }
 
 bool onAirTick()
 {
-  if(currentCmd != CMD_ONAIR || page == OA_HUB || full) return(false);
+  if(currentCmd != CMD_ONAIR || page != OA_LIST || full) return(false);
   bool again = false;
   switch(eibiRefreshIdx)
   {
@@ -291,33 +469,120 @@ static void header(const char *title, const char *right)
   }
 }
 
-static void drawHub()
+// Rows of a menu: label left, value right; seven fit, the chosen one kept in view
+static void menuRows(int n, int chosen, const char *(*label)(int), const char *(*value)(int, char *, size_t), bool (*isSetting)(int))
 {
-  char right[24];
-  snprintf(right, sizeof(right), "%s", eibiAvailable() ? "Ham & SWL" : "No schedule yet");
-  header("EiBi", right);
-  const int top = 29, rh = 19;
-  for(int i = 0 ; i < H_COUNT ; i++)
+  const int top = 29, rh = 19, vis = 7;
+  int first = chosen - vis / 2;
+  if(first > n - vis) first = n - vis;
+  if(first < 0) first = 0;
+  char v[40];
+  for(int k = 0 ; k < vis && first + k < n ; k++)
   {
-    int y = top + i * (rh + 1);
-    bool hl = i == hubSel;
+    int i = first + k, y = top + k * (rh + 1);
+    bool hl = i == chosen;
     if(hl) spr.fillRoundRect(4, y, 312, rh, 5, TH.menu_hl_bg);
     spr.setTextDatum(ML_DATUM);
     spr.setTextColor(hl ? TH.menu_hl_text : TH.menu_item);
-    spr.drawString(hubLabel[i], 12, y + rh / 2, uiFont(false));
-    const char *v = nullptr;
-    switch(i)
-    {
-      case H_ONAIR: case H_FULL: v = ">"; break;
-      case H_SEARCH: v = qlen ? query : "station, country, kHz"; break;
-      case H_REFRESH: v = eibiRefreshDesc[eibiRefreshIdx]; break;
-      case H_TIMES:   v = eibiTimesDesc[eibiTimesIdx]; break;
-      case H_RANGE:   v = eibiRangeDesc[eibiRangeIdx]; break;
-      case H_LOAD:    v = "needs Wi-Fi"; break;
-    }
+    spr.drawString(label(i), 12, y + rh / 2, uiFont(false));
+    const char *t = value(i, v, sizeof(v));
+    if(!t) continue;
+    char cut[40];
+    strlcpy(cut, t, sizeof(cut));
+    int maxW = 296 - spr.textWidth(label(i), uiFont(false)) - 16;
+    while(strlen(cut) > 1 && spr.textWidth(cut, uiFont(true)) > maxW) cut[strlen(cut) - 1] = '\0';
     spr.setTextDatum(MR_DATUM);
-    spr.setTextColor(hl ? TH.menu_hl_text : (i >= H_REFRESH && i <= H_RANGE ? TH.freq_text : TH.text_muted));
-    spr.drawString(v, 308, y + rh / 2, uiFont(true));
+    spr.setTextColor(hl ? TH.menu_hl_text : (isSetting(i) ? TH.freq_text : TH.text_muted));
+    spr.drawString(cut, 308, y + rh / 2, uiFont(true));
+  }
+}
+
+static const char *hubLabelOf(int i) { return(hubLabel[i]); }
+static bool hubIsSetting(int i) { return(i == H_SEARCH ? criteria() > 0 : (i >= H_REFRESH && i <= H_RANGE)); }
+static const char *hubValueOf(int i, char *b, size_t n)
+{
+  switch(i)
+  {
+    case H_ONAIR: case H_FULL: return(">");
+    case H_SEARCH:  if(!criteria()) return("Any >"); snprintf(b, n, "%d set >", criteria()); return(b);
+    case H_REFRESH: return(eibiRefreshDesc[eibiRefreshIdx]);
+    case H_TIMES:   return(eibiTimesDesc[eibiTimesIdx]);
+    case H_RANGE:   return(eibiRangeDesc[eibiRangeIdx]);
+    case H_LOAD:    return("needs Wi-Fi");
+  }
+  return(nullptr);
+}
+
+static const char *searchLabelOf(int i) { return(searchLabel[i]); }
+static bool searchIsSetting(int i)
+{
+  switch(i)
+  {
+    case S_STATION: return(qNameLen > 0);
+    case S_LANG:    return(qLang[0] != 0);
+    case S_CTY:     return(qCty[0] != 0);
+    case S_FREQ:    return(qFreqLen > 0);
+    case S_TGT:     return(qTgt[0] != 0);
+    case S_HOUR:    return(qHour >= 0);
+    case S_LOOK: case S_START: return(true);
+  }
+  return(false);
+}
+static const char *searchValueOf(int i, char *b, size_t n)
+{
+  switch(i)
+  {
+    case S_STATION: return(qNameLen ? qName : "Any");
+    case S_LANG:    { const char *l = langName(qLang); return(qLang[0] ? (l ? l : qLang) : "Any"); }
+    case S_CTY:     return(qCty[0] ? qCty : "Any");
+    case S_FREQ:    if(!qFreqLen) return("Any"); snprintf(b, n, "%s... kHz", qFreq); return(b);
+    case S_TGT:     { const char *t = tgtName(qTgt); return(qTgt[0] ? (t ? t : qTgt) : "Any"); }
+    case S_HOUR:    if(qHour < 0) return("Any time"); snprintf(b, n, "%02d:00-%02d:59 %s", qHour, qHour, eibiTimesIdx ? "UTC" : "local"); return(b);
+    case S_LOOK:    return(lookFull ? "Full schedule" : "On Air");
+    case S_START:   snprintf(b, n, "%d found", mcount); return(b);
+    case S_CLEAR:   return(nullptr);
+  }
+  return(nullptr);
+}
+
+static void drawHub()
+{
+  header("EiBi", eibiAvailable() ? "Ham & SWL" : "No schedule yet");
+  menuRows(H_COUNT, hubSel, hubLabelOf, hubValueOf, hubIsSetting);
+}
+
+static void drawSearch()
+{
+  char right[24];
+  snprintf(right, sizeof(right), "%s  %d", lookFull ? "Full schedule" : "On Air", count);
+  header("Search", right);
+  menuRows(S_COUNT, searchSel, searchLabelOf, searchValueOf, searchIsSetting);
+}
+
+static void drawPick()
+{
+  static const char *const title[4] = { "Language", "Country", "Target", "On air at" };
+  char right[16];
+  snprintf(right, sizeof(right), "%d", optCount - 1);
+  header(title[pickKind], right);
+  const int top = 29, rh = 19, vis = 7;
+  int first = optSel - vis / 2;
+  if(first > optCount - vis) first = optCount - vis;
+  if(first < 0) first = 0;
+  for(int k = 0 ; k < vis && first + k < optCount ; k++)
+  {
+    int i = first + k, y = top + k * (rh + 1);
+    bool hl = i == optSel;
+    if(hl) spr.fillRoundRect(4, y, 312, rh, 5, TH.menu_hl_bg);
+    spr.setTextDatum(ML_DATUM);
+    spr.setTextColor(hl ? TH.menu_hl_text : TH.menu_item);
+    spr.drawString(opts[i].label ? opts[i].label : opts[i].key, 12, y + rh / 2, uiFont(true));
+    if(i && opts[i].label && pickKind != P_HOUR)
+    {
+      spr.setTextDatum(MR_DATUM);
+      spr.setTextColor(hl ? TH.menu_hl_text : TH.text_muted);
+      spr.drawString(opts[i].key, 308, y + rh / 2, uiFont(true));
+    }
   }
 }
 
@@ -328,7 +593,7 @@ static void drawEmpty()
   const char *a, *b;
   if(!eibiAvailable()) { a = "No EiBi schedule on the radio"; b = "EiBi > Load EiBi (needs Wi-Fi)"; }
   else if(!full && !clockAvailable()) { a = "The clock is not set"; b = "Wi-Fi or RDS sets it; then the list appears"; }
-  else if(qlen) { a = "No station matches"; b = "Click Search to change or clear it"; }
+  else if(criteria()) { a = "No station matches"; b = "Click Search to change the search"; }
   else if(full) { a = "No schedule in this band"; b = "EiBi > Range: All LW-SW"; }
   else { a = "Nothing on air in this band now"; b = "EiBi > Range: All LW-SW, or the Full schedule"; }
   spr.drawString(a, 160, 92, uiFont(false));
@@ -338,9 +603,9 @@ static void drawEmpty()
 
 static void drawList()
 {
-  char right[40], line[40];
+  char right[40], line[48];
   const char *clk = clockGet();
-  if(qlen) snprintf(right, sizeof(right), "\"%s\" %d of %d", query, mcount, total);
+  if(criteria()) snprintf(right, sizeof(right), "%d of %d", mcount, total);
   else if(full) snprintf(right, sizeof(right), "%s  %d", rangeName, total);
   else snprintf(right, sizeof(right), "%s  %d on air%s%s", rangeName, total, clk ? "  " : "", clk ? clk : "");
   header(full ? "Full schedule" : "On Air", right);
@@ -360,11 +625,11 @@ static void drawList()
     if(!r)
     {
       spr.setTextColor(hl ? TH.menu_hl_text : TH.freq_text);
-      spr.drawString(qlen ? query : "Search", 12, y + rh / 2, uiFont(true));
+      spr.drawString("Search", 12, y + rh / 2, uiFont(true));
       spr.setTextDatum(MR_DATUM);
       spr.setTextColor(hl ? TH.menu_hl_text : TH.text_muted);
-      if(qlen) snprintf(line, sizeof(line), "%d found", mcount);
-      else strlcpy(line, "station, country, kHz", sizeof(line));
+      if(criteria()) snprintf(line, sizeof(line), "%d set, %d found", criteria(), mcount);
+      else strlcpy(line, "station, language, country...", sizeof(line));
       spr.drawString(line, 308, y + rh / 2, uiFont(true));
       continue;
     }
@@ -404,31 +669,40 @@ static void drawList()
   }
   if(!mcount && sel == 0) drawEmpty();
 
-  // Footer
+  // Footer: the chosen station's language, country and target in words
   spr.setTextColor(TH.text_muted);
   spr.setTextDatum(BL_DATUM);
   if(sel && mcount)
   {
     const StationSchedule &e = list[match[sel - 1]];
-    snprintf(line, sizeof(line), "%s to %s", eibiTimesIdx ? "UTC" : "Local", e.target[0] ? e.target : "all");
-    spr.drawString(line, 8, 169, uiFont(true));
+    char lb[8];
+    strlcpy(lb, e.lang, sizeof(lb));
+    char *t = strtok(lb, ",/");
+    const char *ln = t ? langName(t) : nullptr;
+    const char *tn = e.target[0] ? tgtName(e.target) : nullptr;
+    snprintf(line, sizeof(line), "%s, %s > %s", ln ? ln : e.lang, ctyName(e.itu), tn ? tn : (e.target[0] ? e.target : "all"));
+    char cut[48];
+    strlcpy(cut, line, sizeof(cut));
+    while(strlen(cut) > 1 && spr.textWidth(cut, uiFont(true)) > 200) cut[strlen(cut) - 1] = '\0';
+    spr.drawString(cut, 8, 169, uiFont(true));
   }
   else spr.drawString(full ? "Green dot: on air now" : "Click: search", 8, 169, uiFont(true));
   spr.setTextDatum(BR_DATUM);
-  spr.drawString(sel ? "Click: tune  Press: back" : "Press: back", 312, 169, uiFont(true));
+  spr.drawString(sel ? "Click: tune" : "Press: back", 312, 169, uiFont(true));
 }
 
 static void drawKeys()
 {
   char right[24];
   snprintf(right, sizeof(right), "%d found", mcount);
-  header("Search", right);
-  // The text typed
+  header(keyFreq ? "Frequency" : "Station", right);
+  const char *buf = keyFreq ? qFreq : qName;
+  uint8_t len = keyFreq ? qFreqLen : qNameLen;
   spr.fillRoundRect(4, 30, 312, 22, 5, TH.menu_bg);
   spr.setTextDatum(ML_DATUM);
-  spr.setTextColor(qlen ? TH.text : TH.text_muted);
-  spr.drawString(qlen ? query : "Station, country or kHz", 10, 41, uiFont(true));
-  int cx = 10 + (qlen ? spr.textWidth(query, uiFont(true)) : 0);
+  spr.setTextColor(len ? TH.text : TH.text_muted);
+  spr.drawString(len ? buf : (keyFreq ? "Start of the frequency, kHz" : "Part of the station name"), 10, 41, uiFont(true));
+  int cx = 10 + (len ? spr.textWidth(buf, uiFont(true)) : 0);
   spr.fillRect(cx + 1, 33, 2, 16, TH.freq_text);
 
   const int kx = 4, ky = 56, kw = 31, kh = 20;
@@ -436,24 +710,24 @@ static void drawKeys()
   {
     int r = k / 10, c = k % 10, x = kx + c * kw, y = ky + r * (kh + 2);
     bool hl = k == keySel;
+    char ch = keyRows[r][c];
+    bool off = keyFreq && !isdigit((unsigned char)ch);
     spr.fillRoundRect(x, y, kw - 2, kh, 4, hl ? TH.menu_hl_bg : TH.menu_bg);
-    char t[2] = { keyRows[r][c], 0 };
+    char t[2] = { ch, 0 };
     spr.setTextDatum(MC_DATUM);
-    spr.setTextColor(hl ? TH.menu_hl_text : TH.text);
+    spr.setTextColor(hl ? TH.menu_hl_text : (off ? TH.menu_border : TH.text));
     spr.drawString(t, x + (kw - 2) / 2, y + kh / 2 + 1, uiFont(false));
   }
-  static const char *const act[5] = { "Space", "Del", "Clear", nullptr, "Back" };
-  const int ay = ky + 4 * (kh + 2), aw = 62;
-  for(int a = 0 ; a < 5 ; a++)
+  static const char *const act[4] = { "Space", "Del", "Clear", "Done" };
+  const int ay = ky + 4 * (kh + 2), aw = 78;
+  for(int a = 0 ; a < 4 ; a++)
   {
     int k = K_SPACE + a, x = kx + a * aw;
     bool hl = k == keySel;
-    char t[16];
-    if(a == 3) snprintf(t, sizeof(t), "Show %d", mcount); else strlcpy(t, act[a], sizeof(t));
     spr.fillRoundRect(x, ay, aw - 2, kh, 4, hl ? TH.menu_hl_bg : (a == 3 ? TH.menu_border : TH.menu_bg));
     spr.setTextDatum(MC_DATUM);
     spr.setTextColor(hl ? TH.menu_hl_text : TH.text);
-    spr.drawString(t, x + (aw - 2) / 2, ay + kh / 2 + 1, uiFont(true));
+    spr.drawString(act[a], x + (aw - 2) / 2, ay + kh / 2 + 1, uiFont(true));
   }
 }
 
@@ -461,8 +735,10 @@ void drawOnAir()
 {
   switch(page)
   {
-    case OA_HUB:  drawHub(); break;
-    case OA_LIST: drawList(); break;
-    case OA_KEYS: drawKeys(); break;
+    case OA_HUB:    drawHub(); break;
+    case OA_LIST:   drawList(); break;
+    case OA_SEARCH: drawSearch(); break;
+    case OA_KEYS:   drawKeys(); break;
+    case OA_PICK:   drawPick(); break;
   }
 }
