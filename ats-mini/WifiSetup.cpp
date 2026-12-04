@@ -204,7 +204,7 @@ static void saveAndConnect()
   // Connect, keeping the access point unless the radio was on Connect only
   // (GitHub #9: Sync Only stays Sync Only; it syncs the clock and switches Wi-Fi off)
   if(wifiModeIdx != NET_CONNECT && wifiModeIdx != NET_SYNC) wifiModeIdx = NET_AP_CONNECT;
-  prefsRequestSave(SAVE_SETTINGS);
+  prefsRequestSave(SAVE_SETTINGS, true);
   startedRadio = false;
   netInit(wifiModeIdx);
   ws = Ws::Connect;
@@ -304,7 +304,7 @@ void wifiSetupClick(bool shortPress)
       if(hubSel == H_MODE && hubValue != wifiModeIdx)
       {
         wifiModeIdx = hubValue;
-        prefsRequestSave(SAVE_SETTINGS);
+        prefsRequestSave(SAVE_SETTINGS, true);   // R9: now, not 10 s later
         wifiPopupRearm();
         netInit(wifiModeIdx);
       }
