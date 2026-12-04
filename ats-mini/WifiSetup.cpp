@@ -202,7 +202,8 @@ static void saveAndConnect()
   prefs.end();
 
   // Connect, keeping the access point unless the radio was on Connect only
-  if(wifiModeIdx != NET_CONNECT) wifiModeIdx = NET_AP_CONNECT;
+  // (GitHub #9: Sync Only stays Sync Only; it syncs the clock and switches Wi-Fi off)
+  if(wifiModeIdx != NET_CONNECT && wifiModeIdx != NET_SYNC) wifiModeIdx = NET_AP_CONNECT;
   prefsRequestSave(SAVE_SETTINGS);
   startedRadio = false;
   netInit(wifiModeIdx);
@@ -628,6 +629,19 @@ void drawWifiSetup()
     }
     case Ws::Done:
     {
+      if(wifiModeIdx == NET_SYNC)
+      {
+        // Sync Only: no Web Control, so no address or QR code
+        header("Saved", ssid);
+        spr.setTextDatum(MC_DATUM);
+        spr.setTextColor(WS_GREEN);
+        spr.drawString("Network saved", 160, 66, uiFont(false));
+        spr.setTextColor(WS_MUTED);
+        spr.drawString("Sync Only: the radio sets its clock", 160, 94, uiFont(true));
+        spr.drawString("from this network, then switches Wi-Fi off", 160, 112, uiFont(true));
+        footer("Click: back to Wi-Fi");
+        break;
+      }
       header("Connected", ssid);
       // R6: the address, and a QR code a phone can scan for Web Control
       spr.setTextDatum(MC_DATUM);
@@ -663,32 +677,63 @@ void drawWifiSetup()
 }
 
 //
-// RESONIK R6: when the radio joins a network, a box over the main screen for
-// ten seconds: network, address and a QR code that opens Web Control on a
-// phone. Any turn or click closes it.
+// RESONIK R6: when the radio joins a network, a box over the main screen:
+// network, address and a QR code that opens Web Control on a phone.
+// R9 (GitHub #9): it stays until a turn or click closes it, never shows in
+// Sync Only or Off, and in AP Only it first shows a QR code that joins the
+// radio's own network, then (once a phone has joined) the Web Control one.
 //
-static uint32_t popupUntil = 0;
+static bool popupOn = false;
+static bool popupAp = false;
+static bool popupApJoined = false;
 static char popupIp[16] = "";
 
-// Only for the first connection after power-on; later the Wi-Fi page has it
-void wifiPopupShow()
+static bool popupShownOnce()
 {
   static bool shown = false;
-  if(shown) return;
+  if(shown) return(true);
   shown = true;
-  popupUntil = millis() + 10000;
+  return(false);
+}
+
+// Only once after power-on; later the Wi-Fi page has it
+void wifiPopupShow()
+{
+  if(wifiModeIdx == NET_SYNC || wifiModeIdx == NET_OFF) return;
+  if(popupShownOnce()) return;
+  popupOn = true;
+  popupAp = false;
   popupIp[0] = 0;
 }
-bool wifiPopupActive() { return(popupUntil && (int32_t)(popupUntil - millis()) > 0); }
-void wifiPopupCancel() { popupUntil = 0; }
+
+void wifiPopupShowAp()
+{
+  if(wifiModeIdx != NET_AP_ONLY) return;
+  if(popupShownOnce()) return;
+  popupOn = true;
+  popupAp = true;
+  popupApJoined = false;
+  popupIp[0] = 0;
+}
+
+bool wifiPopupActive() { return(popupOn); }
+void wifiPopupCancel() { popupOn = false; }
 
 bool wifiPopupTick()
 {
   static bool was = false;
-  bool on = wifiPopupActive();
+  bool on = popupOn;
+  // Wi-Fi switched off or to Sync Only meanwhile: nothing to scan any more
+  if(on && (wifiModeIdx == NET_SYNC || wifiModeIdx == NET_OFF)) on = popupOn = false;
   bool change = on != was;
   was = on;
-  if(!on) { if(popupUntil) popupUntil = 0; return(change); }
+  if(!on) return(change);
+  if(popupAp)
+  {
+    bool joined = WiFi.softAPgetStationNum() > 0;
+    if(joined != popupApJoined) { popupApJoined = joined; change = true; }
+    return(change);
+  }
   const char *ip = getWiFiIPAddress();
   if(strcmp(ip, popupIp)) { strlcpy(popupIp, ip, sizeof(popupIp)); change = true; }
   return(change);
@@ -709,6 +754,48 @@ void wifiPopupDraw()
   spr.fillRoundRect(x, y, w, h, 8, WS_NAVY);
   spr.drawRoundRect(x, y, w, h, 8, WS_BLUE);
   spr.setTextDatum(TL_DATUM);
+  if(popupAp)
+  {
+    char name[22];
+    strlcpy(name, receiverName.c_str(), sizeof(name));
+    for(int n = strlen(name); n > 3 && spr.textWidth(name, uiFont(true)) > w - 122 - 18; n--)
+      strcpy(name + n - 3, "...");
+    char qr[80];
+    spr.setTextColor(WS_GREEN);
+    if(!popupApJoined)
+    {
+      // Step 1: a Wi-Fi QR code joins the radio's own network (no password)
+      spr.drawString("Radio's Wi-Fi", x + 10, y + 10, uiFont(false));
+      spr.setTextColor(WS_MUTED);
+      spr.drawString(name, x + 10, y + 34, uiFont(true));
+      spr.setTextColor(WS_TEXT);
+      spr.drawString("Scan to join", x + 10, y + 64, uiFont(true));
+      spr.drawString("this network", x + 10, y + 82, uiFont(true));
+      // Escape the characters the Wi-Fi QR format reserves
+      char esc[44]; int o = 0;
+      for(const char *c = receiverName.c_str(); *c && o < (int)sizeof(esc) - 2; c++)
+      {
+        if(strchr("\\;,:\"", *c)) esc[o++] = '\\';
+        esc[o++] = *c;
+      }
+      esc[o] = 0;
+      snprintf(qr, sizeof(qr), "WIFI:T:nopass;S:%s;;", esc);
+    }
+    else
+    {
+      // Step 2: a phone has joined; this one opens Web Control
+      spr.drawString("Phone joined", x + 10, y + 10, uiFont(false));
+      spr.setTextColor(WS_TEXT);
+      spr.drawString("10.1.1.1", x + 10, y + 36, &lgfx::fonts::FreeSansBold12pt7b);
+      spr.drawString("Scan to open", x + 10, y + 70, uiFont(true));
+      spr.drawString("Web Control", x + 10, y + 88, uiFont(true));
+      strlcpy(qr, "http://10.1.1.1/control", sizeof(qr));
+    }
+    spr.setTextColor(WS_MUTED);
+    spr.drawString("Turn or click: close", x + 10, y + h - 22, uiFont(true));
+    drawQrUrl(x + w - 122, y + 8, 114, qr);
+    return;
+  }
   spr.setTextColor(WS_GREEN);
   spr.drawString("Wi-Fi connected", x + 10, y + 10, uiFont(false));
   spr.setTextColor(WS_MUTED);
@@ -729,8 +816,10 @@ void wifiPopupDraw()
     spr.setTextColor(WS_TEXT);
     spr.drawString(popupIp, x + 10, y + 58, f);
     spr.setTextColor(WS_MUTED);
-    spr.drawString("Scan to open", x + 10, y + 88, uiFont(true));
-    spr.drawString("Web Control", x + 10, y + 106, uiFont(true));
+    spr.drawString("Scan to open", x + 10, y + 84, uiFont(true));
+    spr.drawString("Web Control", x + 10, y + 100, uiFont(true));
+    spr.setTextColor(WS_MUTED);
+    spr.drawString("Turn or click: close", x + 10, y + h - 22, uiFont(true));
     char url[48];
     snprintf(url, sizeof(url), "http://%s/control", popupIp);
     drawQrUrl(x + w - 122, y + 8, 114, url);

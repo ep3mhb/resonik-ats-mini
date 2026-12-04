@@ -609,7 +609,10 @@ void netInit(uint8_t netMode)
     wifiStartScan();
   }
   else
+  {
     statusShow(("Use Access Point " + receiverName).c_str(), ("IP : 10.1.1.1 or " + receiverHostname(receiverName) + ".local").c_str());
+    wifiPopupShowAp();
+  }
 }
 
 bool ntpIsAvailable()
