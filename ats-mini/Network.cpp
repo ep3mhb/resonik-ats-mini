@@ -407,6 +407,15 @@ bool netTickTime()
     case NetState::Scanning:
     {
       int count = WiFi.scanComplete();
+      // R9: a scan that failed (right after a mode change) is not "no networks":
+      // scan again shortly; the overall timeout still ends it
+      if(count == WIFI_SCAN_FAILED)
+      {
+        WiFi.scanDelete();
+        netState = NetState::Retry;
+        attemptStarted = now;
+        break;
+      }
       if(count != WIFI_SCAN_RUNNING)
       {
         for(auto &network : wifiNetworks)
@@ -556,9 +565,15 @@ void netStop()
   esp_wifi_scan_stop();
   tcpStop();
   MDNS.end();
+  // R9: leaving AP Only (or AP+Connect), close the access point and its
+  // clients first and give the driver a moment; going straight from the AP
+  // to Connect left the next scan failing (no connection, or an endless loop)
+  bool hadAp = WiFi.getMode() & WIFI_AP;
+  if(hadAp) WiFi.softAPdisconnect(true);
   // Disabling WiFi stops both interfaces and any pending connection.
   WiFi.mode(WIFI_MODE_NULL);
   WiFi.scanDelete();
+  if(hadAp) delay(200);
   statusShow(nullptr);
 }
 
