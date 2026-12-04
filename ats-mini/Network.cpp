@@ -107,6 +107,7 @@ bool receiverNameValid(const String &name)
 enum class NetState : uint8_t { Idle, Scanning, Probing, Connecting, Retry, Online };
 static NetState netState = NetState::Idle;
 static uint8_t activeNetMode = NET_OFF;
+static uint8_t scanFails = 0;   // R9: failed scans retried for this connection
 static uint32_t netStarted, attemptStarted;
 static std::atomic<bool> connectRequested{false};
 static std::atomic<bool> timeSynchronized{false};
@@ -408,9 +409,11 @@ bool netTickTime()
     {
       int count = WiFi.scanComplete();
       // R9: a scan that failed (right after a mode change) is not "no networks":
-      // scan again shortly; the overall timeout still ends it
-      if(count == WIFI_SCAN_FAILED)
+      // scan again shortly (twice; then go on as before: the saved networks are
+      // tried directly, which is how Sync Only to Connect gets through)
+      if(count == WIFI_SCAN_FAILED && scanFails < 2)
       {
+        ++scanFails;
         WiFi.scanDelete();
         netState = NetState::Retry;
         attemptStarted = now;
@@ -594,6 +597,7 @@ void netInit(uint8_t netMode)
   if(netMode == NET_AP_ONLY || netMode == NET_AP_CONNECT) wifiInitAP();
 
   activeNetMode = netMode;
+  scanFails = 0;
 
   // Load saved station credentials and scan preferences.
   prefs.begin("network", true, STORAGE_PARTITION);

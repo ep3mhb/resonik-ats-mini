@@ -11,7 +11,8 @@ void drawWifiSetup();
 const char *wifiInfoLine();        // "IP 192.168.1.20 or ats-mini.local", access point, or off
 // R6: "Wi-Fi connected" box with the address and a QR code for Web Control
 void wifiPopupShow();
-void wifiPopupShowAp();            // AP Only: join-the-radio QR code, then Web Control
+void wifiPopupShowAp();
+void wifiPopupRearm();             // The user chose a Wi-Fi mode: its box may show again            // AP Only: join-the-radio QR code, then Web Control
 bool wifiPopupActive();
 void wifiPopupCancel();
 bool wifiPopupTick();              // True when the box opens, closes or its address arrives

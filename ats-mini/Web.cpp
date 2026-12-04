@@ -1,6 +1,7 @@
 #include "WebControl.h"
 #include "Web.h"
 #include "Common.h"
+#include "WifiSetup.h"
 #include "Storage.h"
 #include "Themes.h"
 #include "Utils.h"
@@ -273,6 +274,7 @@ bool webTick()
   {
     wifiModeIdx = wifiMode;
     prefsRequestSave(SAVE_SETTINGS, true);
+    wifiPopupRearm();
     netInit(wifiModeIdx);
     redraw = true;
   }

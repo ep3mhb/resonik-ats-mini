@@ -305,6 +305,7 @@ void wifiSetupClick(bool shortPress)
       {
         wifiModeIdx = hubValue;
         prefsRequestSave(SAVE_SETTINGS);
+        wifiPopupRearm();
         netInit(wifiModeIdx);
       }
       else if(hubSel == H_POWER && hubValue != wifiPowerIndex())
@@ -688,13 +689,15 @@ static bool popupAp = false;
 static bool popupApJoined = false;
 static char popupIp[16] = "";
 
+// Once after power-on, and once more each time the user picks a Wi-Fi mode
+static bool popupShown = false;
 static bool popupShownOnce()
 {
-  static bool shown = false;
-  if(shown) return(true);
-  shown = true;
+  if(popupShown) return(true);
+  popupShown = true;
   return(false);
 }
+void wifiPopupRearm() { popupShown = false; popupOn = false; }
 
 // Only once after power-on; later the Wi-Fi page has it
 void wifiPopupShow()

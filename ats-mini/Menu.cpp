@@ -1425,6 +1425,7 @@ static void clickBleMode(uint8_t mode, bool shortPress)
 static void clickWiFiMode(uint8_t mode, bool shortPress)
 {
   currentCmd = CMD_NONE;
+  wifiPopupRearm();        // R9: a new mode shows its QR box again
   netInit(mode);
 }
 
