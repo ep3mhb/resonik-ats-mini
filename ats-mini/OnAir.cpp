@@ -14,7 +14,12 @@
 #include "OnAir.h"
 #include <esp_heap_caps.h>
 
-#define OA_MAX 300
+// GitHub #8 (Meino, 4 Dec): 300 stopped near 5.5 MHz in the evening; the whole
+// LW-SW list fits easily (about 52 bytes a station, in PSRAM)
+#define OA_MAX 4000
+// GitHub #7: the SI4732 tunes AM from 150 kHz; EiBi also lists lower stations
+#define OA_MIN_KHZ 150
+#define OA_MAX_KHZ 30000
 
 static StationSchedule *list = nullptr;
 static int count = 0, sel = 0;
@@ -35,8 +40,11 @@ void onAirOpen()
   const Band *b = getCurrentBand();
   uint32_t lo = b->minimumFreq / 1000, hi = b->maximumFreq / 1000;
   // FM, or a band reaching past shortwave: everything EiBi lists below 30 MHz
-  if(currentMode == FM || hi > 30000 || hi - lo > 5000) { lo = 100; hi = 30000; strlcpy(bandName, "LW-SW", sizeof(bandName)); }
+  if(currentMode == FM || hi > OA_MAX_KHZ || hi - lo > 5000) { lo = OA_MIN_KHZ; hi = OA_MAX_KHZ; strlcpy(bandName, "LW-SW", sizeof(bandName)); }
   else strlcpy(bandName, b->bandName, sizeof(bandName));
+  // Only frequencies the radio can tune
+  lo = max(lo, (uint32_t)OA_MIN_KHZ);
+  hi = min(hi, (uint32_t)OA_MAX_KHZ);
   fromK = lo; toK = hi;
   load();
   // Start on the station nearest the frequency in use
