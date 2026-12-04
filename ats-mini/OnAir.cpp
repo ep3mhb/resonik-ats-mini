@@ -640,8 +640,8 @@ static void drawList()
     {
       // Green dot: on air now
       bool on = now >= 0 && eibiIsNow(&e, now);
-      spr.fillCircle(x + 3, y + rh / 2, 3, on ? TH.freq_text : TH.menu_border);
-      x += 10;
+      spr.fillCircle(6, y + rh / 2, 3, on ? TH.smeter_bar : TH.smeter_bar_empty);
+      x += 6;
     }
     spr.setTextDatum(MR_DATUM);
     spr.setTextColor(hl ? TH.menu_hl_text : (tuned ? TH.freq_text : TH.rds_text));

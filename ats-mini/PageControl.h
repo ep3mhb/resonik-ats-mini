@@ -567,7 +567,7 @@ function esGot(j){['tzm','etm','erf','erg','nxt'].forEach(k=>{if(j[k]!==undefine
  ['erf','etm','erg'].forEach(k=>{const e=$(k);if(e&&document.activeElement!==e)e.value=ES[k];});$('ern').textContent=ES.erg?'('+ES.ern+')':'';
  const t=ES.etm?'UTC':'Local';$('oatz').textContent=t;$('eatz').textContent=t;}
 function tLoc(h,m){if(h<0)return null;let t=h*60+m;if(!ES.etm)t=((t+ES.tzm)%1440+1440)%1440;return String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0');}
-function oaHM(s){const m=/^(-?\d\d)(\d\d)-(-?\d\d)(\d\d)$/.exec(s||'');if(!m)return s||'';const a=tLoc(+m[1],+m[2]),b=tLoc(+m[3],+m[4]);return a&&b?a+'-'+b:'24 h';}
+function oaHM(s){const m=/^(-1|\d\d)(\d\d)-(-1|\d\d)(\d\d)$/.exec(s||'');if(!m)return s||'';const a=tLoc(+m[1],+m[2]),b=tLoc(+m[3],+m[4]);return a&&b?a+'-'+b:'24 h';}
 [['erf',21760],['etm',22016],['erg',22272]].forEach(([id,c])=>{$(id).onchange=()=>{setv(c,+$(id).value);ES[id]=+$(id).value;EA=[];EAid=0;setTimeout(()=>{EV?eaAsk():oaAsk();},300);};});
 $('oare').onclick=()=>{if(EV){EA=[];EAid=0;eaAsk();}else oaAsk();};
 function evShow(v){EV=v;$('ev0').classList.toggle('on',!v);$('ev1').classList.toggle('on',!!v);$('oav').style.display=v?'none':'';$('eav').style.display=v?'':'none';if(v){if(!EA.length||EAload)eaAsk();else eaDraw();}else oaAsk();}
