@@ -32,6 +32,7 @@ h2 .num { color: var(--blue); margin-left: 3mm; }
 .tag.r5 { background: #0A8F6B; }
 .tag.r6 { background: #6B3FA0; }
 .tag.r7 { background: #B8433A; }
+.tag.r8 { background: #1F6FB2; }
 figure img.web { width: 118mm; border-radius: 2mm; box-shadow: 0 0 0 0.4mm #555; }
 figure img.phone { width: 58mm; border-radius: 3mm; border: 1.5mm solid #111; box-shadow: 0 0 0 0.4mm #555; }
 h2 .tag { font-size: 9pt; padding: 0 2mm; margin-right: 3mm; }
@@ -113,6 +114,7 @@ table.subj td { font-size: 8.6pt; padding: 1.2mm 2mm; width: 25%; }
 .toc small.r5 { color: #0A8F6B; }
 .toc small.r6 { color: #6B3FA0; }
 .toc small.r7 { color: #B8433A; }
+.toc small.r8 { color: #1F6FB2; }
 .small { font-size: 9pt; color: var(--muted); }
 .ui { white-space: normal; }
 </style>
@@ -152,7 +154,7 @@ table.subj td { font-size: 8.6pt; padding: 1.2mm 2mm; width: 25%; }
     <li><span class="n">11</span>مسح الذاكرة<small>R2</small></li>
     <li><span class="n">12</span>مسجّل الإشارات<small>R2</small></li>
     <li><span class="n">13</span>انتشار الموجات<small>R2</small></li>
-    <li><span class="n">14</span>جداول البث <bdi>EiBi</bdi><small>R2</small></li>
+    <li><span class="n">14</span>جداول البث <bdi>EiBi</bdi> وصفحة <bdi>EiBi</bdi><small>R2</small></li>
     <li><span class="n">15</span>التحكم <bdi>CAT</bdi> من الحاسوب<small>R2</small></li>
     <li><span class="n">16</span>مفكّك ترميز <bdi>FT8</bdi> و<bdi>FT4</bdi><small class="r3">R3</small></li>
     <li><span class="n">17</span>مفكّك ترميز <bdi>CW</bdi><small class="r3">R3</small></li>
@@ -174,7 +176,7 @@ table.subj td { font-size: 8.6pt; padding: 1.2mm 2mm; width: 25%; }
     <li><span class="n">32</span>المساهمون والترخيص</li>
   </ol>
   <div class="note">كُتب هذا الدليل للبرنامج الثابت <bdi>{{VERSION}}</bdi> ويُحدَّث مع كل إصدار. أحدث نسخة منه موجودة دائمًا في <bdi>resonik.mikroutik.com</bdi>. يظهر إصدار البرنامج الثابت في راديوك في <span class="ui"><bdi>Menu</bdi> ← <bdi>System</bdi> ← <bdi>About</bdi></span>.</div>
-  <p class="small">الأقسام المعلّمة بـ <b style="color:var(--pink)">R2</b> متاحة منذ <bdi>v2.45-r2</bdi>، و<b style="color:#108AB1">R3</b> منذ <bdi>v2.45-r3</bdi>، و<b style="color:#C77700">R4</b> منذ <bdi>v2.45-r4</bdi>، و<b style="color:#0A8F6B">R5</b> منذ <bdi>v2.46-r5</bdi>، و<b style="color:#6B3FA0">R6</b> منذ <bdi>v2.48-r6</bdi>، و<b style="color:#B8433A">R7</b> منذ <bdi>v2.48-r7</bdi>. تُكتب بنود القائمة كما تظهر على شاشة الراديو.</p>
+  <p class="small">الأقسام المعلّمة بـ <b style="color:var(--pink)">R2</b> متاحة منذ <bdi>v2.45-r2</bdi>، و<b style="color:#108AB1">R3</b> منذ <bdi>v2.45-r3</bdi>، و<b style="color:#C77700">R4</b> منذ <bdi>v2.45-r4</bdi>، و<b style="color:#0A8F6B">R5</b> منذ <bdi>v2.46-r5</bdi>، و<b style="color:#6B3FA0">R6</b> منذ <bdi>v2.48-r6</bdi>، و<b style="color:#B8433A">R7</b> منذ <bdi>v2.48-r7</bdi>، و<b style="color:#1F6FB2">R8</b> منذ <bdi>v2.48-r8</bdi>. تُكتب بنود القائمة كما تظهر على شاشة الراديو.</p>
 </section>
 
 <!-- 1 -->
@@ -248,7 +250,7 @@ table.subj td { font-size: 8.6pt; padding: 1.2mm 2mm; width: 25%; }
     <tr><td><bdi>Tuning</bdi></td><td><bdi>Band, Mode, Bandwidth, Freq Lock, FM Region, RDS, Scan, Auto Scan, Seek, Step, VFO A/B, Freq Entry, Band View, Capacitor</bdi></td></tr>
     <tr><td><bdi>Audio</bdi></td><td><bdi>Volume, AGC/ATTN, Auto Att., AVC, FM Stereo, SoftMute, Squelch</bdi></td></tr>
     <tr><td><bdi>Memory</bdi></td><td><bdi>Memory, Logger, Mem Scan, Auto-Store</bdi></td></tr>
-    <tr><td><bdi>Ham &amp; SWL</bdi></td><td><bdi>Band Plan, Beacons, Calibration, CW Decoder, CW Strip, FT8/FT4, Digital, Dec. Audio, Load EiBi, Plan Area, Propagation</bdi></td></tr>
+    <tr><td><bdi>Ham &amp; SWL</bdi></td><td><bdi>Band Plan, Beacons, EiBi, Calibration, CW Decoder, CW Strip, FT8/FT4, FT8 Hop, Digital, Dec. Audio, Load EiBi, Locator, Plan Area, Propagation</bdi></td></tr>
     <tr><td><bdi>Display</bdi></td><td><bdi>Brightness, Menu Style, Scroll Dir., Sleep Mode, Sleep Timer, Theme, UI Layout, Zoom Menu, Battery</bdi></td></tr>
     <tr><td><bdi>System</bdi></td><td><bdi>About, Bluetooth, Date/Time, DSP Patches, Knob, Off Timer, TCP Port, Time Zone, Update FW, USB Port, Wi-Fi, CPU, Upd. Notice, Enc. Accel., BT Power</bdi></td></tr>
   </table>
@@ -426,9 +428,62 @@ table.subj td { font-size: 8.6pt; padding: 1.2mm 2mm; width: 25%; }
   <figure><img class="screen" src="../manual-fa/img/screen-propagation.png" alt=""><figcaption>الانتشار مع توقّع <bdi>Kp</bdi> (<bdi>R6</bdi>)</figcaption></figure>
 </section>
 <section class="chapter cont">
-  <h2><span class="num">14</span>جداول البث <bdi>EiBi</bdi><span class="tag">R2</span></h2>
+  <h2><span class="num">14</span>جداول البث <bdi>EiBi</bdi> وصفحة <bdi>EiBi</bdi><span class="tag">R2</span></h2>
   <p>يحمّل <span class="ui"><bdi>Menu</bdi> ← <bdi>Ham &amp; SWL</bdi> ← <bdi>Load EiBi</bdi></span> الجدول الموسمي لمحطات البث على الموجات القصيرة، مع أيام بثّها (يحتاج إلى <bdi>Wi-Fi</bdi>). والمحطة التي لا تبثّ إلا في نهاية الأسبوع لا تظهر إلا في تلك الأيام، وتأتي اللغة والمنطقة المستهدفة بعد الاسم، مثل <b><bdi>BBC World Service [E &gt; ME]</bdi></b> (بالإنجليزية، إلى الشرق الأوسط). وبعد التحديث من <bdi>R1</bdi>، حمّل الجدول مرة أخرى.</p>
   <p><span class="tag r6" style="font-size:8pt;margin:0 0 0 2mm">R6</span>يحفظ الجدول الآن بلد كل محطة أيضًا، ويستعمله <bdi>On Air</bdi> (القسم 28). بعد التحديث إلى <bdi>R6</bdi> حمّله مرة أخرى.</p>
+  <h3>صفحة <bdi>EiBi</bdi><span class="tag r8" style="font-size:8pt"><bdi>R8</bdi></span></h3>
+  <p>يفتح <span class="ui"><bdi>Menu</bdi> ← <bdi>Ham &amp; SWL</bdi> ← <bdi>EiBi</bdi></span> (واسمه <bdi>On Air</bdi> في <bdi>R6</bdi> و<bdi>R7</bdi>) قائمة صغيرة. <b>أدِر</b> للاختيار، و<b>انقر</b> للفتح أو التغيير، و<b>الضغطة القصيرة</b> للرجوع خطوة.</p>
+  <div class="side">
+    <div>
+      <ul>
+        <li><bdi>On Air</bdi>: المحطات التي على الهواء الآن.</li>
+        <li><bdi>Full schedule</bdi>: كل أسطر جدول الموسم.</li>
+        <li><bdi>Search</bdi>: البحث بالاسم أو اللغة أو البلد أو التردد أو المنطقة المستهدفة أو الساعة.</li>
+        <li><bdi>Refresh</bdi>: متى تُقرأ قائمة <bdi>On Air</bdi> من جديد (انظر أدناه).</li>
+        <li><bdi>Times</bdi>: <bdi>Local</bdi> (المنطقة الزمنية للراديو) أو <bdi>UTC</bdi>.</li>
+        <li><bdi>Range</bdi>: <bdi>All LW-SW</bdi> (من 150 إلى 30000 كيلوهرتز) أو <bdi>Current band</bdi>.</li>
+        <li><bdi>Load EiBi</bdi>: تنزيل الجدول (يحتاج إلى <bdi>Wi-Fi</bdi>).</li>
+      </ul>
+    </div>
+    <figure><img class="screen" src="../manual-fa/img/screen-eibi-hub.png" alt=""><figcaption>قائمة <bdi>EiBi</bdi></figcaption></figure>
+  </div>
+  <div class="pair">
+    <figure><img class="screen" src="../manual-fa/img/screen-eibi-onair.png" alt=""><figcaption><bdi>On Air</bdi>: المحطات على الهواء الآن</figcaption></figure>
+    <figure><img class="screen" src="../manual-fa/img/screen-eibi-full.png" alt=""><figcaption><bdi>Full schedule</bdi>: النقطة الخضراء تعني على الهواء</figcaption></figure>
+  </div>
+  <p>يذكر كل سطر التردد بالكيلوهرتز واسم المحطة ورمزي اللغة والبلد والأوقات. ويكتب السطر الأسفل لغة المحطة المختارة وبلدها ومنطقتها المستهدفة كاملة، مثل <bdi>Arabic, Kuwait &gt; Middle East</bdi>. <b>انقر</b> محطة للتوليف عليها في <bdi>AM</bdi>؛ وتبقى القائمة لتجرّب التالية. وتُفتح القائمة على أقرب محطة إلى التردد الحالي، ويظهر التردد الحالي بلون أسطع. وفي <bdi>Full schedule</bdi> تميّز <b>نقطة خضراء</b> الأسطر التي على الهواء الآن، والمحطة التي لا تبثّ كل يوم تُظهر أيامها (<bdi>Mo-Fr</bdi> أو <bdi>Sa-Su</bdi> أو الحروف الأولى من الأيام) قبل وقت البدء. والسطر الأول في القائمتين هو <bdi>Search</bdi>.</p>
+  <h3>البحث على الراديو<span class="tag r8" style="font-size:8pt"><bdi>R8</bdi></span></h3>
+  <div class="side">
+    <div>
+      <p>يفتح <span class="ui"><bdi>EiBi</bdi> ← <bdi>Search</bdi></span> قائمة البحث. اضبط ما تريد منها، ويبقى الباقي <bdi>Any</bdi>. ويجب أن تتحقق كل الخيارات المضبوطة معًا.</p>
+      <ul>
+        <li><bdi>Station</bdi>: اكتب جزءًا من الاسم بلوحة المفاتيح (<bdi>BBC</bdi>، <bdi>KUWAIT</bdi>).</li>
+        <li><bdi>Language</bdi> و<bdi>Country</bdi> و<bdi>Target</bdi>: اختر من قوائم أسماء مأخوذة من الجدول. والمحطة بلغتين (<bdi>A,F</bdi>) توجد تحت كلتيهما.</li>
+        <li><bdi>Frequency</bdi>: الأرقام الأولى من التردد بالكيلوهرتز (<bdi>9</bdi> تعني من 9000 إلى 9999 كيلوهرتز).</li>
+        <li><bdi>On air at</bdi>: ساعة، بالتوقيت المحلي أو <bdi>UTC</bdi> بحسب <bdi>Times</bdi>.</li>
+        <li><bdi>Look in</bdi>: <bdi>On Air</bdi> أو <bdi>Full schedule</bdi>.</li>
+        <li><bdi>Start search</bdi>: يعرض النتائج، ويذكر السطر عددها قبل فتحها.</li>
+        <li><bdi>Clear all</bdi>: يعيد كل الخيارات إلى <bdi>Any</bdi>.</li>
+      </ul>
+    </div>
+    <figure><img class="screen" src="../manual-fa/img/screen-eibi-search.png" alt=""><figcaption>البحث: محطات بالفارسية من إيران</figcaption></figure>
+  </div>
+  <div class="pair">
+    <figure><img class="screen" src="../manual-fa/img/screen-eibi-pick.png" alt=""><figcaption>اختيار اللغة</figcaption></figure>
+    <figure><img class="screen" src="../manual-fa/img/screen-eibi-keys.png" alt=""><figcaption>كتابة اسم محطة</figcaption></figure>
+  </div>
+  <p>على لوحة المفاتيح، <b>أدِر</b> إلى المفتاح و<b>انقر</b> لكتابته؛ وتعدّل <bdi>Space</bdi> و<bdi>Del</bdi> و<bdi>Clear</bdi> النص، ويعيد <bdi>Done</bdi> إلى قائمة البحث. ويتغيّر العدد أعلى اليمين أثناء الكتابة. ويُظهر سطر <bdi>Search</bdi> في قائمة <bdi>EiBi</bdi> عدد الخيارات المضبوطة (<bdi>2 set</bdi>)، ويبقى البحث حتى تمسحه.</p>
+  <h3><bdi>Refresh</bdi> و<bdi>Times</bdi> و<bdi>Range</bdi><span class="tag r8" style="font-size:8pt"><bdi>R8</bdi></span></h3>
+  <p>يحدّد <bdi>Refresh</bdi> متى تُقرأ قائمة <bdi>On Air</bdi> من جديد وهي مفتوحة: <bdi>When opened</bdi> (الافتراضي: عند فتحها فقط)، أو <bdi>Quarter hour</bdi> (عند الدقائق 00 و15 و30 و45، حين تبدأ معظم البرامج)، أو <bdi>At changes</bdi> (حين تبدأ محطة في القائمة أو تنتهي)، أو <bdi>Every minute</bdi>. وتبقى المحطة المختارة مختارة. ويعرض <bdi>Times</bdi> كل الأوقات بالتوقيت المحلي (المنطقة الزمنية للراديو، <span class="ui"><bdi>Menu</bdi> ← <bdi>System</bdi> ← <bdi>Time Zone</bdi></span>) أو بـ<bdi>UTC</bdi> كما يذكرها <bdi>EiBi</bdi>. ويعرض <bdi>Range</bdi> كل الموجات الطويلة والمتوسطة والقصيرة، أو النطاق الحالي فقط (وعلى <bdi>FM</bdi> والنطاقات الأعرض من 5 ميغاهرتز يعرض الكل). وتُحفظ هذه الإعدادات الثلاثة، ويستعملها التحكم عبر المتصفح أيضًا.</p>
+  <div class="note">يحتاج <bdi>On Air</bdi> إلى ضبط الساعة (يضبطها <bdi>Wi-Fi</bdi> أو <bdi>RDS</bdi>). ويعمل <bdi>Full schedule</bdi> والبحث بدونها، لكن لا تظهر النقاط الخضراء.</div>
+  <h3>تبويب <bdi>EiBi</bdi> في التحكم عبر المتصفح<span class="tag r8" style="font-size:8pt"><bdi>R8</bdi></span></h3>
+  <p>في أعلى تبويب <bdi>EiBi</bdi> (واسمه <bdi>On air</bdi> في <bdi>R6</bdi> و<bdi>R7</bdi>) إعدادات <bdi>Refresh</bdi> و<bdi>Times</bdi> و<bdi>Range</bdi> نفسها، وفيه عرضان:</p>
+  <ul>
+    <li><bdi>On air now</bdi>: كل محطة على الهواء الآن، بالتوقيت المحلي، مع المرشحات والمسافات والنقر للتوليف كما في القسم 28.</li>
+    <li><bdi>Full schedule</bdi>: ملخّص (الأسطر والمحطات والترددات والمدى واللغات والبلدان)، ثم الجدول كله بلا حدّ لعدد الأسطر. صفِّ حسب النطاق واللغة والبلد واليوم والساعة، ورتّب حسب التردد أو الاسم أو البلد أو المسافة، أو علّم <bdi>On air now only</bdi>، أو اكتب في مربع البحث: محطة أو بلدًا أو لغة أو منطقة مستهدفة (<bdi>Middle East</bdi>) أو ترددًا أو وقتًا بنقطتين (<bdi>18:</bdi> من 18:00 إلى 18:59، أو <bdi>18:30</bdi>). وتظهر أسطر أكثر كلما نزلت في الصفحة.</li>
+  </ul>
+  <p>يعيد الزر <bdi>↻</bdi> قراءة القائمة، ويحمّل <bdi>Load EiBi</bdi> الجدول إلى الراديو.</p>
+  <figure><img class="web" src="../manual-fa/img/web-eibi-full.jpg" alt=""><figcaption>التحكم عبر المتصفح: تبويب <bdi>EiBi</bdi>، عرض <bdi>Full schedule</bdi></figcaption></figure>
 </section>
 
 <!-- 15 -->
@@ -759,19 +814,13 @@ table.subj td { font-size: 8.6pt; padding: 1.2mm 2mm; width: 25%; }
   </ul>
   <p>أربعة محارف (<bdi>LL75</bdi>) تكفي لكل شيء في <bdi>RESONIK</bdi>، والستة تجعل المسافات أدقّ ببضعة كيلومترات.</p>
   <h3><bdi>On Air</bdi>: من على الهواء الآن</h3>
+  <p>على الراديو، أصبح <bdi>On Air</bdi> جزءًا من صفحة <bdi>EiBi</bdi>، مع <bdi>Full schedule</bdi> والبحث (القسم 14).</p>
   <div class="side">
     <div>
-      <p>يعرض <span class="ui"><bdi>Menu</bdi> ← <bdi>Ham &amp; SWL</bdi> ← <bdi>On Air</bdi></span> محطات البث التي على الهواء الآن في النطاق الذي أنت عليه، من جدول <bdi>EiBi</bdi> (القسم 14): التردد والاسم واللغة والبلد. وعلى <bdi>FM</bdi> يعرض كل الموجات الطويلة والمتوسطة والقصيرة. والتردد الذي أنت عليه بالأصفر؛ ويذكر السطر الأسفل ساعات المحطة المختارة ومنطقتها المستهدفة.</p>
-      <p><b>أدِر</b> للاختيار، و<b>انقر</b> للتوليف عليها في <bdi>AM</bdi> (تبقى القائمة لتجرّب التالية)، و<b>الضغطة القصيرة</b> للخروج. وتتبع القائمة الساعة كل دقيقة. وتحتاج إلى ضبط الساعة وتحميل الجدول مرة مع <bdi>R6</bdi>.</p>
-    </div>
-    <figure><img class="screen" src="../manual-fa/img/screen-onair.png" alt=""><figcaption><bdi>On Air</bdi> على نطاق 31 مترًا</figcaption></figure>
-  </div>
-  <div class="side">
-    <div>
-      <p>في التحكم عبر المتصفح تبويب <bdi>On air</bdi> فيه كل محطة على الهواء الآن، على كل النطاقات. صفِّ حسب النطاق أو اللغة أو البلد (مع الأعلام)، أو اكتب في مربع البحث اسم محطة أو بلدًا (بالإنجليزية، مثل <bdi>Iran</bdi> و<bdi>Oman</bdi> و<bdi>UK</bdi>) أو ترددًا؛ وانقر سطرًا للتوليف عليه. ومع ضبط محدِّد موقعك يُظهر كل سطر <b>المسافة والاتجاه</b> إلى بلد المحطة، ويضع <bdi>By distance</bdi> الأقرب أولًا. وتقدّر نقطة قبل كل تردد هل تُسمع المحطة عندك الآن: الأخضر مرجّح، والأصفر ربما، والرمادي مستبعد، بحسب المسافة والنهار أو الليل على المسار وظروف النطاقات. ويعرض <bdi>Likely heard now</bdi> الأخضر والأصفر فقط. إنه تقدير لا وعد. ويحمّل الزر <bdi>Load EiBi</bdi> أعلى اليمين الجدولَ إلى الراديو من المتصفح، مثل <bdi>Menu</bdi> ← <bdi>Ham &amp; SWL</bdi> ← <bdi>Load EiBi</bdi>.</p>
+      <p>في التحكم عبر المتصفح، يعرض <bdi>EiBi</bdi> ← <bdi>On air now</bdi> كل محطة على الهواء الآن، على كل النطاقات. صفِّ حسب النطاق أو اللغة أو البلد (مع الأعلام)، أو اكتب في مربع البحث اسم محطة أو بلدًا (بالإنجليزية، مثل <bdi>Iran</bdi> و<bdi>Oman</bdi> و<bdi>UK</bdi>) أو ترددًا؛ وانقر سطرًا للتوليف عليه. ومع ضبط محدِّد موقعك يُظهر كل سطر <b>المسافة والاتجاه</b> إلى بلد المحطة، ويضع <bdi>By distance</bdi> الأقرب أولًا. وتقدّر نقطة قبل كل تردد هل تُسمع المحطة عندك الآن: الأخضر مرجّح، والأصفر ربما، والرمادي مستبعد، بحسب المسافة والنهار أو الليل على المسار وظروف النطاقات. ويعرض <bdi>Likely heard now</bdi> الأخضر والأصفر فقط. إنه تقدير لا وعد. ويحمّل الزر <bdi>Load EiBi</bdi> أعلى اليمين الجدولَ إلى الراديو من المتصفح، مثل <bdi>Menu</bdi> ← <bdi>Ham &amp; SWL</bdi> ← <bdi>Load EiBi</bdi>.</p>
       <div class="note">المسافة إلى عاصمة البلد، فهي تقريبية: قد يكون مرسل المحطة في مكان آخر، بل في بلد آخر.</div>
     </div>
-    <figure><img class="phone" src="../manual-fa/img/web-onair.jpg" alt=""><figcaption>التحكم عبر المتصفح: تبويب <bdi>On air</bdi></figcaption></figure>
+    <figure><img class="phone" src="../manual-fa/img/web-eibi-on.jpg" alt=""><figcaption>التحكم عبر المتصفح: <bdi>EiBi</bdi>، عرض <bdi>On air now</bdi></figcaption></figure>
   </div>
   <h3>الانتشار في المتصفح</h3>
   <div class="side">
@@ -854,6 +903,7 @@ table.subj td { font-size: 8.6pt; padding: 1.2mm 2mm; width: 25%; }
     <tr><td>زر <bdi>Install</bdi> لا يُظهر منفذًا</td><td>جرّب كابل <bdi>USB</bdi> آخر (كابل بيانات)؛ و<bdi>Chrome</bdi> أو <bdi>Edge</bdi> على حاسوب</td></tr>
     <tr><td>تريد القائمة القديمة</td><td><span class="ui"><bdi>Menu</bdi> ← <bdi>Display</bdi> ← <bdi>Menu Style</bdi> ← <bdi>Classic</bdi></span></td></tr>
     <tr><td>جدول <bdi>EiBi</bdi> لا يُظهر الأيام</td><td>حمّل <bdi>EiBi</bdi> مرة أخرى</td></tr>
+    <tr><td><bdi>On Air</bdi> فارغ</td><td>اضبط الساعة؛ وتحقّق من <bdi>EiBi</bdi> ← <bdi>Range</bdi> و<bdi>Search</bdi> (<bdi>Clear all</bdi>)</td></tr>
     <tr><td>صفحة <bdi>FT8</bdi> أو <bdi>CW</bdi> أو <bdi>Digital</bdi>: <bdi>No audio</bdi>، أو <bdi>In 0</bdi></td><td>هذه الصفحات تحتاج إلى اللوحة <bdi>V4B</bdi> (صفحة <bdi>Hardware</bdi> في الموقع)، ونزع السمّاعات</td></tr>
     <tr><td>مفكّك ترميز يُظهر <bdi>No signal</bdi></td><td>لا يُستقبل شيء هناك: جرّب إشارات القسم 26، و<bdi>FT8</bdi> أولًا</td></tr>
     <tr><td>أعاد الراديو تشغيل نفسه</td><td>دوّن <b><bdi>Last restart</bdi></b> في صفحة الويب <bdi>Status</bdi> (القسم 27)</td></tr>

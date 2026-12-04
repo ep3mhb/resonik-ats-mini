@@ -43,12 +43,14 @@
   <main>
     <section>
       <div class="wrap doc">
-        <p class="kicker" style="color:var(--muted)">Manual · firmware v2.48-r7</p>
+        <p class="kicker" style="color:var(--muted)">Manual · firmware v2.48-r8</p>
         <h1 style="font-size:2.2rem;margin:.3rem 0 1rem">Using the RESONIK additions</h1>
         <p><a href="resonik-manual-en.pdf"><b>Full user manual (PDF, A4)</b></a> · <a href="resonik-manual-fa.pdf" lang="fa" dir="rtl">راهنمای کاربری فارسی (PDF، A4)</a> · <a href="resonik-manual-ar.pdf" lang="ar" dir="rtl">دليل المستخدم بالعربية (PDF، A4)</a></p>
         <p class="lead">This page covers what RESONIK adds. Everything else — bands, modes, memories, seek and scan, EiBi schedules, RDS, Wi-Fi and Bluetooth — works as in the official firmware and is described in the <a href="https://esp32-si4732.github.io/ats-mini/manual.html" rel="noopener">ats-mini user manual</a>.</p>
         <p>The basics: rotate the encoder to tune. A <b>click</b> (under half a second) opens the <b>Menu</b> and selects; a <b>short press</b> (over half a second) opens the volume, or does the item's second action; a <b>long press</b> (two seconds) turns the display off and on. Menu paths on this page are for the tile menu, the default from v2.45-r2; see <a href="#tiles">The menu</a> for where each item sits, and for the classic menu.</p>
         <ul class="toc">
+          <li><a href="#r8">New in R8</a> <small>r8</small></li>
+          <li><a href="#r7">New in R7</a> <small>r7</small></li>
           <li><a href="#r6">New in R6</a> <small>r6</small></li>
           <li><a href="#cw">CW mode</a></li>
           <li><a href="#bandplan">Band plan</a></li>
@@ -81,6 +83,16 @@
           <li><a href="#update">Updates</a></li>
           <li><a href="#learn">Learning the digital modes <small>r5</small></a></li>
         </ul>
+
+        <h2 id="r8">New in R8 <small>v2.48-r8</small></h2>
+        <ul>
+          <li><b>EiBi page</b> (<span class="ui">Menu → Ham &amp; SWL → EiBi</span>, was On Air): <b>On Air</b>, the <b>Full schedule</b> (a green dot marks the lines on the air now), <b>Search</b>, <b>Refresh</b>, <b>Times</b>, <b>Range</b> and <b>Load EiBi</b>. Click a station to tune there.</li>
+          <li><b>Search on the radio</b>: Station (on-screen keyboard), Language, Country and Target (lists of names), Frequency (first digits), On air at (an hour), Look in (On Air or Full schedule), Start search and Clear all. The choices combine.</li>
+          <li><b>Settings</b>, shared with Web Control: Refresh (When opened, Quarter hour, At changes, Every minute), Times (Local or UTC) and Range (All LW-SW or Current band).</li>
+          <li><b>Web Control → EiBi</b>: On air now, and the Full schedule with a summary, filters, sorting and a search that also covers target areas and times ("18:"), with no row limit.</li>
+          <li><b>Fixed</b>: On Air lists the whole schedule (GitHub #8) and starts at 150 kHz (GitHub #7).</li>
+        </ul>
+        <p>The PDF manual has the details: chapter 14.</p>
 
         <h2 id="r7">New in R7 <small>v2.48-r7</small></h2>
         <ul>

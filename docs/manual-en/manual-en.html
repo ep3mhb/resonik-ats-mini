@@ -22,6 +22,7 @@ h2 .num { color: var(--blue); margin-right: 3mm; }
 .tag.r5 { background: #0A8F6B; }
 .tag.r6 { background: #6B3FA0; }
 .tag.r7 { background: #B8433A; }
+.tag.r8 { background: #1F6FB2; }
 figure img.web { width: 118mm; border-radius: 2mm; box-shadow: 0 0 0 0.4mm #555; }
 figure img.phone { width: 58mm; border-radius: 3mm; border: 1.5mm solid #111; box-shadow: 0 0 0 0.4mm #555; }
 h2 .tag { font-size: 9pt; padding: 0 2mm; margin-left: 3mm; }
@@ -102,6 +103,7 @@ table.subj td { font-size: 8.6pt; padding: 1.2mm 2mm; width: 25%; }
 .toc small.r5 { color: #0A8F6B; }
 .toc small.r6 { color: #6B3FA0; }
 .toc small.r7 { color: #B8433A; }
+.toc small.r8 { color: #1F6FB2; }
 .small { font-size: 9pt; color: var(--muted); }
 .ui { white-space: normal; }
 </style>
@@ -141,7 +143,7 @@ table.subj td { font-size: 8.6pt; padding: 1.2mm 2mm; width: 25%; }
     <li><span class="n">11</span>Memory scan<small>R2</small></li>
     <li><span class="n">12</span>Signal logger<small>R2</small></li>
     <li><span class="n">13</span>Propagation<small>R2</small></li>
-    <li><span class="n">14</span>EiBi schedules<small>R2</small></li>
+    <li><span class="n">14</span>EiBi schedules and the EiBi page<small>R2</small></li>
     <li><span class="n">15</span>CAT control from a computer<small>R2</small></li>
     <li><span class="n">16</span>FT8 and FT4 decoder<small class="r3">R3</small></li>
     <li><span class="n">17</span>CW decoder<small class="r3">R3</small></li>
@@ -163,7 +165,7 @@ table.subj td { font-size: 8.6pt; padding: 1.2mm 2mm; width: 25%; }
     <li><span class="n">32</span>Credits and licence</li>
   </ol>
   <div class="note">This manual is written for firmware {{VERSION}} and is updated with every release. The latest version is always at resonik.mikroutik.com. Your radio's firmware version is shown in <span class="ui">Menu → System → About</span>.</div>
-  <p class="small">Sections marked <b style="color:var(--pink)">R2</b> are available from v2.45-r2, <b style="color:#108AB1">R3</b> from v2.45-r3 and <b style="color:#C77700">R4</b> from v2.45-r4, <b style="color:#0A8F6B">R5</b> from v2.46-r5, <b style="color:#6B3FA0">R6</b> from v2.48-r6 and <b style="color:#B8433A">R7</b> from v2.48-r7. Menu items are written as they appear on the radio's screen.</p>
+  <p class="small">Sections marked <b style="color:var(--pink)">R2</b> are available from v2.45-r2, <b style="color:#108AB1">R3</b> from v2.45-r3 and <b style="color:#C77700">R4</b> from v2.45-r4, <b style="color:#0A8F6B">R5</b> from v2.46-r5, <b style="color:#6B3FA0">R6</b> from v2.48-r6, <b style="color:#B8433A">R7</b> from v2.48-r7 and <b style="color:#1F6FB2">R8</b> from v2.48-r8. Menu items are written as they appear on the radio's screen.</p>
 </section>
 
 <!-- 1 -->
@@ -181,6 +183,7 @@ table.subj td { font-size: 8.6pt; padding: 1.2mm 2mm; width: 25%; }
     <li>Web Control: the whole radio in a browser on a phone or computer, with a band scope and a live beacon map; Wi-Fi set up on the radio itself; Seek in SSB and CW <small>(R4)</small></li>
     <li>RTTY, NAVTEX, PSK31 and weather fax decoders, decodes in the browser, Band View, Freq Entry and a setup wizard <small>(R5)</small></li>
     <li>Your locator on the radio, On Air from the EiBi schedule, propagation with a Kp forecast, SSTV pictures, FT2, FT8 Hop, a clock that corrects itself for FT8, and a QR code for Web Control <small>(R6)</small></li>
+    <li>DSP patch sets with names <small>(R7)</small>; the EiBi page with On Air, the full schedule and a search by station, language, country, frequency, target area and hour, on the radio and in Web Control <small>(R8)</small></li>
   </ul>
   <p>Bands, modes, memories, RDS, Wi-Fi and Bluetooth work as in the official firmware. The official firmware's full manual: esp32-si4732.github.io/ats-mini/manual.html</p>
 </section>
@@ -239,7 +242,7 @@ table.subj td { font-size: 8.6pt; padding: 1.2mm 2mm; width: 25%; }
     <tr><td>Tuning</td><td>Band, Mode, Bandwidth, Freq Lock, FM Region, RDS, Scan, Auto Scan, Seek, Step, VFO A/B, Freq Entry, Band View, Capacitor</td></tr>
     <tr><td>Audio</td><td>Volume, AGC/ATTN, Auto Att., AVC, FM Stereo, SoftMute, Squelch</td></tr>
     <tr><td>Memory</td><td>Memory, Logger, Mem Scan, Auto-Store</td></tr>
-    <tr><td>Ham &amp; SWL</td><td>Band Plan, Beacons, Calibration, CW Decoder, CW Strip, FT8/FT4, Digital, Dec. Audio, Load EiBi, Plan Area, Propagation</td></tr>
+    <tr><td>Ham &amp; SWL</td><td>Band Plan, Beacons, EiBi, Calibration, CW Decoder, CW Strip, FT8/FT4, FT8 Hop, Digital, Dec. Audio, Load EiBi, Locator, Plan Area, Propagation</td></tr>
     <tr><td>Display</td><td>Brightness, Menu Style, Scroll Dir., Sleep Mode, Sleep Timer, Theme, UI Layout, Zoom Menu, Battery</td></tr>
     <tr><td>System</td><td>About, Bluetooth, Date/Time, DSP Patches, Knob, Off Timer, TCP Port, Time Zone, Update FW, USB Port, Wi-Fi, CPU, Upd. Notice, Enc. Accel., BT Power</td></tr>
   </table>
@@ -417,9 +420,62 @@ table.subj td { font-size: 8.6pt; padding: 1.2mm 2mm; width: 25%; }
   <figure><img class="screen" src="../manual-fa/img/screen-propagation.png" alt=""><figcaption>Propagation with the Kp forecast (R6)</figcaption></figure>
 </section>
 <section class="chapter cont">
-  <h2><span class="num">14</span>EiBi schedules<span class="tag">R2</span></h2>
+  <h2><span class="num">14</span>EiBi schedules and the EiBi page<span class="tag">R2</span></h2>
   <p><span class="ui">Menu → Ham &amp; SWL → Load EiBi</span> loads the seasonal schedule of the shortwave broadcasters, with their days on the air (needs Wi-Fi). A station that only broadcasts at weekends is shown only on those days, and the language and target area follow the name, for example <b>BBC World Service [E &gt; ME]</b> (English, to the Middle East). After updating from R1, load the schedule once more.</p>
   <p><span class="tag r6" style="font-size:8pt;margin:0 2mm 0 0">R6</span>The schedule now also keeps each station's country, used by <b>On Air</b> (section 28). After updating to R6, load it once more.</p>
+  <h3>The EiBi page<span class="tag r8" style="font-size:8pt">R8</span></h3>
+  <p><span class="ui">Menu → Ham &amp; SWL → EiBi</span> (called On Air in R6 and R7) opens a small menu. <b>Turn</b> to choose, <b>click</b> to open or change, <b>short press</b> to go back one step.</p>
+  <div class="side">
+    <div>
+      <ul>
+        <li><b>On Air</b>: the stations on the air now.</li>
+        <li><b>Full schedule</b>: every line of the season's schedule.</li>
+        <li><b>Search</b>: find stations by name, language, country, frequency, target area or hour.</li>
+        <li><b>Refresh</b>: when the On Air list is read again (see below).</li>
+        <li><b>Times</b>: <b>Local</b> (the radio's time zone) or <b>UTC</b>.</li>
+        <li><b>Range</b>: <b>All LW-SW</b> (150 to 30000 kHz) or <b>Current band</b>.</li>
+        <li><b>Load EiBi</b>: downloads the schedule (needs Wi-Fi).</li>
+      </ul>
+    </div>
+    <figure><img class="screen" src="../manual-fa/img/screen-eibi-hub.png" alt=""><figcaption>The EiBi menu</figcaption></figure>
+  </div>
+  <div class="pair">
+    <figure><img class="screen" src="../manual-fa/img/screen-eibi-onair.png" alt=""><figcaption>On Air: the stations on the air now</figcaption></figure>
+    <figure><img class="screen" src="../manual-fa/img/screen-eibi-full.png" alt=""><figcaption>Full schedule: green dot, on the air now</figcaption></figure>
+  </div>
+  <p>Each line gives the frequency in kHz, the station, the language and country codes and the times. The bottom line names the chosen station's language, country and target area in words, for example <b>Arabic, Kuwait &gt; Middle East</b>. <b>Click</b> a station to tune there in AM; the list stays, so you can try the next. The list opens on the station nearest the frequency you are on, and the frequency you are on is shown in a brighter colour. In the Full schedule a <b>green dot</b> marks the lines on the air now, and a station that is not on every day shows its days (<b>Mo-Fr</b>, <b>Sa-Su</b>, or the days' first letters) before its start time. The first line of both lists is <b>Search</b>.</p>
+  <h3>Search on the radio<span class="tag r8" style="font-size:8pt">R8</span></h3>
+  <div class="side">
+    <div>
+      <p><span class="ui">EiBi → Search</span> opens a menu of search choices. Set the ones you want; the others stay <b>Any</b>. All the choices you set must match together.</p>
+      <ul>
+        <li><b>Station</b>: type part of the name on the keyboard (BBC, KUWAIT).</li>
+        <li><b>Language</b>, <b>Country</b> and <b>Target</b>: choose from lists of names, made from the schedule. A station in two languages (A,F) is found under both.</li>
+        <li><b>Frequency</b>: the first digits in kHz, on number keys (9 gives 9000 to 9999 kHz).</li>
+        <li><b>On air at</b>: an hour, in local time or UTC as <b>Times</b> says.</li>
+        <li><b>Look in</b>: <b>On Air</b> or <b>Full schedule</b>.</li>
+        <li><b>Start search</b>: shows the stations found; the row says how many before you open it.</li>
+        <li><b>Clear all</b>: every choice back to Any.</li>
+      </ul>
+    </div>
+    <figure><img class="screen" src="../manual-fa/img/screen-eibi-search.png" alt=""><figcaption>Search: Persian stations from Iran</figcaption></figure>
+  </div>
+  <div class="pair">
+    <figure><img class="screen" src="../manual-fa/img/screen-eibi-pick.png" alt=""><figcaption>Choosing a language</figcaption></figure>
+    <figure><img class="screen" src="../manual-fa/img/screen-eibi-keys.png" alt=""><figcaption>Typing a station's name</figcaption></figure>
+  </div>
+  <p>On the keyboard, <b>turn</b> to a key and <b>click</b> to type it; <b>Space</b>, <b>Del</b> and <b>Clear</b> edit the text, and <b>Done</b> goes back to the Search menu. The count at the top right changes as you type. The EiBi menu's Search row shows how many choices are set (<b>2 set</b>), and the search stays until you clear it.</p>
+  <h3>Refresh, Times and Range<span class="tag r8" style="font-size:8pt">R8</span></h3>
+  <p><b>Refresh</b> decides when the On Air list is read again while it is open: <b>When opened</b> (the default: only when you open it), <b>Quarter hour</b> (at :00, :15, :30 and :45, when most programmes start), <b>At changes</b> (when a station in the list starts or ends) or <b>Every minute</b>. The station you have chosen stays chosen. <b>Times</b> shows all times in local time (the radio's time zone, <span class="ui">Menu → System → Time Zone</span>) or in UTC, as EiBi gives them. <b>Range</b> lists all of long, medium and short wave, or only the band you are on (on FM and on bands wider than 5 MHz the radio lists all). These three settings are kept, and Web Control uses the same ones.</p>
+  <div class="note">On Air needs the clock set (Wi-Fi or RDS sets it). The Full schedule and Search work without it, but then no green dots show.</div>
+  <h3>The EiBi tab in Web Control<span class="tag r8" style="font-size:8pt">R8</span></h3>
+  <p>The <b>EiBi</b> tab (called On air in R6 and R7) has the same Refresh, Times and Range settings at the top, and two views:</p>
+  <ul>
+    <li><b>On air now</b>: every station on the air now, in local time, with the filters, distances and click to tune described in section 28.</li>
+    <li><b>Full schedule</b>: a summary (lines, stations, frequencies, range, languages and countries), then the whole schedule with no row limit. Filter by band, language, country, day and hour, sort by frequency, name, country or distance, tick <b>On air now only</b>, or type in the search box: a station, a country, a language, a target area (Middle East), a frequency, or a time with a colon (<b>18:</b> for 18:00 to 18:59, <b>18:30</b>). More lines appear as you scroll.</li>
+  </ul>
+  <p>The <b>↻</b> button reads the list again; <b>Load EiBi</b> downloads the schedule to the radio.</p>
+  <figure><img class="web" src="../manual-fa/img/web-eibi-full.jpg" alt=""><figcaption>Web Control: the EiBi tab, Full schedule</figcaption></figure>
 </section>
 
 <!-- 15 -->
@@ -748,19 +804,13 @@ table.subj td { font-size: 8.6pt; padding: 1.2mm 2mm; width: 25%; }
   </ul>
   <p>Four characters (LL75) are enough for everything in RESONIK; six give distances a few kilometres closer.</p>
   <h3>On Air: who is on the air now</h3>
+  <p>On the radio, On Air is now part of the <b>EiBi</b> page, with the Full schedule and Search (section 14).</p>
   <div class="side">
     <div>
-      <p><span class="ui">Menu → Ham &amp; SWL → On Air</span> lists the broadcast stations on the air now in the band you are on, from the EiBi schedule (section 14): frequency, name, language and country. On FM it lists all of long, medium and short wave. The frequency you are on is in yellow; the line at the bottom gives the hours and target area of the chosen station.</p>
-      <p><b>Turn</b> to choose, <b>click</b> to tune there in AM (the list stays, so you can try the next), <b>short press</b> to leave. The list follows the clock every minute. It needs the clock set and the schedule loaded once with R6.</p>
-    </div>
-    <figure><img class="screen" src="../manual-fa/img/screen-onair.png" alt=""><figcaption>On Air on the 31 m band</figcaption></figure>
-  </div>
-  <div class="side">
-    <div>
-      <p>Web Control has an <b>On air</b> tab with every station on the air now, on all bands. Filter by band, language or country (with flags), or type a station, a country (Iran, Oman, or UK, USA, UAE) or a frequency in the search box; click a line to tune there. With your locator set, each line shows the <b>distance and direction</b> to the station's country, and <b>By distance</b> puts the nearest first. A dot before each frequency estimates whether the station can be heard where you are now: green likely, yellow perhaps, grey unlikely, from the distance, day or night along the path and the band conditions. <b>Likely heard now</b> lists only the green and yellow ones. It is an estimate, not a promise. <b>Load EiBi</b>, top right, downloads the schedule to the radio from the browser, the same as Menu → Ham &amp; SWL → Load EiBi.</p>
+      <p>In Web Control, <b>EiBi → On air now</b> lists every station on the air now, on all bands. Filter by band, language or country (with flags), or type a station, a country (Iran, Oman, or UK, USA, UAE) or a frequency in the search box; click a line to tune there. With your locator set, each line shows the <b>distance and direction</b> to the station's country, and <b>By distance</b> puts the nearest first. A dot before each frequency estimates whether the station can be heard where you are now: green likely, yellow perhaps, grey unlikely, from the distance, day or night along the path and the band conditions. <b>Likely heard now</b> lists only the green and yellow ones. It is an estimate, not a promise. <b>Load EiBi</b>, top right, downloads the schedule to the radio from the browser, the same as Menu → Ham &amp; SWL → Load EiBi.</p>
       <div class="note">The distance is to the country's capital, so it is approximate: a broadcaster's transmitter may stand elsewhere, even in another country.</div>
     </div>
-    <figure><img class="phone" src="../manual-fa/img/web-onair.jpg" alt=""><figcaption>Web Control: the On air tab</figcaption></figure>
+    <figure><img class="phone" src="../manual-fa/img/web-eibi-on.jpg" alt=""><figcaption>Web Control: EiBi, On air now</figcaption></figure>
   </div>
   <h3>Propagation in the browser</h3>
   <div class="side">
@@ -848,7 +898,7 @@ table.subj td { font-size: 8.6pt; padding: 1.2mm 2mm; width: 25%; }
     <tr><td>The radio restarted by itself</td><td>Note <b>Last restart</b> on the Status web page (section 27)</td></tr>
     <tr><td>FT8 decodes nothing</td><td>Try another band (20 or 10 m by day, 40 m at night); take the radio to a window and unplug the charger</td></tr>
     <tr><td>Propagation shows an error</td><td>The page says why: connect Wi-Fi, set the clock (section 7), or click to try again later</td></tr>
-    <tr><td>On Air is empty or shows no countries</td><td>Set the clock and load EiBi again (section 14)</td></tr>
+    <tr><td>On Air is empty or shows no countries</td><td>Set the clock and load EiBi again (section 14); check EiBi → Range and Search (Clear all)</td></tr>
     <tr><td>The radio's web page does not open</td><td>The address is at the top of <span class="ui">Menu → System → Wi-Fi</span>; the phone or computer must be on the same network</td></tr>
     <tr><td>Weak signals are hard to hear, or a decoder stays silent, after uploading a DSP patch</td><td><span class="ui">Menu → System → DSP Patches → Default</span>; uploaded patches are not supported (section 30)</td></tr>
   </table>

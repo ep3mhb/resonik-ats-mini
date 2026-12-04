@@ -22,6 +22,7 @@ h2 .num { color: var(--blue); margin-left: 2mm; }
 .tag.r5 { background: #0A8F6B; }
 .tag.r6 { background: #6B3FA0; }
 .tag.r7 { background: #B8433A; }
+.tag.r8 { background: #1F6FB2; }
 figure img.web { width: 118mm; border-radius: 2mm; box-shadow: 0 0 0 0.4mm #555; }
 figure img.phone { width: 58mm; border-radius: 3mm; border: 1.5mm solid #111; box-shadow: 0 0 0 0.4mm #555; }
 h2 .tag { font-size: 9pt; padding: 0 2mm; margin-right: 2mm; }
@@ -101,6 +102,7 @@ table.subj td { font-size: 8.6pt; padding: 1.2mm 2mm; width: 25%; }
 .toc small.r5 { color: #0A8F6B; }
 .toc small.r6 { color: #6B3FA0; }
 .toc small.r7 { color: #B8433A; }
+.toc small.r8 { color: #1F6FB2; }
 .small { font-size: 9pt; color: var(--muted); }
 </style>
 </head>
@@ -139,7 +141,7 @@ table.subj td { font-size: 8.6pt; padding: 1.2mm 2mm; width: 25%; }
     <li><span class="n">۱۱</span>اسکن حافظه‌ها<small>R2</small></li>
     <li><span class="n">۱۲</span>ثبت سیگنال<small>R2</small></li>
     <li><span class="n">۱۳</span>شرایط انتشار امواج<small>R2</small></li>
-    <li><span class="n">۱۴</span>برنامه‌ی ایستگاه‌های <bdi>EiBi</bdi><small>R2</small></li>
+    <li><span class="n">۱۴</span>برنامه‌ی ایستگاه‌های <bdi>EiBi</bdi> و صفحه‌ی <bdi>EiBi</bdi><small>R2</small></li>
     <li><span class="n">۱۵</span>کنترل <bdi>CAT</bdi> از کامپیوتر<small>R2</small></li>
     <li><span class="n">۱۶</span>دیکودر <bdi>FT8</bdi> و <bdi>FT4</bdi><small class="r3">R3</small></li>
     <li><span class="n">۱۷</span>دیکودر <bdi>CW</bdi><small class="r3">R3</small></li>
@@ -161,7 +163,7 @@ table.subj td { font-size: 8.6pt; padding: 1.2mm 2mm; width: 25%; }
     <li><span class="n">۳۲</span>سازندگان و مجوز</li>
   </ol>
   <div class="note">این راهنما برای فریم‌ور <bdi>{{VERSION}}</bdi> نوشته شده و با هر نسخه‌ی جدید به‌روز می‌شود. نسخه‌ی تازه همیشه در <bdi>resonik.mikroutik.com</bdi> است. نسخه‌ی فریم‌ور رادیو را در <span class="ui"><bdi>Menu</bdi> ← <bdi>System</bdi> ← <bdi>About</bdi></span> ببینید.</div>
-  <p class="small">بخش‌هایی که با <b style="color:var(--pink)">R2</b> مشخص شده‌اند از نسخه‌ی <bdi>2.45-r2</bdi> ، بخش‌های <b style="color:#108AB1">R3</b> از نسخه‌ی <bdi>2.45-r3</bdi> بخش‌های <b style="color:#C77700">R4</b> از نسخه‌ی <bdi>2.45-r4</bdi> و بخش‌های <b style="color:#0A8F6B">R5</b> از نسخه‌ی <bdi>2.46-r5</bdi> و بخش‌های <b style="color:#6B3FA0">R6</b> از نسخه‌ی <bdi>2.48-r6</bdi> و <b style="color:#B8433A">R7</b> از نسخه‌ی <bdi>2.48-r7</bdi> به بعد در دسترس‌اند. نام گزینه‌های منو به همان شکل انگلیسی که روی صفحه‌ی رادیو دیده می‌شود آمده است.</p>
+  <p class="small">بخش‌هایی که با <b style="color:var(--pink)">R2</b> مشخص شده‌اند از نسخه‌ی <bdi>2.45-r2</bdi> ، بخش‌های <b style="color:#108AB1">R3</b> از نسخه‌ی <bdi>2.45-r3</bdi> بخش‌های <b style="color:#C77700">R4</b> از نسخه‌ی <bdi>2.45-r4</bdi> و بخش‌های <b style="color:#0A8F6B">R5</b> از نسخه‌ی <bdi>2.46-r5</bdi> و بخش‌های <b style="color:#6B3FA0">R6</b> از نسخه‌ی <bdi>2.48-r6</bdi> و <b style="color:#B8433A">R7</b> از نسخه‌ی <bdi>2.48-r7</bdi> و <b style="color:#1F6FB2">R8</b> از نسخه‌ی <bdi>2.48-r8</bdi> به بعد در دسترس‌اند. نام گزینه‌های منو به همان شکل انگلیسی که روی صفحه‌ی رادیو دیده می‌شود آمده است.</p>
 </section>
 
 <!-- 1 -->
@@ -234,7 +236,7 @@ table.subj td { font-size: 8.6pt; padding: 1.2mm 2mm; width: 25%; }
     <tr><td><bdi>Tuning</bdi><br><span class="small">تنظیم</span></td><td><bdi>Band, Mode, Bandwidth, Freq Lock, FM Region, RDS, Scan, Auto Scan, Seek, Step, VFO A/B, Freq Entry, Band View, Capacitor</bdi></td></tr>
     <tr><td><bdi>Audio</bdi><br><span class="small">صدا</span></td><td><bdi>Volume, AGC/ATTN, Auto Att., AVC, FM Stereo, SoftMute, Squelch</bdi></td></tr>
     <tr><td><bdi>Memory</bdi><br><span class="small">حافظه</span></td><td><bdi>Memory, Logger, Mem Scan, Auto-Store</bdi></td></tr>
-    <tr><td><bdi>Ham &amp; SWL</bdi><br><span class="small">آماتوری و موج کوتاه</span></td><td><bdi>Band Plan, Beacons, Calibration, CW Decoder, CW Strip, FT8/FT4, Digital, Dec. Audio, Load EiBi, Plan Area, Propagation</bdi></td></tr>
+    <tr><td><bdi>Ham &amp; SWL</bdi><br><span class="small">آماتوری و موج کوتاه</span></td><td><bdi>Band Plan, Beacons, EiBi, Calibration, CW Decoder, CW Strip, FT8/FT4, FT8 Hop, Digital, Dec. Audio, Load EiBi, Locator, Plan Area, Propagation</bdi></td></tr>
     <tr><td><bdi>Display</bdi><br><span class="small">نمایش</span></td><td><bdi>Brightness, Menu Style, Scroll Dir., Sleep Mode, Sleep Timer, Theme, UI Layout, Zoom Menu, Battery</bdi></td></tr>
     <tr><td><bdi>System</bdi><br><span class="small">سیستم</span></td><td><bdi>About, Bluetooth, Date/Time, DSP Patches, Knob, Off Timer, TCP Port, Time Zone, Update FW, USB Port, Wi-Fi, CPU, Upd. Notice, Enc. Accel., BT Power</bdi></td></tr>
   </table>
@@ -413,9 +415,62 @@ table.subj td { font-size: 8.6pt; padding: 1.2mm 2mm; width: 25%; }
   <figure><img class="screen" src="img/screen-propagation.png" alt=""><figcaption>شرایط انتشار با پیش‌بینی <bdi>Kp</bdi> (<bdi>R6</bdi>)</figcaption></figure>
 </section>
 <section class="chapter cont">
-  <h2><span class="num">۱۴</span>برنامه‌ی ایستگاه‌های <bdi>EiBi</bdi><span class="tag">R2</span></h2>
+  <h2><span class="num">۱۴</span>برنامه‌ی ایستگاه‌های <bdi>EiBi</bdi> و صفحه‌ی <bdi>EiBi</bdi><span class="tag">R2</span></h2>
   <p><span class="ui"><bdi>Menu</bdi> ← <bdi>Ham &amp; SWL</bdi> ← <bdi>Load EiBi</bdi></span> برنامه‌ی فصلی ایستگاه‌های پخش موج کوتاه را همراه با روزهای پخش بارگذاری می‌کند (به <bdi>Wi-Fi</bdi> نیاز دارد). ایستگاهی که فقط آخر هفته پخش دارد فقط در همان روزها نمایش داده می‌شود و زبان و منطقه‌ی هدف پس از نام می‌آید، مثلاً <bdi>BBC World Service [E &gt; ME]</bdi> (انگلیسی، به خاورمیانه). پس از به‌روزرسانی از نسخه‌ی <bdi>R1</bdi>، برنامه را یک بار دیگر بارگذاری کنید.</p>
   <p><span class="tag r6" style="font-size:8pt;margin-left:2mm">R6</span>برنامه اکنون کشور هر ایستگاه را هم نگه می‌دارد که <bdi>On Air</bdi> از آن استفاده می‌کند (بخش ۲۸). پس از به‌روزرسانی به <bdi>R6</bdi>، آن را یک بار دیگر بارگذاری کنید.</p>
+  <h3>صفحه‌ی <bdi>EiBi</bdi><span class="tag r8" style="font-size:8pt"><bdi>R8</bdi></span></h3>
+  <p><span class="ui"><bdi>Menu</bdi> ← <bdi>Ham &amp; SWL</bdi> ← <bdi>EiBi</bdi></span> (که در <bdi>R6</bdi> و <bdi>R7</bdi> نامش <bdi>On Air</bdi> بود) منوی کوچکی باز می‌کند. با <b>چرخاندن</b> انتخاب کنید، با <b>کلیک</b> باز یا عوض کنید و با <b>فشار کوتاه</b> یک مرحله برگردید.</p>
+  <div class="side">
+    <div>
+      <ul>
+        <li><bdi>On Air</bdi>: ایستگاه‌هایی که اکنون روی هوا هستند.</li>
+        <li><bdi>Full schedule</bdi>: همه‌ی خطوط برنامه‌ی فصل.</li>
+        <li><bdi>Search</bdi>: جستجو بر اساس نام، زبان، کشور، فرکانس، منطقه‌ی هدف یا ساعت.</li>
+        <li><bdi>Refresh</bdi>: زمان خواندن دوباره‌ی فهرست <bdi>On Air</bdi> (پایین‌تر).</li>
+        <li><bdi>Times</bdi>: <bdi>Local</bdi> (منطقه‌ی زمانی رادیو) یا <bdi>UTC</bdi>.</li>
+        <li><bdi>Range</bdi>: <bdi>All LW-SW</bdi> (۱۵۰ تا ۳۰۰۰۰ کیلوهرتز) یا <bdi>Current band</bdi>.</li>
+        <li><bdi>Load EiBi</bdi>: بارگیری برنامه (به <bdi>Wi-Fi</bdi> نیاز دارد).</li>
+      </ul>
+    </div>
+    <figure><img class="screen" src="img/screen-eibi-hub.png" alt=""><figcaption>منوی <bdi>EiBi</bdi></figcaption></figure>
+  </div>
+  <div class="pair">
+    <figure><img class="screen" src="img/screen-eibi-onair.png" alt=""><figcaption><bdi>On Air</bdi>: ایستگاه‌های روی هوا</figcaption></figure>
+    <figure><img class="screen" src="img/screen-eibi-full.png" alt=""><figcaption><bdi>Full schedule</bdi>: نقطه‌ی سبز یعنی روی هوا</figcaption></figure>
+  </div>
+  <p>هر خط فرکانس به کیلوهرتز، نام ایستگاه، کد زبان و کشور و ساعت‌ها را نشان می‌دهد. خط پایین زبان، کشور و منطقه‌ی هدف ایستگاه انتخاب‌شده را به‌صورت کامل می‌نویسد، مثلاً <bdi>Arabic, Kuwait &gt; Middle East</bdi>. با <b>کلیک</b> روی یک ایستگاه، رادیو در <bdi>AM</bdi> روی آن می‌رود و فهرست باز می‌ماند تا ایستگاه بعدی را امتحان کنید. فهرست روی نزدیک‌ترین ایستگاه به فرکانس فعلی باز می‌شود و فرکانس فعلی پررنگ‌تر است. در <bdi>Full schedule</bdi> <b>نقطه‌ی سبز</b> خطوطی را نشان می‌دهد که اکنون روی هوا هستند، و ایستگاهی که هر روز پخش ندارد روزهایش را (<bdi>Mo-Fr</bdi>، <bdi>Sa-Su</bdi> یا حرف اول روزها) پیش از ساعت شروع نشان می‌دهد. نخستین خط هر دو فهرست <bdi>Search</bdi> است.</p>
+  <h3>جستجو روی رادیو<span class="tag r8" style="font-size:8pt"><bdi>R8</bdi></span></h3>
+  <div class="side">
+    <div>
+      <p><span class="ui"><bdi>EiBi</bdi> ← <bdi>Search</bdi></span> منوی جستجو را باز می‌کند. موارد دلخواه را تنظیم کنید؛ بقیه <bdi>Any</bdi> می‌مانند. همه‌ی موارد تنظیم‌شده باید با هم برقرار باشند.</p>
+      <ul>
+        <li><bdi>Station</bdi>: بخشی از نام را با صفحه‌کلید بنویسید (<bdi>BBC</bdi>، <bdi>KUWAIT</bdi>).</li>
+        <li><bdi>Language</bdi>، <bdi>Country</bdi> و <bdi>Target</bdi>: از فهرست نام‌ها، که از خود برنامه ساخته می‌شود، انتخاب کنید. ایستگاهی با دو زبان (<bdi>A,F</bdi>) زیر هر دو زبان پیدا می‌شود.</li>
+        <li><bdi>Frequency</bdi>: رقم‌های آغازین فرکانس به کیلوهرتز (<bdi>9</bdi> یعنی ۹۰۰۰ تا ۹۹۹۹ کیلوهرتز).</li>
+        <li><bdi>On air at</bdi>: یک ساعت، به وقت محلی یا <bdi>UTC</bdi> بنا بر <bdi>Times</bdi>.</li>
+        <li><bdi>Look in</bdi>: <bdi>On Air</bdi> یا <bdi>Full schedule</bdi>.</li>
+        <li><bdi>Start search</bdi>: نتایج را نشان می‌دهد؛ تعداد آن‌ها پیش از باز کردن روی همین خط دیده می‌شود.</li>
+        <li><bdi>Clear all</bdi>: همه‌ی موارد را به <bdi>Any</bdi> برمی‌گرداند.</li>
+      </ul>
+    </div>
+    <figure><img class="screen" src="img/screen-eibi-search.png" alt=""><figcaption>جستجو: ایستگاه‌های فارسی از ایران</figcaption></figure>
+  </div>
+  <div class="pair">
+    <figure><img class="screen" src="img/screen-eibi-pick.png" alt=""><figcaption>انتخاب زبان</figcaption></figure>
+    <figure><img class="screen" src="img/screen-eibi-keys.png" alt=""><figcaption>نوشتن نام ایستگاه</figcaption></figure>
+  </div>
+  <p>روی صفحه‌کلید، با <b>چرخاندن</b> به کلید بروید و با <b>کلیک</b> آن را بنویسید؛ <bdi>Space</bdi>، <bdi>Del</bdi> و <bdi>Clear</bdi> متن را ویرایش می‌کنند و <bdi>Done</bdi> به منوی جستجو برمی‌گردد. شمار نتایج در بالا سمت راست همراه با نوشتن تغییر می‌کند. خط <bdi>Search</bdi> در منوی <bdi>EiBi</bdi> تعداد موارد تنظیم‌شده را نشان می‌دهد (<bdi>2 set</bdi>) و جستجو تا وقتی پاکش نکنید می‌ماند.</p>
+  <h3><bdi>Refresh</bdi>، <bdi>Times</bdi> و <bdi>Range</bdi><span class="tag r8" style="font-size:8pt"><bdi>R8</bdi></span></h3>
+  <p><bdi>Refresh</bdi> تعیین می‌کند فهرست <bdi>On Air</bdi> در حالی که باز است کی دوباره خوانده شود: <bdi>When opened</bdi> (پیش‌فرض: فقط هنگام باز کردن)، <bdi>Quarter hour</bdi> (در دقیقه‌های ۰۰، ۱۵، ۳۰ و ۴۵ که بیشتر برنامه‌ها آغاز می‌شوند)، <bdi>At changes</bdi> (وقتی ایستگاهی در فهرست آغاز یا تمام می‌شود) یا <bdi>Every minute</bdi>. ایستگاه انتخاب‌شده انتخاب‌شده می‌ماند. <bdi>Times</bdi> همه‌ی ساعت‌ها را به وقت محلی (منطقه‌ی زمانی رادیو، <span class="ui"><bdi>Menu</bdi> ← <bdi>System</bdi> ← <bdi>Time Zone</bdi></span>) یا به <bdi>UTC</bdi>، همان‌گونه که در <bdi>EiBi</bdi> آمده، نشان می‌دهد. <bdi>Range</bdi> همه‌ی موج‌های بلند، متوسط و کوتاه را فهرست می‌کند یا فقط باند فعلی را (روی <bdi>FM</bdi> و باندهای پهن‌تر از ۵ مگاهرتز همه نشان داده می‌شود). این سه تنظیم ذخیره می‌شوند و کنترل از مرورگر هم از همین‌ها استفاده می‌کند.</p>
+  <div class="note"><bdi>On Air</bdi> به ساعت تنظیم‌شده نیاز دارد (<bdi>Wi-Fi</bdi> یا <bdi>RDS</bdi> آن را تنظیم می‌کند). <bdi>Full schedule</bdi> و جستجو بدون ساعت هم کار می‌کنند، ولی نقطه‌های سبز نشان داده نمی‌شوند.</div>
+  <h3>زبانه‌ی <bdi>EiBi</bdi> در کنترل از مرورگر<span class="tag r8" style="font-size:8pt"><bdi>R8</bdi></span></h3>
+  <p>زبانه‌ی <bdi>EiBi</bdi> (که در <bdi>R6</bdi> و <bdi>R7</bdi> نامش <bdi>On air</bdi> بود) در بالا همان تنظیمات <bdi>Refresh</bdi>، <bdi>Times</bdi> و <bdi>Range</bdi> را دارد و دو نما:</p>
+  <ul>
+    <li><bdi>On air now</bdi>: همه‌ی ایستگاه‌هایی که اکنون روی هوا هستند، به وقت محلی، با فیلترها، فاصله‌ها و کلیک برای تنظیم رادیو که در بخش ۲۸ آمده است.</li>
+    <li><bdi>Full schedule</bdi>: خلاصه‌ای (خطوط، ایستگاه‌ها، فرکانس‌ها، گستره، زبان‌ها و کشورها) و سپس کل برنامه بدون محدودیت تعداد خط. بر اساس باند، زبان، کشور، روز و ساعت فیلتر کنید، بر اساس فرکانس، نام، کشور یا فاصله مرتب کنید، <bdi>On air now only</bdi> را تیک بزنید، یا در کادر جستجو بنویسید: نام ایستگاه، کشور، زبان، منطقه‌ی هدف (<bdi>Middle East</bdi>)، فرکانس، یا ساعت با دونقطه (<bdi>18:</bdi> برای ۱۸:۰۰ تا ۱۸:۵۹، یا <bdi>18:30</bdi>). با پایین رفتن صفحه خطوط بیشتری نمایان می‌شود.</li>
+  </ul>
+  <p>دکمه‌ی <bdi>↻</bdi> فهرست را دوباره می‌خواند و <bdi>Load EiBi</bdi> برنامه را روی رادیو بارگیری می‌کند.</p>
+  <figure><img class="web" src="img/web-eibi-full.jpg" alt=""><figcaption>کنترل از مرورگر: زبانه‌ی <bdi>EiBi</bdi>، نمای <bdi>Full schedule</bdi></figcaption></figure>
 </section>
 
 <!-- 15, 16 -->
@@ -745,19 +800,13 @@ table.subj td { font-size: 8.6pt; padding: 1.2mm 2mm; width: 25%; }
   </ul>
   <p>چهار نویسه (<bdi>LL75</bdi>) برای همه‌ی بخش‌های <bdi>RESONIK</bdi> کافی است؛ شش نویسه فاصله‌ها را چند کیلومتر دقیق‌تر می‌کند.</p>
   <h3><bdi>On Air</bdi>: الان چه کسی روی هوا است</h3>
+  <p>روی رادیو، <bdi>On Air</bdi> اکنون بخشی از صفحه‌ی <bdi>EiBi</bdi> است، همراه با <bdi>Full schedule</bdi> و جستجو (بخش ۱۴).</p>
   <div class="side">
     <div>
-      <p><span class="ui"><bdi>Menu</bdi> ← <bdi>Ham &amp; SWL</bdi> ← <bdi>On Air</bdi></span> ایستگاه‌های پخشی را که اکنون در باند فعلی روی هوا هستند، از برنامه‌ی <bdi>EiBi</bdi> (بخش ۱۴) فهرست می‌کند: فرکانس، نام، زبان و کشور. روی <bdi>FM</bdi> همه‌ی موج بلند، متوسط و کوتاه را نشان می‌دهد. فرکانسی که روی آن هستید زرد است؛ خط پایین ساعت‌ها و منطقه‌ی هدف ایستگاه انتخاب‌شده را می‌گوید.</p>
-      <p>با <b>چرخاندن</b> انتخاب کنید، با <b>کلیک</b> در <bdi>AM</bdi> روی آن بروید (فهرست می‌ماند تا بعدی را امتحان کنید)، و با <b>فشار کوتاه</b> خارج شوید. فهرست هر دقیقه با ساعت به‌روز می‌شود. ساعت باید تنظیم باشد و برنامه یک بار با <bdi>R6</bdi> بارگذاری شده باشد.</p>
-    </div>
-    <figure><img class="screen" src="img/screen-onair.png" alt=""><figcaption><bdi>On Air</bdi> روی باند ۳۱ متر</figcaption></figure>
-  </div>
-  <div class="side">
-    <div>
-      <p>کنترل از مرورگر زبانه‌ی <bdi>On air</bdi> دارد با همه‌ی ایستگاه‌هایی که اکنون روی هوا هستند، در همه‌ی باندها. بر اساس باند، زبان یا کشور (با پرچم) فیلتر کنید، یا نام ایستگاه، کشور (به انگلیسی، مثلاً <bdi>Iran</bdi>، <bdi>Oman</bdi>، <bdi>UK</bdi>) یا فرکانس را در کادر جستجو بنویسید؛ با کلیک روی یک خط رادیو روی آن می‌رود. اگر لوکیتور تنظیم باشد، هر خط <b>فاصله و جهت</b> تا کشور ایستگاه را نشان می‌دهد و <bdi>By distance</bdi> نزدیک‌ترها را اول می‌آورد. نقطه‌ای پیش از هر فرکانس تخمین می‌زند که آیا ایستگاه الان در محل شما شنیده می‌شود: سبز احتمالاً، زرد شاید، خاکستری بعید؛ بر پایه‌ی فاصله، روز یا شب در طول مسیر و شرایط باندها. <bdi>Likely heard now</bdi> فقط سبزها و زردها را نشان می‌دهد. این یک تخمین است، نه قول. دکمه‌ی <bdi>Load EiBi</bdi> در بالا سمت راست، برنامه را از مرورگر روی رادیو بارگذاری می‌کند، مانند <bdi>Menu</bdi> ← <bdi>Ham &amp; SWL</bdi> ← <bdi>Load EiBi</bdi>.</p>
+      <p>در کنترل از مرورگر، <bdi>EiBi</bdi> ← <bdi>On air now</bdi> همه‌ی ایستگاه‌هایی را که اکنون روی هوا هستند، در همه‌ی باندها، فهرست می‌کند. بر اساس باند، زبان یا کشور (با پرچم) فیلتر کنید، یا نام ایستگاه، کشور (به انگلیسی، مثلاً <bdi>Iran</bdi>، <bdi>Oman</bdi>، <bdi>UK</bdi>) یا فرکانس را در کادر جستجو بنویسید؛ با کلیک روی یک خط رادیو روی آن می‌رود. اگر لوکیتور تنظیم باشد، هر خط <b>فاصله و جهت</b> تا کشور ایستگاه را نشان می‌دهد و <bdi>By distance</bdi> نزدیک‌ترها را اول می‌آورد. نقطه‌ای پیش از هر فرکانس تخمین می‌زند که آیا ایستگاه الان در محل شما شنیده می‌شود: سبز احتمالاً، زرد شاید، خاکستری بعید؛ بر پایه‌ی فاصله، روز یا شب در طول مسیر و شرایط باندها. <bdi>Likely heard now</bdi> فقط سبزها و زردها را نشان می‌دهد. این یک تخمین است، نه قول. دکمه‌ی <bdi>Load EiBi</bdi> در بالا سمت راست، برنامه را از مرورگر روی رادیو بارگذاری می‌کند، مانند <bdi>Menu</bdi> ← <bdi>Ham &amp; SWL</bdi> ← <bdi>Load EiBi</bdi>.</p>
       <div class="note">فاصله تا پایتخت کشور است و تقریبی است: فرستنده‌ی یک ایستگاه ممکن است جای دیگری، حتی در کشوری دیگر، باشد.</div>
     </div>
-    <figure><img class="phone" src="img/web-onair.jpg" alt=""><figcaption>کنترل از مرورگر: زبانه‌ی <bdi>On air</bdi></figcaption></figure>
+    <figure><img class="phone" src="img/web-eibi-on.jpg" alt=""><figcaption>کنترل از مرورگر: <bdi>EiBi</bdi>، نمای <bdi>On air now</bdi></figcaption></figure>
   </div>
   <h3>شرایط انتشار در مرورگر</h3>
   <div class="side">
@@ -840,6 +889,7 @@ table.subj td { font-size: 8.6pt; padding: 1.2mm 2mm; width: 25%; }
     <tr><td>دکمه‌ی <bdi>Install</bdi> درگاهی نشان نمی‌دهد</td><td>کابل <bdi>USB</bdi> دیگری (کابل داده) امتحان کنید؛ <bdi>Chrome</bdi> یا <bdi>Edge</bdi> روی کامپیوتر</td></tr>
     <tr><td>منوی قدیمی را می‌خواهید</td><td><span class="ui"><bdi>Menu</bdi> ← <bdi>Display</bdi> ← <bdi>Menu Style</bdi> ← <bdi>Classic</bdi></span></td></tr>
     <tr><td>برنامه‌ی <bdi>EiBi</bdi> روزها را نشان نمی‌دهد</td><td>یک بار دیگر <bdi>Load EiBi</bdi></td></tr>
+    <tr><td><bdi>On Air</bdi> خالی است</td><td>ساعت را تنظیم کنید؛ <bdi>EiBi</bdi> ← <bdi>Range</bdi> و <bdi>Search</bdi> (<bdi>Clear all</bdi>) را بررسی کنید</td></tr>
     <tr><td>صفحه‌ی <bdi>FT8</bdi>، <bdi>CW</bdi> یا <bdi>Digital</bdi>: <bdi>No audio</bdi> یا <bdi>In 0</bdi></td><td>این صفحه‌ها برد <bdi>V4B</bdi> می‌خواهند (صفحه‌ی <bdi>Hardware</bdi> سایت) و هدفون باید جدا باشد</td></tr>
     <tr><td>یک دیکودر <bdi>No signal</bdi> نشان می‌دهد</td><td>آن‌جا چیزی دریافت نمی‌شود: سیگنال‌های بخش ۲۶ را امتحان کنید، اول <bdi>FT8</bdi></td></tr>
     <tr><td>رادیو خودبه‌خود دوباره راه افتاد</td><td>خط <bdi>Last restart</bdi> را در صفحه‌ی <bdi>Status</bdi> وب رادیو یادداشت کنید (بخش ۲۷)</td></tr>
