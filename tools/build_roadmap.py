@@ -8,7 +8,8 @@ Usage: build_roadmap.py [out_dir]   (default: website/)
      and resonik-roadmap-ar.pdf (Arabic)
 
 Update docs/roadmap/roadmap.html when a release ships or the plans change
-(move a release from Planned to In testing to Released, with its date), then
+(a shipped release becomes a Released card with its version and date; future
+work is listed under Next and Later, without release numbers), then
 run this script and rebuild the website. The date in the header is today's.
 """
 import sys
