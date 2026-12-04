@@ -464,8 +464,11 @@ bool netTickTime()
       int8_t result = httpTimeResult.exchange(-1);
       // R6: the Date header is cut to whole seconds, so on average the time
       // is half a second later; and the main loop may take it up a while after
-      if(result == 1 && clockSetEpochMs((uint64_t)httpTimeEpoch.load() * 1000 + 500 + (millis() - httpTimeAtMs.load())))
+      // R9: an answer is a success even when the clock was already right
+      // (clockSetEpochMs() returns false then; that ended in "Time sync failed")
+      if(result == 1)
       {
+        clockSetEpochMs((uint64_t)httpTimeEpoch.load() * 1000 + 500 + (millis() - httpTimeAtMs.load()));
         httpTimeTried = HTTP_TIME_TRIES;   // Done for this connection
         changed = true;
         if(activeNetMode != NET_SYNC) netJobStart(NET_JOB_PROP);
