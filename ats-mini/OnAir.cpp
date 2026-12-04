@@ -33,8 +33,8 @@ const char *const eibiTimesDesc[2] = { "Local", "UTC" };
 const char *const eibiRangeDesc[2] = { "All LW-SW", "Current band" };
 
 enum OaPage : uint8_t { OA_HUB, OA_LIST, OA_KEYS };
-enum OaHub : uint8_t { H_ONAIR, H_FULL, H_REFRESH, H_TIMES, H_RANGE, H_LOAD, H_COUNT };
-static const char *const hubLabel[H_COUNT] = { "On Air", "Full schedule", "Refresh", "Times", "Range", "Load EiBi" };
+enum OaHub : uint8_t { H_ONAIR, H_FULL, H_SEARCH, H_REFRESH, H_TIMES, H_RANGE, H_LOAD, H_COUNT };
+static const char *const hubLabel[H_COUNT] = { "On Air", "Full schedule", "Search", "Refresh", "Times", "Range", "Load EiBi" };
 
 static OaPage page = OA_HUB;
 static int hubSel = H_ONAIR;
@@ -234,6 +234,8 @@ void onAirClick(bool shortPress)
       {
         case H_ONAIR:   openList(false); break;
         case H_FULL:    openList(true); break;
+        // Search from the menu: the keyboard at once, over the Full schedule
+        case H_SEARCH:  openList(true); keySel = qlen ? K_SHOW : 0; page = OA_KEYS; break;
         case H_REFRESH: eibiRefreshIdx = (eibiRefreshIdx + 1) % EIBI_REFRESH_COUNT; prefsRequestSave(SAVE_SETTINGS); break;
         case H_TIMES:   eibiTimesIdx = !eibiTimesIdx; prefsRequestSave(SAVE_SETTINGS); break;
         case H_RANGE:   eibiRangeIdx = !eibiRangeIdx; prefsRequestSave(SAVE_SETTINGS); break;
@@ -294,7 +296,7 @@ static void drawHub()
   char right[24];
   snprintf(right, sizeof(right), "%s", eibiAvailable() ? "Ham & SWL" : "No schedule yet");
   header("EiBi", right);
-  const int top = 30, rh = 21;
+  const int top = 29, rh = 19;
   for(int i = 0 ; i < H_COUNT ; i++)
   {
     int y = top + i * (rh + 1);
@@ -307,6 +309,7 @@ static void drawHub()
     switch(i)
     {
       case H_ONAIR: case H_FULL: v = ">"; break;
+      case H_SEARCH: v = qlen ? query : "station, country, kHz"; break;
       case H_REFRESH: v = eibiRefreshDesc[eibiRefreshIdx]; break;
       case H_TIMES:   v = eibiTimesDesc[eibiTimesIdx]; break;
       case H_RANGE:   v = eibiRangeDesc[eibiRangeIdx]; break;
