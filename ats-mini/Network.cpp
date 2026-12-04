@@ -107,7 +107,9 @@ bool receiverNameValid(const String &name)
 enum class NetState : uint8_t { Idle, Scanning, Probing, Connecting, Retry, Online };
 static NetState netState = NetState::Idle;
 static uint8_t activeNetMode = NET_OFF;
-static uint8_t scanFails = 0;   // R9: failed scans retried for this connection
+// R9: what the scans of this connection found (for the failure message)
+static uint8_t scanFails = 0;   // Failed scans (kept for diagnostics)
+static bool scanOk = false, savedSeen = false;
 static uint32_t netStarted, attemptStarted;
 static std::atomic<bool> connectRequested{false};
 static std::atomic<bool> timeSynchronized{false};
@@ -408,19 +410,10 @@ bool netTickTime()
     case NetState::Scanning:
     {
       int count = WiFi.scanComplete();
-      // R9: a scan that failed (right after a mode change) is not "no networks":
-      // scan again shortly (twice; then go on as before: the saved networks are
-      // tried directly, which is how Sync Only to Connect gets through)
-      if(count == WIFI_SCAN_FAILED && scanFails < 2)
-      {
-        ++scanFails;
-        WiFi.scanDelete();
-        netState = NetState::Retry;
-        attemptStarted = now;
-        break;
-      }
       if(count != WIFI_SCAN_RUNNING)
       {
+        // R9: remember what the scans found, to say why a connection failed
+        if(count < 0) ++scanFails; else scanOk = true;
         for(auto &network : wifiNetworks)
         {
           network.rssi = INT32_MIN;
@@ -429,7 +422,10 @@ bool netTickTime()
           network.open = false;
           for(int i = 0; i < count; ++i)
             if(network.ssid.length() && WiFi.SSID(i) == network.ssid && WiFi.RSSI(i) > network.rssi)
+            {
               wifiRememberAP(network, i);
+              savedSeen = true;
+            }
         }
         probeAP = probeNetwork = 0;
         wifiProbeNext();
@@ -568,15 +564,17 @@ void netStop()
   esp_wifi_scan_stop();
   tcpStop();
   MDNS.end();
-  // R9: leaving AP Only (or AP+Connect), close the access point and its
-  // clients first and give the driver a moment; going straight from the AP
-  // to Connect left the next scan failing (no connection, or an endless loop)
-  bool hadAp = WiFi.getMode() & WIFI_AP;
-  if(hadAp) WiFi.softAPdisconnect(true);
+  // R9: a mode change in the menu switched Wi-Fi off and straight on again,
+  // and the scan that followed often failed (no connection until a reboot).
+  // Close the access point and its clients first, and give the driver time
+  // to stop completely before anything starts it again.
+  wifi_mode_t was = WiFi.getMode();
+  if(was & WIFI_AP) WiFi.softAPdisconnect(true);
+  if(was & WIFI_STA) WiFi.disconnect(false, false);
   // Disabling WiFi stops both interfaces and any pending connection.
   WiFi.mode(WIFI_MODE_NULL);
   WiFi.scanDelete();
-  if(hadAp) delay(200);
+  if(was != WIFI_MODE_NULL) delay(300);
   statusShow(nullptr);
 }
 
@@ -594,10 +592,14 @@ void netInit(uint8_t netMode)
   if(netMode == NET_AP_ONLY) mode = WIFI_AP;
   else if(netMode == NET_AP_CONNECT) mode = WIFI_AP_STA;
   WiFi.mode(mode);
+  // R9: the first scan needs the station interface up (as at power-on)
+  if(mode & WIFI_STA)
+    for(uint32_t t = millis(); !WiFi.STA.started() && millis() - t < 1500; ) delay(20);
   if(netMode == NET_AP_ONLY || netMode == NET_AP_CONNECT) wifiInitAP();
 
   activeNetMode = netMode;
   scanFails = 0;
+  scanOk = savedSeen = false;
 
   // Load saved station credentials and scan preferences.
   prefs.begin("network", true, STORAGE_PARTITION);
@@ -781,10 +783,13 @@ static void wifiConnectionFailed()
     WiFi.disconnect();
     WiFi.scanDelete();
   }
+  // R9: say why, so a report tells what happened
+  const char *why = !scanOk ? "Wi-Fi scan did not work" :
+                    !savedSeen ? "Saved network not found" : "Saved network did not answer";
   if(activeNetMode == NET_AP_CONNECT)
-    statusShow("No WiFi connection", ("AP: " + receiverName + " at 10.1.1.1").c_str());
+    statusShow(why, ("AP: " + receiverName + " at 10.1.1.1").c_str());
   else
-    statusShow("No WiFi connection");
+    statusShow("No WiFi connection", why);
 }
 
 //
