@@ -4,6 +4,30 @@ RESONIK edition: <https://resonik.mikroutik.com> · Upstream user manual: <https
 
 <!-- towncrier release notes start -->
 
+## 2.48-r8 (2026-12-04)
+
+RESONIK edition, R8: a new EiBi page on the radio and in Web Control, with the stations on air now, the whole season's schedule, and a search by station, language, country, frequency, target area and hour. Fixes GitHub #7 and #8. Update over Wi-Fi: Menu → System → Update FW, or the Install button on https://resonik.mikroutik.com. Settings, memories and the loaded EiBi schedule are kept.
+
+
+### Added
+
+- **EiBi page on the radio** (Menu → Ham & SWL → EiBi, which replaces On Air): **On Air** (the stations on air now), **Full schedule** (every line of the season's schedule, with a green dot on the ones on air now), **Search**, **Refresh**, **Times**, **Range** and **Load EiBi**. Turn to choose, click to tune. The bottom line names the chosen station's language, country and target area in words.
+- **Search on the radio** (EiBi → Search): a menu with **Station** (type part of the name on an on-screen keyboard), **Language**, **Country** and **Target** (chosen from lists of names), **Frequency** (the first digits, in kHz), **On air at** (an hour), **Look in** (On Air or Full schedule), **Start search** (the row shows how many stations match) and **Clear all**. All the rows you set must match together.
+- **EiBi settings**, the same on the radio and in Web Control: **Refresh** of the On Air list (When opened, the default; Quarter hour; At changes, when a station starts or ends; Every minute), **Times** (Local, the radio's time zone, or UTC) and **Range** (All LW-SW or Current band).
+- **Web Control → EiBi** (the On air tab, renamed): two views. **On air now** lists every station on air, in local time. **Full schedule** shows a summary (lines, stations, frequencies, range, languages, countries) and the whole schedule with no row limit, with filters for band, language, country, day and hour, sorting, an On air only choice and a search that also covers the target area and times (type "18:" or "18:30").
+
+
+### Changed
+
+- **Language and country names**: every EiBi language code now has its full name (from the official EiBi list), each language appears once, and countries that share a name are listed once. Clandestine (CLA), Unidentified (XUU) and Myanmar (MYA) have names, and more countries have flags.
+
+
+### Fixed
+
+- **On Air listed only part of the stations** ([#8](https://github.com/ep3mhb/resonik-ats-mini/issues/8)): the radio's list stopped at 300 stations; it now holds the whole LW to shortwave schedule.
+- **On Air missed the lowest longwave stations** ([#7](https://github.com/ep3mhb/resonik-ats-mini/issues/7)): the list now starts at 150 kHz, the lowest frequency the radio tunes.
+
+
 ## 2.48-r7 (2026-12-03)
 
 RESONIK edition, R7: DSP patch sets you can name and choose from Web Control, decoders that always run on the Default patch, and quieter SSB tuning with uploaded patches (GitHub #6). Update over Wi-Fi: Menu → System → Update FW, or the Install button on https://resonik.mikroutik.com. Settings, memories and uploaded patches are kept.

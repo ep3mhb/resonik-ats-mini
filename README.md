@@ -15,26 +15,34 @@ adding features for shortwave listeners and radio amateurs.
 > **Based on ats-mini 2.48.** The "commits behind" count that GitHub shows above comes from upstream's history rewrite,
 > not from missing changes: the ats-mini 2.47 and 2.48 changes are in RESONIK.
 
-> **Latest release: [v2.48-r7](https://github.com/ep3mhb/resonik-ats-mini/releases/latest)** (R7, 3 December 2026).
+> **Latest release: [v2.48-r8](https://github.com/ep3mhb/resonik-ats-mini/releases/latest)** (R8, 4 December 2026).
 
 Website, browser installer and manual: **<https://resonik.mikroutik.com>**
 
-What is coming in each release: [roadmap (PDF)](website/resonik-roadmap.pdf) · [نقشه‌ی راه فارسی (PDF)](website/resonik-roadmap-fa.pdf) · [خارطة الطريق بالعربية (PDF)](website/resonik-roadmap-ar.pdf), source in `docs/roadmap/`.
+What has been released and what comes next: [roadmap (PDF)](website/resonik-roadmap.pdf) · [نقشه‌ی راه فارسی (PDF)](website/resonik-roadmap-fa.pdf) · [خارطة الطريق بالعربية (PDF)](website/resonik-roadmap-ar.pdf), source in `docs/roadmap/`.
 
-## What v2.48-r7 adds
+## What v2.48-r8 adds
 
-- **DSP patch sets with names** (up to 7 characters, on the Patches web page), shown on the radio, in Web Control and
-  in the loading message ("Loading SSB V2")
-- **Choose the DSP patch in Web Control** (Settings → Receiver → DSP patches)
-- **Decoders always run on the Default patch**; your chosen patch comes back when you close them
-- **Quieter SSB tuning with uploaded patches**: no chirp every 28 kHz ([#6](https://github.com/ep3mhb/resonik-ats-mini/issues/6))
-- Uploaded patches (such as V1/V2 from ats-mini discussion #377) are experimental, made by others and **not supported**
-- Manuals (English, Persian, Arabic): a DSP patches section
+- **EiBi page on the radio** (Menu → Ham & SWL → EiBi): **On Air** now, the **Full schedule** of the season, and
+  **Search** by station, language, country, frequency, target area and hour
+- **EiBi settings** on the radio and in Web Control: Refresh (when opened, quarter hour, at changes, every minute),
+  Times (local or UTC) and Range (all LW-SW or the current band)
+- **Web Control → EiBi**: On air now, and the full schedule with a summary, filters and search, no row limit
+- Full language and country names, each once, and more flags
+- **Fixed:** On Air lists the whole schedule ([#8](https://github.com/ep3mhb/resonik-ats-mini/issues/8)) and starts
+  at 150 kHz ([#7](https://github.com/ep3mhb/resonik-ats-mini/issues/7))
+- Manuals (English, Persian, Arabic): an EiBi section
 
-## Also included (from v2.48-r6)
+## Also included (from v2.48-r7)
 
-- **On Air** (Menu → Ham & SWL → On Air): the broadcasters on the air now, from the EiBi schedule, click to tune; in Web
-  Control an **On air** tab with flags, filters, distance and direction from your locator
+- **DSP patch sets with names**, chosen on the radio or in Web Control; decoders always run on the Default patch
+- **Quieter SSB tuning with uploaded patches** ([#6](https://github.com/ep3mhb/resonik-ats-mini/issues/6));
+  uploaded patches are experimental, made by others and **not supported**
+
+## And from v2.48-r6
+
+- **On Air** (now part of the EiBi page): the broadcasters on the air now, click to tune; in Web Control flags,
+  filters, distance and direction from your locator
 - **Locator** on the radio (and in the setup wizard), shared with Web Control
 - **Propagation** that keeps its data and says why an update failed, with a three-day **Kp forecast**; in Web Control
   night shading, sunrise and sunset and the best bands now from your locator
@@ -106,7 +114,7 @@ What is coming in each release: [roadmap (PDF)](website/resonik-roadmap.pdf) · 
 - Automatic attenuation when strong stations overload the receiver
 - The clock survives switching off: automatic time sync at power-on, with a web-time fallback for networks that block NTP
 
-Coming next in R7: decoding in the browser from the phone's or computer's audio, a full-screen FT8 map on the radio, WSPR and more (see the roadmap).
+Coming next: decoding in the browser from the phone's or computer's audio, a full-screen FT8 map on the radio, WSPR and more (see the roadmap).
 
 ## Which file do I need?
 
@@ -124,7 +132,7 @@ The `lilygo-t-embed` variant is only for the LILYGO T-Embed SI4732.
 - **In the browser:** <https://resonik.mikroutik.com>, Install button (Chrome or Edge on a computer).
 - **From a RESONIK version:** Menu → System → Update FW (on r1: Settings → Update FW).
 - **From the official ats-mini firmware:** by USB, once; after that, Settings → Update FW works.
-- **By USB:** download `resonik-ats-mini-v2.48-r7-ospi.zip` (or `-qspi`) from the release, unzip, and flash with
+- **By USB:** download `resonik-ats-mini-v2.48-r8-ospi.zip` (or `-qspi`) from the release, unzip, and flash with
   esptool-js / esptool as described in the upstream [flashing guide](https://esp32-si4732.github.io/ats-mini/flash.html):
   `ats-mini.ino.bootloader.bin` at 0x0, `ats-mini.ino.partitions.bin` at 0x8000, `boot_app0.bin` at 0xe000 and
   `ats-mini.ino.bin` at 0x10000. Your settings are kept.
