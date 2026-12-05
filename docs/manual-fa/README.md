@@ -6,6 +6,10 @@
 website links from the manual page and the Persian section. The screenshots in
 `img/` are shared by the English, Persian and Arabic manuals.
 
+The same file also builds the Persian web page `website/manual/fa/index.html`
+(`tools/build_manual_fa_web.py`; run it after every manual change, before
+`tools/build_website.py`), so the PDF and the page never differ.
+
 The version and date on the cover and in the footer are filled in from
 `ats-mini/Common.h` and the version's CHANGELOG heading.
 
