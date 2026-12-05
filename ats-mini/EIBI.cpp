@@ -594,8 +594,12 @@ static int eibiDownload(const char *url, bool csv, StationSchedule *entries, siz
   int byteCnt, charCnt;
   char charBuf[256];
   size_t n = 0;
+  // r10, from upstream 2.49 "Faster downloads": read the stream in blocks,
+  // not one byte at a time
+  static uint8_t rxBuf[512];
+  int rxLen = 0, rxPos = 0;
 
-  for(byteCnt = charCnt = 0 ; http.connected() && (totalLen<0 || byteCnt<totalLen) ; )
+  for(byteCnt = charCnt = 0 ; (http.connected() || rxPos < rxLen) && (totalLen<0 || byteCnt<totalLen) ; )
   {
     if(consumeAbortPending())
     {
@@ -604,9 +608,16 @@ static int eibiDownload(const char *url, bool csv, StationSchedule *entries, siz
       return(-1);
     }
 
-    if(!stream->available()) { delay(1); continue; }
+    if(rxPos >= rxLen)
+    {
+      size_t room = sizeof(rxBuf);
+      if(totalLen >= 0 && room > size_t(totalLen - byteCnt)) room = totalLen - byteCnt;
+      rxLen = stream->read(rxBuf, room);
+      rxPos = 0;
+      if(rxLen <= 0) { rxLen = 0; delay(1); continue; }
+    }
 
-    char c = stream->read();
+    char c = (char)rxBuf[rxPos++];
     byteCnt++;
 
     if(c != '\n' && charCnt < (int)sizeof(charBuf) - 1) { charBuf[charCnt++] = c; continue; }
