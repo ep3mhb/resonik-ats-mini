@@ -23,6 +23,7 @@ h2 .num { color: var(--blue); margin-left: 2mm; }
 .tag.r6 { background: #6B3FA0; }
 .tag.r7 { background: #B8433A; }
 .tag.r8 { background: #1F6FB2; }
+.tag.r9 { background: #5B6B7A; }
 figure img.web { width: 118mm; border-radius: 2mm; box-shadow: 0 0 0 0.4mm #555; }
 figure img.phone { width: 58mm; border-radius: 3mm; border: 1.5mm solid #111; box-shadow: 0 0 0 0.4mm #555; }
 h2 .tag { font-size: 9pt; padding: 0 2mm; margin-right: 2mm; }
@@ -103,6 +104,7 @@ table.subj td { font-size: 8.6pt; padding: 1.2mm 2mm; width: 25%; }
 .toc small.r6 { color: #6B3FA0; }
 .toc small.r7 { color: #B8433A; }
 .toc small.r8 { color: #1F6FB2; }
+.toc small.r9 { color: #5B6B7A; }
 .small { font-size: 9pt; color: var(--muted); }
 </style>
 </head>
@@ -163,7 +165,7 @@ table.subj td { font-size: 8.6pt; padding: 1.2mm 2mm; width: 25%; }
     <li><span class="n">۳۲</span>سازندگان و مجوز</li>
   </ol>
   <div class="note">این راهنما برای فریم‌ور <bdi>{{VERSION}}</bdi> نوشته شده و با هر نسخه‌ی جدید به‌روز می‌شود. نسخه‌ی تازه همیشه در <bdi>resonik.mikroutik.com</bdi> است. نسخه‌ی فریم‌ور رادیو را در <span class="ui"><bdi>Menu</bdi> ← <bdi>System</bdi> ← <bdi>About</bdi></span> ببینید.</div>
-  <p class="small">بخش‌هایی که با <b style="color:var(--pink)">R2</b> مشخص شده‌اند از نسخه‌ی <bdi>2.45-r2</bdi> ، بخش‌های <b style="color:#108AB1">R3</b> از نسخه‌ی <bdi>2.45-r3</bdi> بخش‌های <b style="color:#C77700">R4</b> از نسخه‌ی <bdi>2.45-r4</bdi> و بخش‌های <b style="color:#0A8F6B">R5</b> از نسخه‌ی <bdi>2.46-r5</bdi> و بخش‌های <b style="color:#6B3FA0">R6</b> از نسخه‌ی <bdi>2.48-r6</bdi> و <b style="color:#B8433A">R7</b> از نسخه‌ی <bdi>2.48-r7</bdi> و <b style="color:#1F6FB2">R8</b> از نسخه‌ی <bdi>2.48-r8</bdi> به بعد در دسترس‌اند. نام گزینه‌های منو به همان شکل انگلیسی که روی صفحه‌ی رادیو دیده می‌شود آمده است.</p>
+  <p class="small">بخش‌هایی که با <b style="color:var(--pink)">R2</b> مشخص شده‌اند از نسخه‌ی <bdi>2.45-r2</bdi> ، بخش‌های <b style="color:#108AB1">R3</b> از نسخه‌ی <bdi>2.45-r3</bdi> بخش‌های <b style="color:#C77700">R4</b> از نسخه‌ی <bdi>2.45-r4</bdi> و بخش‌های <b style="color:#0A8F6B">R5</b> از نسخه‌ی <bdi>2.46-r5</bdi> و بخش‌های <b style="color:#6B3FA0">R6</b> از نسخه‌ی <bdi>2.48-r6</bdi> و <b style="color:#B8433A">R7</b> از نسخه‌ی <bdi>2.48-r7</bdi> و <b style="color:#1F6FB2">R8</b> از نسخه‌ی <bdi>2.48-r8</bdi> و <b style="color:#5B6B7A">R9</b> از نسخه‌ی <bdi>2.48-r9</bdi> به بعد در دسترس‌اند. نام گزینه‌های منو به همان شکل انگلیسی که روی صفحه‌ی رادیو دیده می‌شود آمده است.</p>
 </section>
 
 <!-- 1 -->
@@ -566,18 +568,19 @@ table.subj td { font-size: 8.6pt; padding: 1.2mm 2mm; width: 25%; }
   <table>
     <tr><th style="width:24%"><bdi>Mode</bdi></th><th>کار</th></tr>
     <tr><td><bdi>Off</bdi></td><td><bdi>Wi-Fi</bdi> خاموش (کمترین مصرف باتری)</td></tr>
-    <tr><td><bdi>AP Only</bdi></td><td>رادیو شبکه‌ی خودش را می‌سازد: به شبکه‌ی <bdi>ATS-Mini</bdi> وصل شوید و <bdi>http://10.1.1.1</bdi> را باز کنید</td></tr>
+    <tr><td><bdi>AP Only</bdi></td><td>رادیو شبکه‌ی خودش را می‌سازد: کد <bdi>QR</bdi> روی صفحه را اسکن کنید یا به شبکه‌ی <bdi>ATS-Mini</bdi> وصل شوید و <bdi>http://10.1.1.1</bdi> را باز کنید</td></tr>
     <tr><td><bdi>AP+Connect</bdi></td><td>شبکه‌ی خودش و هم‌زمان اتصال به شبکه‌ی خانه</td></tr>
     <tr><td><bdi>Connect</bdi></td><td>فقط اتصال به شبکه‌ی خانه</td></tr>
-    <tr><td><bdi>Sync Only</bdi></td><td>هنگام روشن شدن وصل می‌شود، ساعت را تنظیم می‌کند و خاموش می‌شود</td></tr>
+    <tr><td><bdi>Sync Only</bdi></td><td>هنگام روشن شدن یا انتخاب وصل می‌شود، ساعت را تنظیم می‌کند و خاموش می‌شود. <bdi>Join a network</bdi> این حالت را نگه می‌دارد</td></tr>
   </table>
   <p><b><bdi>Power</bdi></b>: توان فرستنده‌ی <bdi>Wi-Fi</bdi>، از <bdi>2</bdi> تا <bdi>20&nbsp;dBm</bdi>؛ مقدار اولیه <bdi>17&nbsp;dBm</bdi> است. توان کمتر به بردهایی کمک می‌کند که هنگام ارسال <bdi>Wi-Fi</bdi> ری‌استارت می‌شوند و کمی در مصرف باتری صرفه‌جویی می‌کند، به بهای برد کوتاه‌تر.</p>
   <p><span class="tag r5" style="font-size:8pt;margin-left:2mm">R5</span>همین تنظیم، با همین گام‌ها، در کنترل از مرورگر و در صفحه‌ی <bdi>Config</bdi> وب رادیو هم هست و توان <bdi>Bluetooth LE</bdi> کنار آن است (مقدار اولیه <bdi>0&nbsp;dBm</bdi>؛ روی رادیو: <bdi>System</bdi> ← <bdi>BT Power</bdi>). رادیویی که پیش از <bdi>R5</bdi> روی <bdi>Low</bdi> یا <bdi>Lowest</bdi> بوده، <bdi>13</bdi> یا <bdi>9&nbsp;dBm</bdi> را نگه می‌دارد.</p>
   <h3>اتصال به شبکه‌ی خانه روی خود رادیو</h3>
   <div style="display:flex;gap:5mm;align-items:flex-start;break-inside:avoid">
-    <div style="flex:1"><p style="margin-top:0"><bdi>Join a network</bdi> شبکه‌های اطراف را از قوی به ضعیف نشان می‌دهد. شبکه را انتخاب کنید و رمز را با صفحه‌کلید روی صفحه وارد کنید: با چرخاندن ولوم روی کلیدها حرکت کنید و با کلیک هر حرف را بنویسید. <bdi>aA</bdi> حروف بزرگ (برای یک حرف)، <bdi>#+=</bdi> نشانه‌ها، <bdi>Del</bdi> پاک کردن، و <bdi>Show</bdi> نمایش رمز است. رمز به صورت ستاره نشان داده می‌شود و فقط آخرین حرف دیده می‌شود تا اشتباه تایپی را ببینید. <bdi>OK</bdi> پس از هشت حرف فعال می‌شود. شبکه ذخیره می‌شود و رادیو بلافاصله وصل می‌شود (حالت <bdi>AP+Connect</bdi>) و نشانی <bdi>IP</bdi> را بزرگ نشان می‌دهد.</p>
+    <div style="flex:1"><p style="margin-top:0"><bdi>Join a network</bdi> شبکه‌های اطراف را از قوی به ضعیف نشان می‌دهد. شبکه را انتخاب کنید و رمز را با صفحه‌کلید روی صفحه وارد کنید: با چرخاندن ولوم روی کلیدها حرکت کنید و با کلیک هر حرف را بنویسید. <bdi>aA</bdi> حروف بزرگ (برای یک حرف)، <bdi>#+=</bdi> نشانه‌ها، <bdi>Del</bdi> پاک کردن، و <bdi>Show</bdi> نمایش رمز است. رمز به صورت ستاره نشان داده می‌شود و فقط آخرین حرف دیده می‌شود تا اشتباه تایپی را ببینید. <bdi>OK</bdi> پس از هشت حرف فعال می‌شود. شبکه ذخیره می‌شود و رادیو بلافاصله وصل می‌شود (در حالت <bdi>AP+Connect</bdi>؛ رادیویی که در حالت <bdi>Connect</bdi> یا <bdi>Sync Only</bdi> بوده در همان حالت می‌ماند) و نشانی <bdi>IP</bdi> را بزرگ نشان می‌دهد.</p>
     <p><span class="tag r6" style="font-size:8pt;margin-left:2mm">R6</span>شبکه‌ای که قبلاً روی رادیو ذخیره شده در فهرست با <bdi>Saved</bdi> مشخص است و بدون صفحه‌کلید، با رمز ذخیره‌شده وصل می‌شود. اگر آن رمز دیگر کار نکند، صفحه این را می‌گوید و صفحه‌کلید باز می‌شود.</p>
-    <p><span class="tag r6" style="font-size:8pt;margin-left:2mm">R6</span><b>کد <bdi>QR</bdi>.</b> وقتی رادیو به شبکه وصل می‌شود، کادری نام شبکه، نشانی رادیو و یک کد <bdi>QR</bdi> نشان می‌دهد: دوربین گوشی را رو به آن بگیرید تا کنترل از مرورگر باز شود. کادر پس از ده ثانیه، یا با چرخاندن یا کلیک، بسته می‌شود. این کادر فقط یک بار، پس از روشن کردن رادیو، نشان داده می‌شود؛ در ادامه‌ی کار، ردیف <bdi>QR code</bdi> در صفحه‌ی <bdi>Wi-Fi</bdi> نشانی و کد را دوباره نشان می‌دهد. نشانی وب رادیو اکنون <bdi>ats-mini.local</bdi> است (پیش‌تر <bdi>atsmini.local</bdi>).</p></div>
+    <p><span class="tag r6" style="font-size:8pt;margin-left:2mm">R6</span><b>کد <bdi>QR</bdi>.</b> وقتی رادیو به شبکه وصل می‌شود، کادری نام شبکه، نشانی رادیو و یک کد <bdi>QR</bdi> نشان می‌دهد: دوربین گوشی را رو به آن بگیرید تا کنترل از مرورگر باز شود. هر وقت خواستید، ردیف <bdi>QR code</bdi> در صفحه‌ی <bdi>Wi-Fi</bdi> نشانی و کد را دوباره نشان می‌دهد. نشانی وب رادیو اکنون <bdi>ats-mini.local</bdi> است (پیش‌تر <bdi>atsmini.local</bdi>).</p>
+    <p><span class="tag r9" style="font-size:8pt;margin-left:2mm"><bdi>R9</bdi></span>کادر اکنون از حالت <bdi>Wi-Fi</bdi> پیروی می‌کند. در حالت‌های <bdi>Sync Only</bdi> و <bdi>Off</bdi> نشان داده نمی‌شود. تا وقتی بچرخانید یا کلیک کنید روی صفحه می‌ماند، و هر بار که حالت <bdi>Wi-Fi</bdi> را انتخاب می‌کنید دوباره نشان داده می‌شود، نه فقط هنگام روشن شدن. در حالت <bdi>AP Only</bdi> دو مرحله دارد: نخست یک کد <bdi>QR</bdi> برای پیوستن به شبکه‌ی خود رادیو (<bdi>ATS-Mini</bdi>)، و پس از پیوستن گوشی، نشانی <bdi>10.1.1.1</bdi> و کد <bdi>QR</bdi> دوم که کنترل از مرورگر را باز می‌کند. حالتی که انتخاب می‌کنید همان لحظه ذخیره می‌شود و تغییر آن دیگر به راه‌اندازی مجدد نیاز ندارد. اگر رادیو نتواند وصل شود، پیام <bdi>No WiFi connection</bdi> دلیلش را می‌گوید.</p></div>
     <figure style="margin:0;flex:0 0 66mm"><img class="screen" style="width:60mm" src="img/screen-wifi-keys.png" alt=""><figcaption>صفحه‌کلید روی صفحه برای رمز شبکه</figcaption></figure>
   </div>
   <div class="note">رادیو فقط <bdi>Wi-Fi</bdi> باند <bdi>2.4 GHz</bdi> دارد؛ شبکه‌های <bdi>5 GHz</bdi> در فهرست دیده نمی‌شوند. اگر مودم شما هر دو باند را با یک نام دارد، رادیو به بخش <bdi>2.4 GHz</bdi> وصل می‌شود.</div>

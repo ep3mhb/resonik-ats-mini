@@ -23,6 +23,7 @@ h2 .num { color: var(--blue); margin-right: 3mm; }
 .tag.r6 { background: #6B3FA0; }
 .tag.r7 { background: #B8433A; }
 .tag.r8 { background: #1F6FB2; }
+.tag.r9 { background: #5B6B7A; }
 figure img.web { width: 118mm; border-radius: 2mm; box-shadow: 0 0 0 0.4mm #555; }
 figure img.phone { width: 58mm; border-radius: 3mm; border: 1.5mm solid #111; box-shadow: 0 0 0 0.4mm #555; }
 h2 .tag { font-size: 9pt; padding: 0 2mm; margin-left: 3mm; }
@@ -104,6 +105,7 @@ table.subj td { font-size: 8.6pt; padding: 1.2mm 2mm; width: 25%; }
 .toc small.r6 { color: #6B3FA0; }
 .toc small.r7 { color: #B8433A; }
 .toc small.r8 { color: #1F6FB2; }
+.toc small.r9 { color: #5B6B7A; }
 .small { font-size: 9pt; color: var(--muted); }
 .ui { white-space: normal; }
 </style>
@@ -165,7 +167,7 @@ table.subj td { font-size: 8.6pt; padding: 1.2mm 2mm; width: 25%; }
     <li><span class="n">32</span>Credits and licence</li>
   </ol>
   <div class="note">This manual is written for firmware {{VERSION}} and is updated with every release. The latest version is always at resonik.mikroutik.com. Your radio's firmware version is shown in <span class="ui">Menu → System → About</span>.</div>
-  <p class="small">Sections marked <b style="color:var(--pink)">R2</b> are available from v2.45-r2, <b style="color:#108AB1">R3</b> from v2.45-r3 and <b style="color:#C77700">R4</b> from v2.45-r4, <b style="color:#0A8F6B">R5</b> from v2.46-r5, <b style="color:#6B3FA0">R6</b> from v2.48-r6, <b style="color:#B8433A">R7</b> from v2.48-r7 and <b style="color:#1F6FB2">R8</b> from v2.48-r8. Menu items are written as they appear on the radio's screen.</p>
+  <p class="small">Sections marked <b style="color:var(--pink)">R2</b> are available from v2.45-r2, <b style="color:#108AB1">R3</b> from v2.45-r3 and <b style="color:#C77700">R4</b> from v2.45-r4, <b style="color:#0A8F6B">R5</b> from v2.46-r5, <b style="color:#6B3FA0">R6</b> from v2.48-r6, <b style="color:#B8433A">R7</b> from v2.48-r7 <b style="color:#1F6FB2">R8</b> from v2.48-r8 and <b style="color:#5B6B7A">R9</b> from v2.48-r9. Menu items are written as they appear on the radio's screen.</p>
 </section>
 
 <!-- 1 -->
@@ -184,6 +186,7 @@ table.subj td { font-size: 8.6pt; padding: 1.2mm 2mm; width: 25%; }
     <li>RTTY, NAVTEX, PSK31 and weather fax decoders, decodes in the browser, Band View, Freq Entry and a setup wizard <small>(R5)</small></li>
     <li>Your locator on the radio, On Air from the EiBi schedule, propagation with a Kp forecast, SSTV pictures, FT2, FT8 Hop, a clock that corrects itself for FT8, and a QR code for Web Control <small>(R6)</small></li>
     <li>DSP patch sets with names <small>(R7)</small>; the EiBi page with On Air, the full schedule and a search by station, language, country, frequency, target area and hour, on the radio and in Web Control <small>(R8)</small></li>
+    <li>Wi-Fi: a QR box that follows the mode, a QR code to join the radio's own network in AP Only, and modes that change without a restart <small>(R9)</small></li>
   </ul>
   <p>Bands, modes, memories, RDS, Wi-Fi and Bluetooth work as in the official firmware. The official firmware's full manual: esp32-si4732.github.io/ats-mini/manual.html</p>
 </section>
@@ -571,20 +574,21 @@ table.subj td { font-size: 8.6pt; padding: 1.2mm 2mm; width: 25%; }
   <table>
     <tr><th style="width:24%">Mode</th><th>What it does</th></tr>
     <tr><td>Off</td><td>Wi-Fi off (least battery use)</td></tr>
-    <tr><td>AP Only</td><td>The radio makes its own network: join ATS-Mini and open http://10.1.1.1</td></tr>
+    <tr><td>AP Only</td><td>The radio makes its own network: scan the QR code on its screen, or join ATS-Mini, and open http://10.1.1.1</td></tr>
     <tr><td>AP+Connect</td><td>Its own network, and at the same time connected to your home network</td></tr>
     <tr><td>Connect</td><td>Connected to your home network only</td></tr>
-    <tr><td>Sync Only</td><td>Connects at power-on, sets the clock and switches off</td></tr>
+    <tr><td>Sync Only</td><td>Connects at power-on or when chosen, sets the clock and switches off. Join a network keeps this mode</td></tr>
   </table>
   <p><b>Power</b>: the Wi-Fi transmit power, from 2 to 20 dBm, 17 dBm as delivered. Lower power helps boards that restart when Wi-Fi transmits and saves some battery, at the cost of range.</p>
   <p><span class="tag r5" style="font-size:8pt;margin:0 2mm 0 0">R5</span>The same setting, with the same steps, is in Web Control and on the Config web page, with <b>Bluetooth LE TX Power</b> beside it (0 dBm as delivered; on the radio it is <b>System → BT Power</b>). A radio set to Low or Lowest before R5 keeps 13 or 9 dBm.</p>
   <h3>Joining your home network on the radio</h3>
   <div style="display:flex;gap:5mm;align-items:flex-start;break-inside:avoid">
-    <div style="flex:1"><p style="margin-top:0"><b>Join a network</b> lists the networks around you, strongest first. Choose one and type the password on the on-screen keyboard: turn the knob to move over the keys and click to type each character. <b>aA</b> gives capitals (for one letter), <b>#+=</b> symbols, <b>Del</b> deletes, and <b>Show</b> shows the password. The password is shown as stars with only the last character visible, so you can spot typing mistakes. <b>OK</b> lights up after eight characters. The network is saved, the radio connects at once (AP+Connect mode) and shows its IP address in large type.</p>
+    <div style="flex:1"><p style="margin-top:0"><b>Join a network</b> lists the networks around you, strongest first. Choose one and type the password on the on-screen keyboard: turn the knob to move over the keys and click to type each character. <b>aA</b> gives capitals (for one letter), <b>#+=</b> symbols, <b>Del</b> deletes, and <b>Show</b> shows the password. The password is shown as stars with only the last character visible, so you can spot typing mistakes. <b>OK</b> lights up after eight characters. The network is saved, the radio connects at once (in AP+Connect mode; a radio that was in Connect or Sync Only stays in that mode) and shows its IP address in large type.</p>
     <p><span class="tag r6" style="font-size:8pt;margin:0 2mm 0 0">R6</span>A network already saved on the radio is marked <b>Saved</b> in the list and connects with its saved password, without the keyboard. If that password no longer works, the page says so and the keyboard opens.</p></div>
     <figure style="margin:0;flex:0 0 66mm"><img class="screen" style="width:60mm" src="../manual-fa/img/screen-wifi-keys.png" alt=""><figcaption>The on-screen keyboard for the password</figcaption></figure>
   </div>
-  <p><span class="tag r6" style="font-size:8pt;margin:0 2mm 0 0">R6</span><b>QR code.</b> When the radio joins a network, a box shows the network, the radio's address and a QR code: point a phone's camera at it to open Web Control. The box closes after ten seconds, or with a turn or click. It appears only once, after the radio is switched on; later in the session, open <b>QR code</b> on the Wi-Fi page to see the address and the code again. The Wi-Fi page also shows the code after joining a network.</p>
+  <p><span class="tag r6" style="font-size:8pt;margin:0 2mm 0 0">R6</span><b>QR code.</b> When the radio joins a network, a box shows the network, the radio's address and a QR code: point a phone's camera at it to open Web Control. Open <b>QR code</b> on the Wi-Fi page at any time to see the address and the code again. The Wi-Fi page also shows the code after joining a network.</p>
+  <p><span class="tag r9" style="font-size:8pt;margin:0 2mm 0 0">R9</span>The box now follows the mode. It is not shown in Sync Only or Off. It stays until you turn or click, and it shows again each time you choose a Wi-Fi mode, not only at power-on. In <b>AP Only</b> it has two steps: first a QR code that joins the radio's own network (<b>ATS-Mini</b>), then, when the phone has joined, the address <b>10.1.1.1</b> and a second QR code that opens Web Control. The mode you choose is saved at once, and changing it no longer needs a restart. If the radio cannot connect, <b>No WiFi connection</b> says why.</p>
   <div class="note">The radio has 2.4 GHz Wi-Fi only; 5 GHz networks are not listed. If your router uses one name for both bands, the radio connects on 2.4 GHz.</div>
   <p>The <b>radio's web pages</b> (dark theme) hold the settings, memories, updates and the signal log. Networks can still be saved from their Wi-Fi page too. At <b>http://&lt;IP&gt;/update</b> a version's …-ota.bin file can be installed directly.</p>
   <p><span class="tag r5" style="font-size:8pt;margin:0 2mm 0 0">R5</span>Every page, Web Control included, has the same top: the RESONIK bar with the firmware version, and under it the row of pages, <b>Status</b>, <b>Control</b>, <b>Memory</b>, <b>Config</b>, <b>Wi-Fi</b>, <b>Update</b>, <b>Patches</b> and <b>Log</b>, with the page you are on in blue. At the bottom of every page are links to resonik.mikroutik.com, this manual and GitHub.</p>

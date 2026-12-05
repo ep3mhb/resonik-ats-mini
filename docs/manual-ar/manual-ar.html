@@ -33,6 +33,7 @@ h2 .num { color: var(--blue); margin-left: 3mm; }
 .tag.r6 { background: #6B3FA0; }
 .tag.r7 { background: #B8433A; }
 .tag.r8 { background: #1F6FB2; }
+.tag.r9 { background: #5B6B7A; }
 figure img.web { width: 118mm; border-radius: 2mm; box-shadow: 0 0 0 0.4mm #555; }
 figure img.phone { width: 58mm; border-radius: 3mm; border: 1.5mm solid #111; box-shadow: 0 0 0 0.4mm #555; }
 h2 .tag { font-size: 9pt; padding: 0 2mm; margin-right: 3mm; }
@@ -115,6 +116,7 @@ table.subj td { font-size: 8.6pt; padding: 1.2mm 2mm; width: 25%; }
 .toc small.r6 { color: #6B3FA0; }
 .toc small.r7 { color: #B8433A; }
 .toc small.r8 { color: #1F6FB2; }
+.toc small.r9 { color: #5B6B7A; }
 .small { font-size: 9pt; color: var(--muted); }
 .ui { white-space: normal; }
 </style>
@@ -176,7 +178,7 @@ table.subj td { font-size: 8.6pt; padding: 1.2mm 2mm; width: 25%; }
     <li><span class="n">32</span>المساهمون والترخيص</li>
   </ol>
   <div class="note">كُتب هذا الدليل للبرنامج الثابت <bdi>{{VERSION}}</bdi> ويُحدَّث مع كل إصدار. أحدث نسخة منه موجودة دائمًا في <bdi>resonik.mikroutik.com</bdi>. يظهر إصدار البرنامج الثابت في راديوك في <span class="ui"><bdi>Menu</bdi> ← <bdi>System</bdi> ← <bdi>About</bdi></span>.</div>
-  <p class="small">الأقسام المعلّمة بـ <b style="color:var(--pink)">R2</b> متاحة منذ <bdi>v2.45-r2</bdi>، و<b style="color:#108AB1">R3</b> منذ <bdi>v2.45-r3</bdi>، و<b style="color:#C77700">R4</b> منذ <bdi>v2.45-r4</bdi>، و<b style="color:#0A8F6B">R5</b> منذ <bdi>v2.46-r5</bdi>، و<b style="color:#6B3FA0">R6</b> منذ <bdi>v2.48-r6</bdi>، و<b style="color:#B8433A">R7</b> منذ <bdi>v2.48-r7</bdi>، و<b style="color:#1F6FB2">R8</b> منذ <bdi>v2.48-r8</bdi>. تُكتب بنود القائمة كما تظهر على شاشة الراديو.</p>
+  <p class="small">الأقسام المعلّمة بـ <b style="color:var(--pink)">R2</b> متاحة منذ <bdi>v2.45-r2</bdi>، و<b style="color:#108AB1">R3</b> منذ <bdi>v2.45-r3</bdi>، و<b style="color:#C77700">R4</b> منذ <bdi>v2.45-r4</bdi>، و<b style="color:#0A8F6B">R5</b> منذ <bdi>v2.46-r5</bdi>، و<b style="color:#6B3FA0">R6</b> منذ <bdi>v2.48-r6</bdi>، و<b style="color:#B8433A">R7</b> منذ <bdi>v2.48-r7</bdi>، و<b style="color:#1F6FB2">R8</b> منذ <bdi>v2.48-r8</bdi>، و<b style="color:#5B6B7A">R9</b> منذ <bdi>v2.48-r9</bdi>. تُكتب بنود القائمة كما تظهر على شاشة الراديو.</p>
 </section>
 
 <!-- 1 -->
@@ -578,18 +580,19 @@ table.subj td { font-size: 8.6pt; padding: 1.2mm 2mm; width: 25%; }
   <table>
     <tr><th style="width:24%"><bdi>Mode</bdi></th><th>ما يفعله</th></tr>
     <tr><td><bdi>Off</bdi></td><td><bdi>Wi-Fi</bdi> مطفأ (أقل استهلاك للبطارية)</td></tr>
-    <tr><td><bdi>AP Only</bdi></td><td>ينشئ الراديو شبكته الخاصة: انضمّ إلى <bdi>ATS-Mini</bdi> وافتح <bdi>http://10.1.1.1</bdi></td></tr>
+    <tr><td><bdi>AP Only</bdi></td><td>ينشئ الراديو شبكته الخاصة: امسح رمز <bdi>QR</bdi> على شاشته أو انضمّ إلى <bdi>ATS-Mini</bdi> وافتح <bdi>http://10.1.1.1</bdi></td></tr>
     <tr><td><bdi>AP+Connect</bdi></td><td>شبكته الخاصة، ومتصل في الوقت نفسه بشبكتك المنزلية</td></tr>
     <tr><td><bdi>Connect</bdi></td><td>متصل بشبكتك المنزلية فقط</td></tr>
-    <tr><td><bdi>Sync Only</bdi></td><td>يتصل عند التشغيل، ويضبط الساعة، ثم يُطفأ</td></tr>
+    <tr><td><bdi>Sync Only</bdi></td><td>يتصل عند التشغيل أو عند اختياره، ويضبط الساعة، ثم يُطفأ. ويُبقي <bdi>Join a network</bdi> هذا النمط</td></tr>
   </table>
   <p><b><bdi>Power</bdi></b>: قدرة إرسال <bdi>Wi-Fi</bdi>، من <bdi>2</bdi> إلى <bdi>20&nbsp;dBm</bdi>، و<bdi>17&nbsp;dBm</bdi> عند التسليم. القدرة الأقل تساعد اللوحات التي تعيد التشغيل حين يرسل <bdi>Wi-Fi</bdi> وتوفّر بعض البطارية، على حساب المدى.</p>
   <p><span class="tag r5" style="font-size:8pt;margin:0 0 0 2mm">R5</span>الإعداد نفسه، بالخطوات نفسها، موجود في التحكم عبر المتصفح وفي صفحة الويب <bdi>Config</bdi>، وبجانبه <b><bdi>Bluetooth LE TX Power</bdi></b> (<bdi>0&nbsp;dBm</bdi> عند التسليم؛ وعلى الراديو هو <b><bdi>System</bdi> ← <bdi>BT Power</bdi></b>). والراديو الذي كان مضبوطًا على <bdi>Low</bdi> أو <bdi>Lowest</bdi> قبل <bdi>R5</bdi> يحتفظ بـ <bdi>13</bdi> أو <bdi>9&nbsp;dBm</bdi>.</p>
   <h3>الانضمام إلى شبكتك المنزلية من الراديو</h3>
   <div style="display:flex;gap:5mm;align-items:flex-start;break-inside:avoid">
-    <div style="flex:1"><p style="margin-top:0">يسرد <b><bdi>Join a network</bdi></b> الشبكات من حولك، الأقوى أولًا. اختر واحدة واكتب كلمة المرور على لوحة المفاتيح على الشاشة: أدِر المقبض للتنقّل فوق المفاتيح وانقر لكتابة كل حرف. يعطي <b><bdi>aA</bdi></b> الحروف الكبيرة (لحرف واحد)، و<b><bdi>#+=</bdi></b> الرموز، و<b><bdi>Del</bdi></b> يحذف، و<b><bdi>Show</bdi></b> يُظهر كلمة المرور. تظهر كلمة المرور نجومًا ولا يظهر منها إلا الحرف الأخير، كي تلاحظ أخطاء الكتابة. ويضيء <b><bdi>OK</bdi></b> بعد ثمانية أحرف. تُحفظ الشبكة، ويتصل الراديو فورًا (نمط <bdi>AP+Connect</bdi>) ويعرض عنوان <bdi>IP</bdi> الخاص به بخط كبير.</p>
+    <div style="flex:1"><p style="margin-top:0">يسرد <b><bdi>Join a network</bdi></b> الشبكات من حولك، الأقوى أولًا. اختر واحدة واكتب كلمة المرور على لوحة المفاتيح على الشاشة: أدِر المقبض للتنقّل فوق المفاتيح وانقر لكتابة كل حرف. يعطي <b><bdi>aA</bdi></b> الحروف الكبيرة (لحرف واحد)، و<b><bdi>#+=</bdi></b> الرموز، و<b><bdi>Del</bdi></b> يحذف، و<b><bdi>Show</bdi></b> يُظهر كلمة المرور. تظهر كلمة المرور نجومًا ولا يظهر منها إلا الحرف الأخير، كي تلاحظ أخطاء الكتابة. ويضيء <b><bdi>OK</bdi></b> بعد ثمانية أحرف. تُحفظ الشبكة، ويتصل الراديو فورًا (بنمط <bdi>AP+Connect</bdi>؛ والراديو الذي كان في <bdi>Connect</bdi> أو <bdi>Sync Only</bdi> يبقى في نمطه) ويعرض عنوان <bdi>IP</bdi> الخاص به بخط كبير.</p>
     <p><span class="tag r6" style="font-size:8pt;margin:0 0 0 2mm">R6</span>الشبكة المحفوظة على الراديو تُعلَّم بـ <bdi>Saved</bdi> في القائمة وتتصل بكلمة مرورها المحفوظة، دون لوحة المفاتيح. وإن لم تعد كلمة المرور تعمل، تقول الصفحة ذلك وتُفتح لوحة المفاتيح.</p>
-    <p><span class="tag r6" style="font-size:8pt;margin:0 0 0 2mm">R6</span><b>رمز <bdi>QR</bdi>.</b> حين ينضمّ الراديو إلى شبكة، يُظهر مربعٌ اسمَ الشبكة وعنوانَ الراديو ورمز <bdi>QR</bdi>: وجّه كاميرا الهاتف إليه لفتح التحكم عبر المتصفح. يُغلق المربع بعد عشر ثوانٍ، أو بالتدوير أو النقر. ولا يظهر إلا مرة واحدة، بعد تشغيل الراديو؛ وبعدها يعرض السطر <b><bdi>QR code</bdi></b> في صفحة <bdi>Wi-Fi</bdi> العنوان والرمز من جديد. وعنوان الويب الآن <bdi>ats-mini.local</bdi> (كان <bdi>atsmini.local</bdi>).</p></div>
+    <p><span class="tag r6" style="font-size:8pt;margin:0 0 0 2mm">R6</span><b>رمز <bdi>QR</bdi>.</b> حين ينضمّ الراديو إلى شبكة، يُظهر مربعٌ اسمَ الشبكة وعنوانَ الراديو ورمز <bdi>QR</bdi>: وجّه كاميرا الهاتف إليه لفتح التحكم عبر المتصفح. ويعرض السطر <b><bdi>QR code</bdi></b> في صفحة <bdi>Wi-Fi</bdi> العنوان والرمز من جديد. وعنوان الويب الآن <bdi>ats-mini.local</bdi> (كان <bdi>atsmini.local</bdi>).</p>
+    <p><span class="tag r9" style="font-size:8pt;margin:0 0 0 2mm"><bdi>R9</bdi></span>صار المربع يتبع نمط <bdi>Wi-Fi</bdi>. لا يظهر في <bdi>Sync Only</bdi> ولا في <bdi>Off</bdi>. ويبقى على الشاشة حتى تدير أو تنقر، ويظهر من جديد كلما اخترتَ نمط <bdi>Wi-Fi</bdi>، لا عند التشغيل فقط. وفي <bdi>AP Only</bdi> له خطوتان: أولًا رمز <bdi>QR</bdi> للانضمام إلى شبكة الراديو نفسه (<bdi>ATS-Mini</bdi>)، ثم، بعد انضمام الهاتف، العنوان <bdi>10.1.1.1</bdi> ورمز <bdi>QR</bdi> ثانٍ يفتح التحكم عبر المتصفح. ويُحفظ النمط الذي تختاره فورًا، ولم يعد تغييره يحتاج إلى إعادة تشغيل. وإذا تعذّر اتصال الراديو فإن الرسالة <bdi>No WiFi connection</bdi> تذكر السبب.</p></div>
     <figure style="margin:0;flex:0 0 66mm"><img class="screen" style="width:60mm" src="../manual-fa/img/screen-wifi-keys.png" alt=""><figcaption>لوحة المفاتيح على الشاشة لكلمة المرور</figcaption></figure>
   </div>
   <div class="note">في الراديو <bdi>Wi-Fi</bdi> بتردد <bdi>2.4&nbsp;GHz</bdi> فقط؛ ولا تظهر شبكات <bdi>5&nbsp;GHz</bdi>. وإن كان جهاز التوجيه (الراوتر) يستعمل اسمًا واحدًا للنطاقين، يتصل الراديو على <bdi>2.4&nbsp;GHz</bdi>.</div>
