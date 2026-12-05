@@ -394,30 +394,31 @@ bool loadDSPPatch(uint8_t bandwidth, bool draw)
     }
   }
 
+  bool loaded = true;
   if(mode == PATCH_SSB)
   {
     // R7: the set's own name, so the user sees which patch is loading
     if(draw) drawMessage((String("Loading ") + patchSetName(content? slot : 0)).c_str());
-    // Upstream 2.49: faster load (1 MHz I2C, CTS polling) that reports failure
-    if(!rx.loadSSBPatch(content? content : ssb_patch_content, content? size : sizeof(ssb_patch_content), bandwidth))
-    {
-      free(content);
-      loadedSlot = loadedMode = 255;
-      statusShow("SSB patch failed", "Reselect band");
-      return false;
-    }
+    // Upstream 2.49/2.50: faster load (1 MHz I2C, CTS polling) that reports failure
+    loaded = rx.loadSSBPatch(content? content : ssb_patch_content, content? size : sizeof(ssb_patch_content), bandwidth);
   }
   else if(content)
   {
     if(draw) drawMessage((String("Loading ") + patchSetName(slot)).c_str());
-    rx.loadAMPatch(content, size);
+    loaded = rx.loadAMPatch(content, size);
   }
   else if(mode == PATCH_AM && loadedMode == PATCH_AM && loadedSlot != 0 && loadedSlot != 255)
   {
     // setAM() does not power-cycle when already in AM.
-    rx.loadAMPatch(nullptr, 0);
+    loaded = rx.loadAMPatch(nullptr, 0);
   }
   free(content);
+  if(!loaded)
+  {
+    loadedSlot = loadedMode = 255;
+    statusShow(mode == PATCH_SSB? "SSB patch failed" : "AM patch failed", "Reselect band");
+    return false;
+  }
   loadedSlot = slot;
   loadedMode = mode;
   return true;
