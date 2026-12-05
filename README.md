@@ -15,13 +15,24 @@ adding features for shortwave listeners and radio amateurs.
 > **Based on ats-mini 2.48.** The "commits behind" count that GitHub shows above comes from upstream's history rewrite,
 > not from missing changes: the ats-mini 2.47 and 2.48 changes are in RESONIK.
 
-> **Latest release: [v2.48-r8](https://github.com/ep3mhb/resonik-ats-mini/releases/latest)** (R8, 4 December 2026).
+> **Latest release: [v2.48-r9](https://github.com/ep3mhb/resonik-ats-mini/releases/latest)** (R9, 5 December 2026).
 
 Website, browser installer and manual: **<https://resonik.mikroutik.com>**
 
 What has been released and what comes next: [roadmap (PDF)](website/resonik-roadmap.pdf) · [نقشه‌ی راه فارسی (PDF)](website/resonik-roadmap-fa.pdf) · [خارطة الطريق بالعربية (PDF)](website/resonik-roadmap-ar.pdf), source in `docs/roadmap/`.
 
-## What v2.48-r8 adds
+## What v2.48-r9 adds
+
+- **Wi-Fi QR box follows the mode:** never in Sync Only or Off, stays until you turn or click, shows again each time you
+  choose a mode
+- **AP Only QR codes:** one to join the radio's own network, then one that opens Web Control
+- **Join a network keeps Sync Only** (sets the clock, then Wi-Fi goes off)
+- **Fixed:** the Wi-Fi mode is saved at once (Off no longer comes back as Connect after a quick restart); changing the
+  mode no longer needs a restart; "No WiFi connection" says why; "Time sync failed" on a second sync
+  ([#9](https://github.com/ep3mhb/resonik-ats-mini/issues/9))
+- Manuals (English, Persian, Arabic): the Wi-Fi chapter updated
+
+## Also included (from v2.48-r8)
 
 - **EiBi page on the radio** (Menu → Ham & SWL → EiBi): **On Air** now, the **Full schedule** of the season, and
   **Search** by station, language, country, frequency, target area and hour
@@ -132,7 +143,7 @@ The `lilygo-t-embed` variant is only for the LILYGO T-Embed SI4732.
 - **In the browser:** <https://resonik.mikroutik.com>, Install button (Chrome or Edge on a computer).
 - **From a RESONIK version:** Menu → System → Update FW (on r1: Settings → Update FW).
 - **From the official ats-mini firmware:** by USB, once; after that, Settings → Update FW works.
-- **By USB:** download `resonik-ats-mini-v2.48-r8-ospi.zip` (or `-qspi`) from the release, unzip, and flash with
+- **By USB:** download `resonik-ats-mini-v2.48-r9-ospi.zip` (or `-qspi`) from the release, unzip, and flash with
   esptool-js / esptool as described in the upstream [flashing guide](https://esp32-si4732.github.io/ats-mini/flash.html):
   `ats-mini.ino.bootloader.bin` at 0x0, `ats-mini.ino.partitions.bin` at 0x8000, `boot_app0.bin` at 0xe000 and
   `ats-mini.ino.bin` at 0x10000. Your settings are kept.

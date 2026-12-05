@@ -4,6 +4,30 @@ RESONIK edition: <https://resonik.mikroutik.com> · Upstream user manual: <https
 
 <!-- towncrier release notes start -->
 
+## 2.48-r9 (2026-12-05)
+
+RESONIK edition, R9: a Wi-Fi release. The QR box now follows the Wi-Fi mode, AP Only has a QR code that joins the radio's own network, and changing the Wi-Fi mode works without a restart. Fixes GitHub #9. Update over Wi-Fi: Menu → System → Update FW, or the Install button on https://resonik.mikroutik.com. Settings and memories are kept.
+
+
+### Added
+
+- **QR code to join the radio's own network** (AP Only; the idea came from [#9](https://github.com/ep3mhb/resonik-ats-mini/issues/9)): the box first shows a QR code that joins the radio's network (ATS-Mini); when the phone has joined, it shows the address (10.1.1.1) and a second QR code that opens Web Control.
+
+
+### Changed
+
+- **The QR box follows the Wi-Fi mode**: it is not shown in Sync Only or Off, it stays until you turn or click (it no longer closes by itself after ten seconds), and it shows again each time you choose a Wi-Fi mode, not only at power-on.
+- **Join a network keeps Sync Only**: joining a network in Sync Only saves it, sets the clock and switches Wi-Fi off, as the mode says (it used to change the mode to AP+Connect).
+- **"No WiFi connection" now says why**: "Wi-Fi scan did not work", "Saved network not found" or "Saved network did not answer".
+
+
+### Fixed
+
+- **The Wi-Fi mode is saved at once**: it used to be saved about ten seconds after you chose it, so switching the radio off in that time brought back the old mode (Off came back as Connect).
+- **Changing the Wi-Fi mode sometimes needed a restart**: AP Only → Connect did not connect, and Sync Only → Connect or Sync Only → AP Only showed no QR box. The radio now stops Wi-Fi cleanly and waits for it to start before the next mode.
+- **"Time sync failed"** on a second time sync from the web when the clock was already right.
+
+
 ## 2.48-r8 (2026-12-04)
 
 RESONIK edition, R8: a new EiBi page on the radio and in Web Control, with the stations on air now, the whole season's schedule, and a search by station, language, country, frequency, target area and hour. Fixes GitHub #7 and #8. Update over Wi-Fi: Menu → System → Update FW, or the Install button on https://resonik.mikroutik.com. Settings, memories and the loaded EiBi schedule are kept.
