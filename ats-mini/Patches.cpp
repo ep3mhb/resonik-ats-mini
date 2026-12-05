@@ -360,17 +360,18 @@ bool dspCustomSsbPatch()
   return(loadedMode == PATCH_SSB && loadedSlot && loadedSlot <= PATCH_SET_COUNT);
 }
 
-void loadDSPPatch(uint8_t bandwidth, bool draw)
+// Upstream 2.49: false when the SSB patch did not load (selectBand stops)
+bool loadDSPPatch(uint8_t bandwidth, bool draw)
 {
   if(currentMode == FM)
   {
     // The normal FM power-up discards any AM/SSB patch.
     loadedSlot = loadedMode = 255;
-    return;
+    return true;
   }
   uint8_t mode = isSSB()? PATCH_SSB : PATCH_AM;
   uint8_t slot = dspWantedSlot(mode);
-  if(mode == loadedMode && slot == loadedSlot) return;
+  if(mode == loadedMode && slot == loadedSlot) return true;
 
   uint8_t *content = nullptr;
   size_t size = 0;
@@ -397,7 +398,14 @@ void loadDSPPatch(uint8_t bandwidth, bool draw)
   {
     // R7: the set's own name, so the user sees which patch is loading
     if(draw) drawMessage((String("Loading ") + patchSetName(content? slot : 0)).c_str());
-    rx.loadPatch(content? content : ssb_patch_content, content? size : sizeof(ssb_patch_content), bandwidth);
+    // Upstream 2.49: faster load (1 MHz I2C, CTS polling) that reports failure
+    if(!rx.loadSSBPatch(content? content : ssb_patch_content, content? size : sizeof(ssb_patch_content), bandwidth))
+    {
+      free(content);
+      loadedSlot = loadedMode = 255;
+      statusShow("SSB patch failed", "Reselect band");
+      return false;
+    }
   }
   else if(content)
   {
@@ -412,4 +420,5 @@ void loadDSPPatch(uint8_t bandwidth, bool draw)
   free(content);
   loadedSlot = slot;
   loadedMode = mode;
+  return true;
 }
