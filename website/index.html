@@ -37,10 +37,10 @@
 <body>
   <header class="bar">
     <div class="wrap bar-in">
-      <a class="logo" href="./" aria-label="RESONIK home">
+      <div class="logo-wrap"><a class="logo" href="./" aria-label="RESONIK home">
         <svg class="sym" viewBox="0 0 80 66" aria-hidden="true"><use href="#sym"/></svg>
         <span class="word">RESONIK</span>
-      </a>
+      </a><a class="by" href="https://www.mikroutik.com/">by mikroutik.com</a></div>
       <nav aria-label="Sections">
         <a href="#install">Install</a>
         <a href="#features">Features</a>
@@ -112,6 +112,7 @@
         </div>
         <p class="stats" style="display:flex;flex-wrap:wrap;gap:0.4rem"><a href="https://github.com/ep3mhb/resonik-ats-mini/releases" rel="noopener"><img src="https://img.shields.io/github/downloads/ep3mhb/resonik-ats-mini/total?label=GitHub%20downloads&amp;color=108AB1" height="20" alt="GitHub downloads"></a> <img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fresonik.mikroutik.com%2Fapi%2Fbadge%3Ftype%3Dweb" height="20" alt="Web installs"> <img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fresonik.mikroutik.com%2Fapi%2Fbadge%3Ftype%3Dtotal" height="20" alt="Total downloads"></p>
 
+        <div class="after"><i class="dot" aria-hidden="true"></i><p><b>While the radio restarts:</b> learn Morse code by ear with the <a href="https://cw.mikroutik.com/">RESONIK CW Trainer</a>, or read the free guides and build manuals at <a href="https://www.mikroutik.com/">mikroutik.com</a>. Same maker, same promise: free, no account, no trackers.</p></div>
         <details class="more">
           <summary>Before you start, and other ways to install</summary>
           <ul>
@@ -179,6 +180,7 @@
           <li>در بخش <a href="#install">Install</a> دکمهٔ مربوط را بزنید و درگاه رادیو را انتخاب کنید. گزینهٔ <bdi>Erase device</bdi> را <b>علامت نزنید</b> تا تنظیمات و حافظه‌ها حفظ شوند، سپس <bdi>Install</bdi> را بزنید.</li>
         </ol>
         <p><a class="btn primary" href="manual/fa/">راهنمای کاربری فارسی (صفحه‌ی وب)</a> <a class="btn" href="manual/resonik-manual-fa.pdf">دانلود <bdi>PDF</bdi></a> <a class="btn" href="resonik-roadmap-fa.pdf">نقشه‌ی راه نسخه‌ها <bdi>(PDF)</bdi></a> <a class="btn" href="https://youtu.be/7ISozH1jNms" target="_blank" rel="noopener"><img class="yt" src="img/yt_icon_red_digital.png" width="29" height="20" alt="" aria-hidden="true">ویدیو — <bdi>YouTube</bdi></a> <a class="btn" href="https://youtube.com/shorts/RJ3ycsdjRcE" target="_blank" rel="noopener"><img class="yt" src="img/yt_icon_red_digital.png" width="29" height="20" alt="" aria-hidden="true">ویدیوی کوتاه — <bdi>YouTube</bdi></a></p>
+        <div class="after"><i class="dot" aria-hidden="true"></i><p>ابزارها و راهنماهای رایگان دیگر برای رادیو، به فارسی: آموزش کد مورس با <bdi>RESONIK CW Trainer</bdi>، راهنمای ساخت <bdi>Caspian 4</bdi> و آموزش <bdi>Web SDR</bdi>. <a href="https://www.mikroutik.com/fa/">همه در <bdi>mikroutik.com</bdi></a></p></div>
         <p class="hint">پیش از نصب از رادیو نسخهٔ پشتیبان بگیرید. نسخه‌های بعدی را می‌توان از راه وای‌فای نصب کرد: <span class="ui"><bdi>Menu</bdi> ← <bdi>System</bdi> ← <bdi>Update FW</bdi></span>. در نسخهٔ <bdi>R1</bdi> این گزینه در <span class="ui"><bdi>Settings</bdi> ← <bdi>Update FW</bdi></span> است.</p>
       </div>
     </section>
@@ -196,7 +198,20 @@
           <li><b>اضغط الزر المناسب</b> في قسم <a href="#install">Install</a> أعلاه واختر المنفذ (على <bdi>Mac</bdi>: <bdi><code>usbmodem…</code></bdi>، لا منفذ <bdi>debug</bdi>). وحين يُسأل عن محو الجهاز (<bdi>Erase device</bdi>) <b>اتركه دون علامة</b> فتبقى إعداداتك، ثم <span class="ui"><bdi>Install</bdi></span>. يستغرق ذلك نحو دقيقة.</li>
         </ol>
         <p><a class="btn primary" href="manual/resonik-manual-ar.pdf">تنزيل دليل المستخدم بالعربية <bdi>(PDF)</bdi></a> <a class="btn" href="resonik-roadmap-ar.pdf">خارطة الطريق <bdi>(PDF)</bdi></a> <a class="btn" href="https://youtu.be/7ISozH1jNms" target="_blank" rel="noopener"><img class="yt" src="img/yt_icon_red_digital.png" width="29" height="20" alt="" aria-hidden="true">فيديو — <bdi>YouTube</bdi></a> <a class="btn" href="https://youtube.com/shorts/RJ3ycsdjRcE" target="_blank" rel="noopener"><img class="yt" src="img/yt_icon_red_digital.png" width="29" height="20" alt="" aria-hidden="true">الفيديو القصير — <bdi>YouTube</bdi></a></p>
+        <div class="after"><i class="dot" aria-hidden="true"></i><p>المزيد من الأدوات والأدلة المجانية للراديو بالعربية: تعلّم شفرة مورس مع <bdi>RESONIK CW Trainer</bdi>، ودليل بناء <bdi>Caspian 4</bdi>، وتعلّم <bdi>Web SDR</bdi>. <a href="https://www.mikroutik.com/ar/">كلها على <bdi>mikroutik.com</bdi></a></p></div>
         <p class="hint">انسخ ذاكرة الراديو احتياطيًا قبل التثبيت: النسخة الكاملة تتيح لك العودة إلى ما لديك الآن بالضبط. والإصدارات اللاحقة تُثبَّت عبر <bdi>Wi-Fi</bdi>: <span class="ui"><bdi>Menu</bdi> ← <bdi>System</bdi> ← <bdi>Update FW</bdi></span>؛ وفي <bdi>R1</bdi> هو <span class="ui"><bdi>Settings</bdi> ← <bdi>Update FW</bdi></span>.</p>
+      </div>
+    </section>
+    <section class="more-from" id="more">
+      <div class="wrap">
+        <div class="head"><h2>More from mikroutik.com</h2><p>Same maker · free · English, Persian and Arabic</p></div>
+        <div class="mf-grid">
+          <a class="mf wide" href="https://cw.mikroutik.com/"><img class="radio" src="img/more/cwt.webp" width="640" height="287" alt="" loading="lazy"><span class="tx"><b class="h">RESONIK CW Trainer</b><span class="p">Learn Morse code by ear with the Koch method, then work other learners live on a shared practice band, from your browser.</span><small>Open the trainer →</small></span></a>
+          <a class="mf" href="https://www.mikroutik.com/caspian-4/"><img class="contain" src="img/more/caspian.webp" alt="" loading="lazy"><span class="tx"><b class="h">RESONIK Caspian 4</b><span class="p">Build guide for a four-band HF SSB transceiver by Ali Ghanbari, EP3AG.</span><small>Read the guide → <span>EN · FA · AR</span></small></span></a>
+          <a class="mf" href="https://www.mikroutik.com/websdr/"><img class="contain" src="img/more/websdr.webp" alt="" loading="lazy"><span class="tx"><b class="h">Learn Web SDR</b><span class="p">Listening to the world with web receivers: KiwiSDR, WebSDR, OpenWebRX. No radio needed.</span><small>Start listening → <span>EN · FA · AR · TR</span></small></span></a>
+          <a class="mf" href="https://www.mikroutik.com/#guides"><img class="contain" src="img/more/scope.webp" alt="" loading="lazy"><span class="tx"><b class="h">Guides and manuals</b><span class="p">The oscilloscope at the ham bench and a beginner's guide to amateur radio, with NanoVNA and tinySA guides on the way.</span><small>See all guides →</small></span></a>
+        </div>
+        <p class="mf-all">Everything in one place: <a href="https://www.mikroutik.com/">www.mikroutik.com</a> · <a href="https://www.mikroutik.com/fa/" lang="fa"><bdi>فارسی</bdi></a>&lrm; · <a href="https://www.mikroutik.com/ar/" lang="ar"><bdi>العربية</bdi></a>&lrm;</p>
       </div>
     </section>
   </main>
