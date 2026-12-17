@@ -12,6 +12,7 @@ import tempfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from manual_links import link_contents, pdf_with_outline  # noqa: E402
 from build_manual_fa import EN_MONTHS, ROOT, release_date, version  # noqa: E402
 
 SRC = ROOT / "docs" / "manual-en" / "manual-en.html"
@@ -22,6 +23,7 @@ def main():
     ver = version()
     d = release_date(ver)
     html = SRC.read_text()
+    html = link_contents(html)   # r10 (#16): clickable Contents
     html = html.replace("{{VERSION}}", "v" + ver)
     html = html.replace("{{DATE_EN}}", f"{d.day} {EN_MONTHS[d.month - 1]} {d.year}")
 
@@ -39,7 +41,7 @@ def main():
             page.wait_for_load_state("networkidle")
             page.evaluate("document.fonts.ready")
             out.parent.mkdir(parents=True, exist_ok=True)
-            page.pdf(path=str(out), format="A4", print_background=True, prefer_css_page_size=True,
+            pdf_with_outline(page, path=str(out), format="A4", print_background=True, prefer_css_page_size=True,
                      display_header_footer=True, header_template="<span></span>", footer_template=footer)
             browser.close()
     finally:

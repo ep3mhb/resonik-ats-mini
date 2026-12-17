@@ -288,6 +288,7 @@ using ScanSample = bool (*)(uint32_t freq, uint8_t rssi, uint8_t snr, void *cont
 // False means invalid range, cancellation or tune failure.
 bool scanSweep(uint32_t from, uint32_t to, uint32_t step, ScanSample sample, void *context);
 void scanRun(uint32_t centerFreq, uint32_t step);
+bool scanHasSweep(uint32_t freq, uint32_t step);   // r10 (#13)
 float scanGetRSSI(uint32_t freq);
 // RESONIK R5 (Scan.cpp): step-by-step sweeps for Band View, peaks for Auto-Store
 bool scanAsyncStart(uint32_t centerFreq, uint32_t step, int points = 200);

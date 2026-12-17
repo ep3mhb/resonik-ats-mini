@@ -24,6 +24,7 @@ static uint16_t scanPoints = SCAN_POINTS;   // R5: points of this sweep (Band Vi
 static uint32_t scanStartFreq; // Hz
 static uint32_t scanStep;      // Hz
 static uint16_t scanCount;
+static uint8_t  scanBand = 255;   // r10 (#13): the band the last sweep was made on
 static uint8_t  scanMinRSSI;
 static uint8_t  scanMaxRSSI;
 static uint8_t  scanMinSNR;
@@ -62,6 +63,7 @@ static void scanInit(uint32_t centerFreq, uint32_t step)
   scanMaxSNR  = 0;
   scanStatus  = SCAN_RUN;
   scanTime    = millis();
+  scanBand    = bandIdx;
 
   const Band *band = getCurrentBand();
   int64_t freq = ((int64_t)(centerFreq / scanStep) - scanPoints / 2) * scanStep;
@@ -154,6 +156,16 @@ static bool scanTickTime(bool abortable = true)
 
   // Return current scan status
   return(scanStatus==SCAN_RUN);
+}
+
+// r10 (GitHub #13): true when the last full sweep (from the Scan menu, not
+// Band View's shorter one) was made on this band with this step and covers
+// freq, so the Scan menu can show it again without scanning
+bool scanHasSweep(uint32_t freq, uint32_t step)
+{
+  if(!scanData || scanStatus != SCAN_DONE || scanPoints != SCAN_POINTS) return(false);
+  if(scanBand != bandIdx || step != scanStep || !scanCount) return(false);
+  return(freq >= scanStartFreq && (freq - scanStartFreq) / scanStep < scanCount);
 }
 
 //

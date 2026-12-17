@@ -302,6 +302,7 @@ typedef struct
 static const TileEntry tileTuning[] =
 {
   { TI_BAND, MENU_BAND }, { TI_MODE, MENU_MODE }, { TI_BANDWIDTH, MENU_BW },
+  { TI_MEMORY, MENU_MEMORY },   // r10 (GitHub #12): also here, next to tuning
   { TI_LOCK, TILE_SET | MENU_FREQLOCK },
   { TI_REGION, TILE_SET | MENU_FM_REGION }, { TI_RDS, TILE_SET | MENU_RDS },
   { TI_SCAN, MENU_SCAN }, { TI_SCANNER, MENU_SCANNER }, { TI_SEEK, MENU_SEEK }, { TI_STEP, MENU_STEP }, { TI_VFO, MENU_VFO },
@@ -360,9 +361,11 @@ static const TileCategory tileCategories[] =
 };
 
 // Every menu item except Settings, and every settings item, has a tile
+// (r10: Memory has two, in Tuning and in Memory: TILE_DUPLICATES)
+#define TILE_DUPLICATES 1
 static_assert(ITEM_COUNT(tileTuning) + ITEM_COUNT(tileAudio) + ITEM_COUNT(tileMemory) +
               ITEM_COUNT(tileHam) + ITEM_COUNT(tileDisplay) + ITEM_COUNT(tileSystem) ==
-              ITEM_COUNT(menu) - 1 + ITEM_COUNT(settings), "a tile for every menu item");
+              ITEM_COUNT(menu) - 1 + ITEM_COUNT(settings) + TILE_DUPLICATES, "a tile for every menu item");
 
 //
 // RESONIK R4: the classic menu in the order of the tile groups (GitHub #4).
@@ -383,6 +386,10 @@ static void classicOrderInit()
     for(int i = 0; i < tileCategories[c].count; i++)
     {
       uint8_t id = tileCategories[c].items[i].id;
+      // r10: an item shown in two groups is listed once here
+      bool seen = false;
+      for(int k = 0; k < m && !(id & TILE_SET); k++) seen |= classicMenuOrder[k] == id;
+      if(seen) continue;
       if(id & TILE_SET) { classicSetCat[st] = c; classicSetOrder[st++] = id & ~TILE_SET; }
       else { classicMenuCat[m] = c; classicMenuOrder[m++] = id; }
     }
@@ -1834,6 +1841,28 @@ void doSoftMute(int16_t enc)
   if(enc) prefsRequestSave(SAVE_SETTINGS);
 }
 
+// r10 (GitHub #10): in the Band menu the knob only moves the cursor; the
+// band is tuned on the click (not on every band passed on the way)
+static int8_t bandSel = -1;
+
+static void bandMenuOpen()
+{
+  bandSel = bandIdx;
+  currentCmd = CMD_BAND;
+}
+
+static void bandMenuTurn(int16_t enc)
+{
+  if(bandSel < 0) bandSel = bandIdx;
+  bandSel = wrap_range(bandSel, enc, 0, LAST_ITEM(bands));
+}
+
+static void bandMenuApply()
+{
+  if(bandSel >= 0 && bandSel != bandIdx) doBand(bandSel - bandIdx);
+  bandSel = -1;
+}
+
 void doBand(int16_t enc)
 {
   // Save current band settings
@@ -1960,7 +1989,7 @@ static void clickMenuItem(int cmd, bool shortPress)
     case MENU_MODE:     currentCmd = CMD_MODE;      break;
     case MENU_BW:       currentCmd = CMD_BANDWIDTH; break;
     case MENU_AGC_ATT:  currentCmd = CMD_AGC;       break;
-    case MENU_BAND:     currentCmd = CMD_BAND;      break;
+    case MENU_BAND:     bandMenuOpen();             break;
     case MENU_SETTINGS: currentCmd = CMD_SETTINGS;  break;
     case MENU_BEACONS:  currentCmd = CMD_BEACON;    break;
     case MENU_MEMSCAN:  memScanStart();             break;
@@ -1995,7 +2024,12 @@ static void clickMenuItem(int cmd, bool shortPress)
       // Run a band scan around current frequency with the same
       // step as scale resolution (10kHz for AM, 100kHz for FM)
       currentCmd = CMD_SCAN;
-      clickScan(true);
+      // r10 (GitHub #13): the last scan is kept in RAM; it comes back while
+      // the radio is still inside it. A short press in Scan scans again.
+      if(scanHasSweep(currentFrequency, currentMode == FM ? 100000 : 10000))
+        statusShow("Last scan", "Short press: scan again");
+      else
+        clickScan(true);
       break;
   }
 }
@@ -2118,7 +2152,7 @@ bool doSideBar(uint16_t cmd, int16_t enc, int16_t enca)
     case CMD_BANDWIDTH:  doBandwidth(scrollDirection * enc);break;
     case CMD_VOLUME:     doVolume(enca);break;
     case CMD_SOFTMUTE:   doSoftMute(enc);break;
-    case CMD_BAND:       doBand(scrollDirection * enc);break;
+    case CMD_BAND:       bandMenuTurn(scrollDirection * enc);break;
     case CMD_AVC:        doAvc(enc);break;
     case CMD_FM_REGION:  doFmRegion(scrollDirection * enc);break;
     case CMD_FM_STEREO:  doFmStereo(scrollDirection * enc);break;
@@ -2226,6 +2260,7 @@ bool clickHandler(uint16_t cmd, bool shortPress)
   switch(cmd)
   {
     case CMD_MENU:     clickMenu(menuIdx, shortPress);break;
+    case CMD_BAND:     bandMenuApply(); return(false);   // r10 (#10): tune, then close as before
     case CMD_CWDEC:
       // CW decoder page: R6: click steps through the filters (the note
       // finder then searches the new passband), a short press leaves
@@ -2550,17 +2585,18 @@ static void drawBand(int x, int y, int sx)
   drawCommon(menu[MENU_BAND], x, y, sx, true);
 
   int count = ITEM_COUNT(bands);
+  int at = bandSel >= 0 ? bandSel : bandIdx;   // r10 (#10): the cursor
   for(int i=-2 ; i<3 ; i++)
   {
     if(i==0) {
-      drawZoomedMenu(bands[abs((bandIdx+count+i)%count)].bandName);
+      drawZoomedMenu(bands[abs((at+count+i)%count)].bandName);
       spr.setTextColor(TH.menu_hl_text, TH.menu_hl_bg);
     } else {
       spr.setTextColor(TH.menu_item);
     }
 
     spr.setTextDatum(MC_DATUM);
-    spr.drawString(bands[abs((bandIdx+count+i)%count)].bandName, 40+x+(sx/2), 64+y+(i*16), FONT_SMALL);
+    spr.drawString(bands[abs((at+count+i)%count)].bandName, 40+x+(sx/2), 64+y+(i*16), FONT_SMALL);
   }
 }
 

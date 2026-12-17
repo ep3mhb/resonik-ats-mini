@@ -17,6 +17,9 @@ import tempfile
 from datetime import date
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from manual_links import link_contents, pdf_with_outline  # noqa: E402
+
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "docs" / "manual-fa" / "manual-fa.html"
 FA_DIGITS = str.maketrans("0123456789", "۰۱۲۳۴۵۶۷۸۹")
@@ -65,6 +68,7 @@ def main():
     d = release_date(ver)
     jy, jm, jd = jalali(d)
     html = SRC.read_text()
+    html = link_contents(html)   # r10 (#16): clickable Contents
     # A menu path runs right to left in Persian, each name in its own <bdi>:
     # <bdi>Menu</bdi> ← <bdi>System</bdi>. One left-to-right run "A → B" inside
     # a Persian line reads in the wrong order.
@@ -90,7 +94,7 @@ def main():
             page.wait_for_load_state("networkidle")
             page.evaluate("document.fonts.ready")
             out.parent.mkdir(parents=True, exist_ok=True)
-            page.pdf(path=str(out), format="A4", print_background=True, prefer_css_page_size=True,
+            pdf_with_outline(page, path=str(out), format="A4", print_background=True, prefer_css_page_size=True,
                      display_header_footer=True, header_template="<span></span>", footer_template=footer)
             browser.close()
     finally:
