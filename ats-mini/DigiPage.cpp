@@ -650,7 +650,7 @@ static void goMode(int m, uint32_t hz = 0);
 // (Mohammad, 2 Dec: the radio had no frequency list for the digital modes)
 static const uint32_t presetRtty[] = { 3580000, 3583000, 3586000, 7040000, 7043000, 7046000, 14080000, 14083000, 14086000, 14089000, 14092000, 14095000,
                                        21080000, 21083000, 21086000, 21089000, 28080000, 28083000, 28086000, 28089000 };
-static const uint32_t presetDwd[]  = { 4581500, 7644500, 10099300 };
+static const uint32_t presetDwd[]  = { 4581500, 7644500, 10099300, 11037500, 14465800 };   // r10 (#22): DDH9, DDH8
 static const uint32_t presetPsk[]  = { 3580000, 7040000, 10142000, 14070000, 18100000, 21070000, 24920000, 28120000 };
 static const uint32_t presetFax[]  = { 3853100, 4608100, 7878100, 8038100, 11084600, 13880600 };
 static const uint32_t presetSstv[] = { 14230000, 14233000, 21340000, 28680000 };
