@@ -17,9 +17,9 @@ adding features for shortwave listeners and radio amateurs.
 
 > **Latest release: [v2.48-r9](https://github.com/ep3mhb/resonik-ats-mini/releases/latest)** (R9, 5 December 2026).
 
-Website, browser installer and manual: **<https://resonik.mikroutik.com>**
+Website, browser installer and manual: **<https://resonik.mikroutik.com>** · [فارسی](https://resonik.mikroutik.com/fa/) · [العربية](https://resonik.mikroutik.com/ar/) · [Hardware](https://resonik.mikroutik.com/hardware/)
 
-What has been released and what comes next: [roadmap (PDF)](website/resonik-roadmap.pdf) · [نقشه‌ی راه فارسی (PDF)](website/resonik-roadmap-fa.pdf) · [خارطة الطريق بالعربية (PDF)](website/resonik-roadmap-ar.pdf), source in `docs/roadmap/`.
+What has been released and what comes next: [roadmap (PDF)](https://resonik.mikroutik.com/resonik-roadmap.pdf) · [نقشه‌ی راه فارسی (PDF)](https://resonik.mikroutik.com/resonik-roadmap-fa.pdf) · [خارطة الطريق بالعربية (PDF)](https://resonik.mikroutik.com/resonik-roadmap-ar.pdf), source in `docs/roadmap/`. Ideas for the roadmap are welcome in [Discussions](https://github.com/ep3mhb/resonik-ats-mini/discussions).
 
 ## What v2.48-r9 adds
 
@@ -125,7 +125,7 @@ What has been released and what comes next: [roadmap (PDF)](website/resonik-road
 - Automatic attenuation when strong stations overload the receiver
 - The clock survives switching off: automatic time sync at power-on, with a web-time fallback for networks that block NTP
 
-Coming next: decoding in the browser from the phone's or computer's audio, a full-screen FT8 map on the radio, WSPR and more (see the roadmap).
+Coming next: decoding in the browser from the phone's or computer's audio, a full-screen FT8 map on the radio, WSPR and more (see the [roadmap](https://resonik.mikroutik.com/resonik-roadmap.pdf)).
 
 ## Which file do I need?
 
