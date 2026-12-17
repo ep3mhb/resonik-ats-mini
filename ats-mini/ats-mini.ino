@@ -935,6 +935,12 @@ bool handleRotation(int16_t enc, int16_t accelerated, bool pressed)
         // RESONIK R5: push and turn reads the decoded text back
         changed = digiTurn(enc, true);
         break;
+      case CMD_ONAIR:
+        // RESONIK r10 (GitHub #18): push and turn jumps to the next or
+        // previous MHz in the station lists
+        onAirTurnFast(scrollDirection * enc);
+        changed = true;
+        break;
       case CMD_CWDEC:
         // RESONIK R6: push and turn tunes in 10 Hz steps
         changed = updateFrequency(currentFrequency + (int64_t)enc * 10, true);
@@ -1157,8 +1163,12 @@ void loop()
   // Keep gesture ownership separate: releasing one control must not clear
   // a held gesture on the other, or affect physical long-press handling.
   static bool physicalPushAndRotate = false;
+  // RESONIK r10 (GitHub #20): the release that ends a push-and-turn is not a
+  // click. It was read as one (a short press after 0.5 s), which closed the
+  // CW page right after push-and-turn fine tuning.
+  bool releaseAfterTurn = false;
   if(encCount && button.isPressed) physicalPushAndRotate = true;
-  if(!button.isPressed) physicalPushAndRotate = false;
+  if(!button.isPressed) { releaseAfterTurn = physicalPushAndRotate; physicalPushAndRotate = false; }
 
   // R6: a turn or click closes the "Wi-Fi connected" box first
   if(wifiPopupActive() && currentCmd == CMD_NONE && (encCount || button.wasClicked || button.wasShortPressed))
@@ -1176,7 +1186,7 @@ void loop()
     sleepOn(!sleepOn());
     elapsedSleep = elapsedCommand = millis();
   }
-  else if(!physicalPushAndRotate && (button.wasClicked || button.wasShortPressed))
+  else if(!physicalPushAndRotate && !releaseAfterTurn && (button.wasClicked || button.wasShortPressed))
     { DIAG_T0; needRedraw |= handleClick(button.wasShortPressed); DIAG_T1("click"); }
 
   // Each source executes independently, so simultaneous inputs are not lost.

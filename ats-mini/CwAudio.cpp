@@ -467,6 +467,9 @@ void cwPageOpen()
 {
   currentCmd = CMD_CWDEC;
   netQuickTimeCheck();   // R6: fresh time for the log
+  // r10 (GitHub #17): the decoders' Default patch is chosen before the move
+  // to CW, so only one patch loads (it was the user's set, then Default)
+  patchesDecoderDefault(true, false);
   if(currentMode == FM || currentMode == AM)
   {
     ft8SaveRadio();
@@ -474,6 +477,7 @@ void cwPageOpen()
     cwPageToCw();
     statusShow("CW decoder", "No Morse here: to CW");
   }
+  patchesEnsure();
 }
 
 void cwPageClear()
@@ -503,7 +507,13 @@ bool cwAudioTick()
     // R6: the CW frequency for the next time, and back to where the radio was
     // Only a CW frequency is kept (Mohammad, 2 Dec: 14.074 from FT8 came back)
     if(currentMode == CW && currentFrequency >= 1800000 && currentFrequency <= 30000000) cwPageFreq = currentFrequency;
+    // r10 (GitHub #17): the same on the way back: the patch for where the
+    // radio goes is chosen first, then the radio moves, so one load
+    // (not when another decoder page took over: it chooses the patch)
+    bool other = pageOpen();
+    if(!other) patchesDecoderDefault(false, false);
     if(cwPageMoved) { cwPageMoved = false; ft8RestoreRadio(); }
+    if(!other) { patchesDecoderDefault(cwStripShown(), false); patchesEnsure(); }
   }
   // R6: FM chosen while the page is open (the VHF button in Web Control):
   // the page closes and the radio stays on FM
@@ -532,7 +542,9 @@ bool cwAudioTick()
 
   // R7: the decoders run on the Default DSP patch (an uploaded one such as
   // V2 comes back when they close)
-  patchesDecoderDefault(page || cwStripShown());
+  // r10 (#17): not while the FT8 page is still set up: it chooses the patch
+  // itself when it opens and closes (its tick runs after this one)
+  if(!ft8PageActive()) patchesDecoderDefault(page || cwStripShown());
 
   timedSampling = wifiOn();
   bool need = (page && (!wifiOn() || wifiInUse())) || (cwStripShown() && !wifiOn()) || (webAudio && !page);

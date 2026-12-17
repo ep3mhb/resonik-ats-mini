@@ -25,6 +25,7 @@
 // this radio with ft8_lib (Karlis Goba) and KISS FFT (Mark Borgerding).
 
 #include "Common.h"
+#include "Patches.h"
 #include "Themes.h"
 #include "Utils.h"
 #include "Menu.h"
@@ -409,8 +410,10 @@ static bool start()
   }
   if(!worker) xTaskCreatePinnedToCore(work, "ft8", 12288, nullptr, 1, &worker, 1);
 
+  patchesDecoderDefault(true, false);   // r10 (#17): one patch load, Default
   ft8SaveRadio();
   ft8SelectChannel(channel);
+  patchesEnsure();
   audioForFt8();
 
   cpuSaved = getCpuFrequencyMhz();
@@ -443,16 +446,22 @@ static void stop()
   audioFt8Ring(nullptr, 0);
   if(cpuSaved && cpuSaved < 240) setCpuFrequencyMhz(cpuSaved);
   cpuSaved = 0;
+  // r10 (#17): the patch for where the radio goes back, then one load
+  patchesDecoderDefault(false, false);
   if(stopKeepHere) ft8RestoreRadioKeepHere(); else ft8RestoreRadio();
+  patchesDecoderDefault(cwStripShown(), false);
+  patchesEnsure();
   stopKeepHere = false;
   audioRestore();
 }
 
 int ft8SampleRate() { return(wantRate); }
+bool ft8PageActive() { return(pageActive); }
 
 void ft8PageOpen()
 {
   currentCmd = CMD_FT8;
+  patchesDecoderDefault(true, false);   // r10 (#17): before the move to the FT8 band
 }
 
 // The page goes to another FT8 or FT4 channel
@@ -493,6 +502,7 @@ void ft8WebOpen(int ch)
   if(pageActive) { if(ch != channel) goChannel(ch); return; }
   wantChannel = ch;
   currentCmd = CMD_FT8;
+  patchesDecoderDefault(true, false);   // r10 (#17): before the move to the FT8 band
 }
 
 // Channel the page is decoding, -1 while it is closed

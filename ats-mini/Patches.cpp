@@ -335,13 +335,24 @@ bool dspPatchNeedsLoad(uint8_t mode)
   return !(patchMode == loadedMode && dspWantedSlot(patchMode) == loadedSlot);
 }
 
-void patchesDecoderDefault(bool on)
+// r10 (GitHub #17): reload = false only records the choice, for a page that
+// is about to retune anyway (so one patch loads, not the old one and then
+// Default, or Default and then the user's set on the way back)
+void patchesDecoderDefault(bool on, bool reload)
 {
   if(on == decoderDefault) return;
   decoderDefault = on;
+  if(!reload) return;
   // Only a reload when the chosen set is an uploaded one and the chip is in AM/SSB
   if(!dspPatchesIdx || currentMode == FM) return;
   selectBand(bandIdx);
+}
+
+// r10 (GitHub #17): after a page has retuned, load the patch it needs only
+// if that retune did not already load it (a page opened where it decodes)
+void patchesEnsure()
+{
+  if(currentMode != FM && dspPatchNeedsLoad(currentMode)) selectBand(bandIdx, false);
 }
 
 bool dspCustomSsbPatch()

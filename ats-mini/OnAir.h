@@ -4,6 +4,7 @@
 // RESONIK R8: the EiBi page (OnAir.cpp): On Air, Full schedule, search and settings
 void onAirOpen();
 void onAirTurn(int enc);
+void onAirTurnFast(int enc);
 void onAirClick(bool shortPress);
 bool onAirTick();
 void drawOnAir();

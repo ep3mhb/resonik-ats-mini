@@ -1660,7 +1660,25 @@ static void clickMemory(uint8_t idx, bool shortPress)
   {
     // If clicking on an empty memory slot, save to it
     Memory memory = getMemory(idx);
-    if(!memory.freq) memory = newMemory;
+    if(!memory.freq)
+    {
+      // r10 (GitHub #21): the same frequency and mode are not stored twice;
+      // the list goes to the slot that holds them
+      for(int s = 0; s < getTotalMemories(); s++)
+      {
+        Memory m = getMemory(s);
+        if(m.freq && m.freq == newMemory.freq && m.mode == newMemory.mode)
+        {
+          char line[24];
+          snprintf(line, sizeof(line), "Slot %d", s + 1);
+          statusShow("Already in memory", line);
+          memoryIdx = s;
+          tuneToMemory(&m);
+          return;
+        }
+      }
+      memory = newMemory;
+    }
     // Otherwise, delete memory slot contents
     else memory.freq = 0;
     setMemory(idx, memory);

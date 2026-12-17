@@ -18,6 +18,7 @@
 // decoder finds the tones by itself, so there is nothing to tune.
 //
 #include "Common.h"
+#include "Patches.h"
 #include "Diag.h"
 #include "Themes.h"
 #include "Utils.h"
@@ -477,8 +478,10 @@ static bool start()
   rtty->text.log = navtex->text.log = psk->text.log = &textLog;
   reading = false;
   if(!worker) xTaskCreatePinnedToCore(work, "digi", 16384, nullptr, 1, &worker, 1);
+  patchesDecoderDefault(true, false);   // r10 (#17): one patch load, Default
   ft8SaveRadio();
   tuneForMode(!openAtModeFreq);
+  patchesEnsure();
   openAtModeFreq = false;
   audioOn();
   cpuSaved = getCpuFrequencyMhz();
@@ -505,7 +508,11 @@ static void stop()
   audioFt8Ring(nullptr, 0);
   if(cpuSaved && cpuSaved < 240) setCpuFrequencyMhz(cpuSaved);
   cpuSaved = 0;
+  // r10 (#17): the patch for where the radio goes back, then one load
+  patchesDecoderDefault(false, false);
   if(stopKeepHere) ft8RestoreRadioKeepHere(); else ft8RestoreRadio();
+  patchesDecoderDefault(cwStripShown(), false);
+  patchesEnsure();
   stopKeepHere = false;
   audioOff();
 }

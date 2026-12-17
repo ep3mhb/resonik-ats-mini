@@ -342,6 +342,53 @@ static void choosePick()
   page = OA_SEARCH;
 }
 
+// r10 (GitHub #19): the mode a list click tunes in
+static uint8_t listMode()
+{
+  return((currentMode == USB || currentMode == LSB || currentMode == CW) ? currentMode : AM);
+}
+
+// r10 (GitHub #18): push and turn in a list jumps to the first station of
+// the next (or this, then the previous) MHz; the lists are sorted by kHz
+void onAirTurnFast(int enc)
+{
+  if(page != OA_LIST || !mcount) { onAirTurn(enc); return; }
+  for(; enc > 0; enc--)
+  {
+    if(!sel) { sel = 1; continue; }
+    uint16_t mhz = list[match[sel - 1]].freq / 1000;
+    int s = sel;
+    while(s < mcount && list[match[s]].freq / 1000 == mhz) s++;
+    sel = s < mcount ? s + 1 : 0;   // Past the end: back to the top
+  }
+  for(; enc < 0; enc++)
+  {
+    uint16_t mhz;
+    int s;
+    if(!sel)
+    {
+      // From the Search line up: the start of the last MHz in the list
+      s = mcount;
+      mhz = list[match[s - 1]].freq / 1000;
+      while(s > 1 && list[match[s - 2]].freq / 1000 == mhz) s--;
+      sel = s;
+      continue;
+    }
+    mhz = list[match[sel - 1]].freq / 1000;
+    s = sel;
+    // To the start of this MHz, or of the one before when already there
+    while(s > 1 && list[match[s - 2]].freq / 1000 == mhz) s--;
+    if(s == sel && s > 1)
+    {
+      mhz = list[match[s - 2]].freq / 1000;
+      s--;
+      while(s > 1 && list[match[s - 2]].freq / 1000 == mhz) s--;
+    }
+    else if(s == sel) s = 0;   // At the very top: the Search line
+    sel = s;
+  }
+}
+
 void onAirTurn(int enc)
 {
   if(!enc) return;
@@ -404,7 +451,9 @@ void onAirClick(bool shortPress)
     case OA_LIST:
       if(shortPress) { page = OA_HUB; return; }
       if(!sel) { lookFull = full; searchSel = S_STATION; openSearch(); return; }
-      tuneToFrequency((uint32_t)list[match[sel - 1]].freq * 1000, AM);
+      // r10 (GitHub #19): EiBi has no mode for us, so USB, LSB and CW stay
+      // (utility stations such as Shannon Volmet); AM from AM or FM
+      tuneToFrequency((uint32_t)list[match[sel - 1]].freq * 1000, listMode());
       break;
     case OA_SEARCH:
       if(shortPress) { page = OA_HUB; return; }
@@ -634,7 +683,7 @@ static void drawList()
       continue;
     }
     const StationSchedule &e = list[match[r - 1]];
-    bool tuned = currentFrequency / 1000 == e.freq && currentMode == AM;
+    bool tuned = currentFrequency / 1000 == e.freq && currentMode == listMode();
     int x = 8;
     if(full)
     {

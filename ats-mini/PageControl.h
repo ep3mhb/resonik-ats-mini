@@ -678,7 +678,7 @@ let DL=null,dpWait=0,dpMsg='',dpMsgT=0,dpLast='';
 // Where each Digital mode is heard (the manual's chapter 26); the radio's own
 // first frequency for each mode is the first of its list
 const DFQ={'RTTY':[[14080000,'20M'],[21080000,'15M'],[28080000,'10M'],[7040000,'40M'],[3580000,'80M']],
- 'RTTY DWD':[[10099300,'day'],[7644500,'night'],[4581500,'night']],
+ 'RTTY DWD':[[10099300,'day'],[11037500,'DDH9, day'],[14465800,'DDH8, day'],[7644500,'night'],[4581500,'night']],
  'PSK31':[[14070000,'20M'],[7040000,'40M'],[3580000,'80M'],[10142000,'30M'],[18100000,'17M'],[21070000,'15M'],[24920000,'12M'],[28120000,'10M']],
  'WEFAX':[[8038100,'Northwood'],[4608100,'Northwood, night'],[11084600,'Northwood, 06-20 UTC'],[7878100,'DWD Hamburg'],[3853100,'DWD Hamburg, night'],[13880600,'DWD Hamburg, day']],
  'SSTV':[[14230000,'20 m calling'],[14233000,'20 m'],[21340000,'15 m'],[28680000,'10 m']]};

@@ -8,6 +8,7 @@
 
 bool ft8Tick();                 // From the main loop; true when the screen needs a redraw
 void ft8PageOpen();
+bool ft8PageActive();            // r10: the page is set up (between start and stop)
 void ft8Turn(int16_t enc);      // Knob: next or previous FT8 band
 void ft8Clear();                // Click: clear the list
 void drawFt8Page();
