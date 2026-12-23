@@ -1,0 +1,1 @@
+The CW Decoder page now always listens in CW: opened from LSB or USB it switches to CW on the same frequency and goes back when it closes, and the band plan no longer changes the mode while the page is open.

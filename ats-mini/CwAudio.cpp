@@ -454,12 +454,15 @@ bool cwStripShown()
 // it stayed on 93.4 MHz). There it goes to CW on the frequency it was last
 // used on (at first 14.050 MHz, the 20 m CW segment) with the 0.5k filter,
 // and leaving the page puts the radio back where it was.
+// r10: from LSB or USB it goes to CW on the same frequency, also with the 0.5k
+// filter and back on leaving (Mohammad, 23 Dec: opened on 40 m, it stayed in
+// LSB). Opened in CW, nothing changes.
 static uint32_t cwPageFreq = 14050000;
 static bool cwPageMoved = false;
 
-static void cwPageToCw()
+static void cwPageToCw(uint32_t hz)
 {
-  tuneToFrequency(cwPageFreq, CW);
+  tuneToFrequency(hz, CW);
   setBandwidthHz(500);
 }
 
@@ -470,12 +473,13 @@ void cwPageOpen()
   // r10 (GitHub #17): the decoders' Default patch is chosen before the move
   // to CW, so only one patch loads (it was the user's set, then Default)
   patchesDecoderDefault(true, false);
-  if(currentMode == FM || currentMode == AM)
+  if(currentMode != CW)
   {
+    bool ssb = currentMode == LSB || currentMode == USB;
     ft8SaveRadio();
     cwPageMoved = true;
-    cwPageToCw();
-    statusShow("CW decoder", "No Morse here: to CW");
+    cwPageToCw(ssb ? currentFrequency : cwPageFreq);
+    if(!ssb) statusShow("CW decoder", "No Morse here: to CW");
   }
   patchesEnsure();
 }
