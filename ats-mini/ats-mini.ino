@@ -949,6 +949,11 @@ bool handleRotation(int16_t enc, int16_t accelerated, bool pressed)
         changed = updateFrequency(currentFrequency + (int64_t)enc * 10, true);
         prefsRequestSave(SAVE_CUR_BAND);
         break;
+      case CMD_FT8:
+        // RESONIK r10: push and turn tunes in 1 kHz steps
+        ft8TurnFine(enc);
+        changed = true;
+        break;
     }
   }
   else

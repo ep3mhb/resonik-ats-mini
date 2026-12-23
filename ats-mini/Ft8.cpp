@@ -19,7 +19,8 @@
 // of the band in use (or 40 m) in USB 3.0k, mutes the speaker amplifier (the
 // ADC can be heard on it and FT8 tones are not for listening), sets the line
 // level the ADC needs and runs the CPU at 240 MHz for the decoder. Leaving
-// puts all of it back. The knob steps through the FT8 bands.
+// puts all of it back. The knob steps through the FT8 bands; push and turn
+// moves the dial in 1 kHz steps for stations off the usual frequencies.
 //
 // The approach follows the epiHATR ats-mini fork, which first decoded FT8 on
 // this radio with ft8_lib (Karlis Goba) and KISS FFT (Mark Borgerding).
@@ -467,6 +468,17 @@ void ft8PageOpen()
 // The page goes to another FT8 or FT4 channel
 static void hopReset();
 
+// The list and the waterfall belong to the frequency that was left
+static void restartList()
+{
+  xSemaphoreTake(lock, portMAX_DELAY);
+  wfHead = wfCount = 0;
+  logCount = 0;
+  lastDecoded = -1;
+  xSemaphoreGive(lock);
+  generation++;
+}
+
 static void goChannel(int ch)
 {
   hopReset();
@@ -479,13 +491,7 @@ static void goChannel(int ch)
   // 15 s) are FT4 edges too, but FT4 edges (every 7.5 s) may be half an FT8
   // slot off, so going from FT4 to FT8 looks for them again
   if(slotSync.state == Ft8Sync::LOCKED && wasKind > wantKind) slotSync.state = Ft8Sync::SEARCH;
-  // The list and the waterfall belong to the band that was left
-  xSemaphoreTake(lock, portMAX_DELAY);
-  wfHead = wfCount = 0;
-  logCount = 0;
-  lastDecoded = -1;
-  xSemaphoreGive(lock);
-  generation++;
+  restartList();
 }
 
 void ft8Turn(int16_t enc)
@@ -495,11 +501,23 @@ void ft8Turn(int16_t enc)
   goChannel((channel + (enc > 0 ? 1 : -1) + n) % n);
 }
 
+// r10: push and turn: 1 kHz steps inside the band, in the mode of the channel
+// (Mohammad, 23 Dec: only the fixed frequencies could be decoded). The next
+// plain turn goes on to the next channel.
+void ft8TurnFine(int16_t enc)
+{
+  if(!pageActive || !enc) return;
+  int64_t khz = enc > 0 ? currentFrequency / 1000 : (currentFrequency + 999) / 1000;
+  if(!updateFrequency((khz + enc) * 1000, false)) return;
+  hopReset();
+  restartList();
+}
+
 // RESONIK R5: Web Control starts the page on a channel, or changes channel
 void ft8WebOpen(int ch)
 {
   if(ch < 0 || ch >= ft8ChannelCount()) return;
-  if(pageActive) { if(ch != channel) goChannel(ch); return; }
+  if(pageActive) { if(ch != channel || currentFrequency != ft8ChannelFreq(ch)) goChannel(ch); return; }
   wantChannel = ch;
   currentCmd = CMD_FT8;
   patchesDecoderDefault(true, false);   // r10 (#17): before the move to the FT8 band
@@ -598,7 +616,8 @@ static void hopReset() { hopSlots = 0; memset(hopCounts, 0, sizeof(hopCounts)); 
 static bool hopTick()
 {
   static uint32_t seen = 0;
-  if(!ft8HopIdx) { seen = batchSerial; return(false); }
+  // r10: no hopping away from a frequency set by hand
+  if(!ft8HopIdx || currentFrequency != ft8ChannelFreq(channel)) { seen = batchSerial; return(false); }
   if(seen == batchSerial) return(false);
   seen = batchSerial;
   int n = lastDecoded < 0 ? 0 : lastDecoded;
@@ -877,7 +896,7 @@ void drawFt8Page()
   spr.drawString(buf, 6, 169, font);
   spr.setTextDatum(BR_DATUM);
 #ifndef RESONIK_DIAG
-  spr.drawString("Turn: band  Press: exit", 314, 169, font);
+  spr.drawString("Push+turn: kHz  Press: exit", 314, 169, font);
 #endif
   spr.pushSprite(0, 0);
 }

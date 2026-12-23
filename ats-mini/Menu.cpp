@@ -3447,8 +3447,8 @@ bool bandPlanAutoSideband()
 
   // R5: the Digital page needs USB with its filter wherever it is tuned:
   // turning into a CW or phone segment must not change the mode under it.
-  // r10: the same for the CW Decoder page, which needs CW
-  if(currentCmd == CMD_DIGI || currentCmd == CMD_CWDEC) return(false);
+  // r10: the same for the CW Decoder page (CW) and the FT8 page (USB)
+  if(currentCmd == CMD_DIGI || currentCmd == CMD_CWDEC || currentCmd == CMD_FT8) return(false);
   // R6: out of the amateur band into the broadcasters: AM, 4.0k, 5 kHz steps
   if(bandPlanIdx == BANDPLAN_AUTO_SSB && left && currentCmd == CMD_NONE &&
      (currentMode == LSB || currentMode == USB || currentMode == CW) && inBroadcastBand(currentFrequency))

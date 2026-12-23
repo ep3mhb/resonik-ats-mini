@@ -10,6 +10,7 @@ bool ft8Tick();                 // From the main loop; true when the screen need
 void ft8PageOpen();
 bool ft8PageActive();            // r10: the page is set up (between start and stop)
 void ft8Turn(int16_t enc);      // Knob: next or previous FT8 band
+void ft8TurnFine(int16_t enc);  // r10: push and turn: the dial in 1 kHz steps
 void ft8Clear();                // Click: clear the list
 void drawFt8Page();
 
