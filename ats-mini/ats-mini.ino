@@ -788,9 +788,10 @@ bool doSeek(int16_t enc, int16_t enca)
 //
 // Handle tuning
 //
-bool doTune(int16_t enc)
+bool doTune(int16_t enc, int32_t step = 0)
 {
-  int32_t step = getCurrentStep()->step;
+  // step: Hz, or 0 for the step chosen in the menu
+  if(!step) step = getCurrentStep()->step;
   int32_t stepAdjust = currentFrequency % step;
   if(currentMode == FM && step == 200000) stepAdjust = (stepAdjust + 100000) % step;
   step = !stepAdjust? step : enc>0? step - stepAdjust : stepAdjust;
@@ -977,10 +978,14 @@ bool handleRotation(int16_t enc, int16_t accelerated, bool pressed)
       case CMD_DIGI:
         // While the text is read back the knob scrolls it
         if(digiTurn(enc, false)) { changed = true; break; }
-        // fall through
-      case CMD_CWDEC:
-        // CW decoder and digital pages: the knob keeps tuning
+        // Digital page: the knob keeps tuning
         changed = doTune(accelerated);
+        prefsRequestSave(SAVE_CUR_BAND);
+        break;
+      case CMD_CWDEC:
+        // RESONIK r10: CW decoder page, 100 Hz steps whatever the menu step
+        // is (CW starts at 10 Hz, the same as push and turn)
+        changed = doTune(accelerated, 100);
         prefsRequestSave(SAVE_CUR_BAND);
         break;
       case CMD_WIFISETUP:
